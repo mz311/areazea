@@ -430,6 +430,54 @@ await verif("on peut le retirer", async () => {
 });
 await verif("sans connexion, la liste ne sort pas", async () => (await telephone()("/api/achats")).code === 401);
 
+console.log("--- Chacun ne voit que son travail");
+let fichePrivee = "";
+let fichePhoto = "";
+await verif("le responsable crée une fiche pour Loïc", async () => {
+  const chef = telephone();
+  await chef("/api/connexion", { identifiant: "jeanclaude", motDePasse: "tondeuse2026" });
+  const { corps } = await chef("/api/interventions", { titre: "Réparation du portail", date: "2026-12-09", agents: ["a5"] });
+  fichePrivee = corps.intervention.id;
+  return !!fichePrivee;
+});
+await verif("Marco ne voit pas la fiche de Loïc", async () => {
+  const marco = telephone();
+  await marco("/api/connexion", { identifiant: "marco", motDePasse: "taille-de-haie" });
+  const { corps } = await marco("/api/interventions");
+  return !(corps.interventions || []).some((i) => i.id === fichePrivee);
+});
+let photoPrivee = "";
+await verif("Marco ne peut pas ouvrir une photo de la fiche de Loïc", async () => {
+  const garde = cookie;
+  cookie = "";
+  await envoyerJson("/api/connexion", { identifiant: "jeanclaude", motDePasse: "tondeuse2026" });
+  const form = new FormData();
+  form.set("interventionId", fichePrivee);
+  form.set("moment", "avant");
+  form.set("photo", new File([imageEssai], "photo.jpg", { type: "image/jpeg" }));
+  const envoi = await appel("/api/photos", { method: "POST", body: form });
+  photoPrivee = (await envoi.json()).photo?.id || "";
+  cookie = "";
+  await envoyerJson("/api/connexion", { identifiant: "marco", motDePasse: "taille-de-haie" });
+  const r = await appel("/api/photos/" + photoPrivee);
+  const ok = envoi.status === 201 && !!photoPrivee && r.status === 404;
+  cookie = garde;
+  return ok;
+});
+await verif("Marco voit ses propres fiches, et celles qui lui sont confiées", async () => {
+  const marco = telephone();
+  await marco("/api/connexion", { identifiant: "marco", motDePasse: "taille-de-haie" });
+  const cree = await marco("/api/interventions", { titre: "Taille des haies du parc", date: "2026-12-09" });
+  const { corps } = await marco("/api/interventions");
+  return (corps.interventions || []).some((i) => i.id === cree.corps.intervention.id);
+});
+await verif("le responsable voit tout", async () => {
+  const chef = telephone();
+  await chef("/api/connexion", { identifiant: "jeanclaude", motDePasse: "tondeuse2026" });
+  const { corps } = await chef("/api/interventions");
+  return (corps.interventions || []).some((i) => i.id === fichePrivee);
+});
+
 console.log("--- Aucune fuite de fichier");
 for (const piege of ["/%2e%2e/%2e%2e/src/index.js", "/..%2f..%2f.env", "/%2e%2e%2fmigrations/0001_init.sql"]) {
   await verif(`« ${piege} » ne sort pas du dossier public`, async () => {

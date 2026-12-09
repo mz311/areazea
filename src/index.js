@@ -65,10 +65,23 @@ function ficheSortie(ligne, agentsParIv, photosParIv) {
   };
 }
 
-async function listerInterventions(db, { depuis = 0 } = {}) {
+/**
+ * Le responsable voit toutes les fiches. Un agent ne voit que celles qu'il a
+ * créées ou qui lui ont été confiées.
+ */
+const visibleDe = (agent) =>
+  agent.estResponsable
+    ? { sql: "", args: [] }
+    : {
+        sql: " AND (cree_par = ? OR id IN (SELECT intervention_id FROM affectations WHERE agent_id = ?))",
+        args: [agent.id, agent.id],
+      };
+
+async function listerInterventions(db, { depuis = 0, agent } = {}) {
+  const v = visibleDe(agent);
   const ivs = await db
-    .prepare("SELECT * FROM interventions WHERE modifie_le > ? ORDER BY date DESC, heure_debut DESC")
-    .bind(depuis)
+    .prepare(`SELECT * FROM interventions WHERE modifie_le > ?${v.sql} ORDER BY date DESC, heure_debut DESC`)
+    .bind(depuis, ...v.args)
     .all();
   const affs = await db.prepare("SELECT intervention_id, agent_id FROM affectations").all();
   const photos = await db.prepare("SELECT id, intervention_id, moment, cle_r2 FROM photos").all();
@@ -360,7 +373,7 @@ async function routeur(request, env) {
 
   if (chemin === "/api/interventions" && methode === "GET") {
     const depuis = Number(url.searchParams.get("depuis")) || 0;
-    return json({ interventions: await listerInterventions(db, { depuis }), horloge: maintenant() });
+    return json({ interventions: await listerInterventions(db, { depuis, agent }), horloge: maintenant() });
   }
 
   if (chemin === "/api/interventions" && methode === "POST") {
@@ -465,8 +478,15 @@ async function routeur(request, env) {
 
   const unePhoto = chemin.match(/^\/api\/photos\/([\w-]+)$/);
   if (unePhoto && methode === "GET") {
-    const p = await db.prepare("SELECT cle_r2 FROM photos WHERE id = ?").bind(unePhoto[1]).first();
+    const p = await db.prepare("SELECT cle_r2, intervention_id FROM photos WHERE id = ?").bind(unePhoto[1]).first();
     if (!p) return erreur("Photo introuvable.", 404);
+    // Une photo suit la fiche : même règle de visibilité.
+    const v = visibleDe(agent);
+    const vue = await db
+      .prepare(`SELECT 1 FROM interventions WHERE id = ?${v.sql}`)
+      .bind(p.intervention_id, ...v.args)
+      .first();
+    if (!vue) return erreur("Photo introuvable.", 404);
     const objet = await env.PHOTOS.get(p.cle_r2);
     if (!objet) return erreur("Photo introuvable.", 404);
     return new Response(objet.body, {
