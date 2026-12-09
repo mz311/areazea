@@ -172,6 +172,17 @@ console.log("--- L'urgence reconnue d'elle-même");
   verif("l'urgence dite n'est pas marquée déduite", !e.deduits.includes("priorite"), e.deduits);
 }
 
+console.log("--- Les semaines");
+{
+  const t = aujourdhui();
+  const lundi = ajouterJours(t, -((t.getDay() + 6) % 7));
+  const finSemaine = t.getDay() === 0 || t.getDay() === 6 ? iso(t) : iso(ajouterJours(lundi, 4));
+  const quand = (x) => dire(x).fiche.date;
+  verif("« avant la semaine prochaine » : d'ici vendredi, pas la semaine d'après", quand("retracer le stade avant la semaine prochaine") === finSemaine, quand("retracer le stade avant la semaine prochaine"));
+  verif("« la semaine prochaine » : le lundi suivant", quand("tonte du parc la semaine prochaine") === iso(ajouterJours(lundi, 7)), quand("tonte du parc la semaine prochaine"));
+  verif("« cette semaine » : d'ici vendredi", quand("tonte du parc cette semaine") === finSemaine, quand("tonte du parc cette semaine"));
+}
+
 console.log("--- Les rues de la commune, rangées dans leur zone");
 const rue = (phrase) => dire(phrase, {}).fiche.lieu;
 const avecRues = (phrase) => analyserLocalement(phrase, {}, { ...options, lieuxService: LIEUX }).fiche.lieu;

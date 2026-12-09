@@ -177,7 +177,13 @@ export function analyserLocalement(texte, fiche = {}, options = {}) {
   /* Date */
   const t = aujourdhui();
   let date = null;
-  if (/apres demain/.test(n)) date = ajouterJours(t, 2);
+  // Les semaines : « avant la semaine prochaine » = d'ici vendredi (ou aujourd'hui le week-end).
+  const lundiCetteSemaine = ajouterJours(t, -((t.getDay() + 6) % 7));
+  const weekEnd = t.getDay() === 0 || t.getDay() === 6;
+  if (/avant (la|cette) semaine (prochaine|suivante)|avant lundi prochain/.test(n)) date = weekEnd ? t : ajouterJours(lundiCetteSemaine, 4);
+  else if (/semaine (prochaine|suivante)/.test(n)) date = ajouterJours(lundiCetteSemaine, 7);
+  else if (/\b(cette semaine|dans la semaine|d ici vendredi|d ici la fin de la semaine)\b/.test(n)) date = weekEnd ? t : ajouterJours(lundiCetteSemaine, 4);
+  else if (/apres demain/.test(n)) date = ajouterJours(t, 2);
   else if (/avant hier/.test(n)) date = ajouterJours(t, -2);
   else if (/\bhier\b/.test(n)) date = ajouterJours(t, -1);
   else if (/\bdemain\b/.test(n)) date = ajouterJours(t, 1);
