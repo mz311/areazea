@@ -4,10 +4,15 @@
 import http from "node:http";
 import { readFile } from "node:fs/promises";
 import { extname, join } from "node:path";
-import pw from "/opt/node-tools/node_modules/playwright/index.js";
+import { createRequire } from "node:module";
+import { fileURLToPath } from "node:url";
+// Playwright n'est pas une dépendance du projet : on le prend là où il est
+// installé sur la machine, sans figer un chemin.
+const besoin = createRequire(import.meta.url);
+const pw = besoin(process.env.PLAYWRIGHT || "/opt/node-tools/node_modules/playwright/index.js");
 const { chromium } = pw;
 
-const RACINE = "/home/user/areazea/public";
+const RACINE = join(fileURLToPath(new URL("../", import.meta.url)), "public");
 const TYPES = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".json": "application/json" };
 
 const agents = [
@@ -319,6 +324,58 @@ await page.evaluate(() => dispatchEvent(new Event("online")));
 await page.waitForTimeout(900);
 await verif("envoyée au retour du réseau", async () => !(await visible(".hors-ligne")));
 await page.screenshot({ path: "/tmp/claude-0/s/140800570716/scratchpad/06-apres-reseau.png" });
+
+console.log("\n--- Proposition d'activer les notifications");
+{
+  // Chromium « headless shell » a les notifications desactivees en dur : la
+  // permission y vaut toujours « denied », et grantPermissions n'y change rien.
+  // Comme c'est notre logique qu'on teste et non celle du navigateur, on fait
+  // simplement dire a la page que l'autorisation est accordee ; le reste
+  // (service worker, abonnement absent) est bien reel.
+  const ctx = await navigateur.newContext({ viewport: { width: 420, height: 880 } });
+  const p2 = await ctx.newPage();
+  await p2.addInitScript(() => {
+    Object.defineProperty(Notification, "permission", { get: () => "granted", configurable: true });
+  });
+  const fenetre = p2.locator(".dialogue-fond").first();
+
+  await p2.goto("http://127.0.0.1:8788/");
+  await p2.waitForSelector("#application:not(.cache)", { timeout: 8000 });
+  await p2.waitForTimeout(1500);
+
+  await verif("la question arrive toute seule apres la connexion", () => fenetre.isVisible().catch(() => false));
+  await verif("elle parle des missions et des rappels", async () =>
+    /missions.+rappels/i.test((await p2.locator(".dialogue").first().textContent().catch(() => "")) || ""));
+  await verif("le bouton propose d'activer", async () =>
+    /Activer/.test((await p2.locator('.dialogue [data-d="oui"]').first().textContent().catch(() => "")) || ""));
+
+  // « Annuler » : la fenetre se ferme, l'application reste utilisable.
+  await p2.click('.dialogue [data-d="non"]');
+  await p2.waitForTimeout(300);
+  await verif("« Annuler » referme la fenetre", async () => !(await fenetre.isVisible().catch(() => false)));
+  await verif("l'application reste utilisable", () => p2.locator("#principal").first().isVisible().catch(() => false));
+  await verif("le refus est memorise", async () =>
+    !!(await p2.evaluate(() => localStorage.getItem("st_notifs_proposees_v1"))));
+
+  // On ne redemande pas a la connexion suivante.
+  await p2.reload();
+  await p2.waitForSelector("#application:not(.cache)", { timeout: 5000 });
+  await p2.waitForTimeout(1200);
+  await verif("la question ne revient pas au rechargement", async () => !(await fenetre.isVisible().catch(() => false)));
+
+  // Une semaine plus tard, elle revient.
+  await p2.evaluate(() => {
+    const d = JSON.parse(localStorage.getItem("st_notifs_proposees_v1") || "{}");
+    for (const k of Object.keys(d)) d[k] = Date.now() - 8 * 86400 * 1000;
+    localStorage.setItem("st_notifs_proposees_v1", JSON.stringify(d));
+  });
+  await p2.reload();
+  await p2.waitForSelector("#application:not(.cache)", { timeout: 5000 });
+  await p2.waitForTimeout(1200);
+  await verif("elle revient une semaine plus tard", () => fenetre.isVisible().catch(() => false));
+
+  await ctx.close();
+}
 
 console.log("\n--- Erreurs console");
 const vraies = erreurs.filter((e) => !/favicon|ERR_INTERNET_DISCONNECTED|Failed to fetch|net::ERR|401/i.test(e));

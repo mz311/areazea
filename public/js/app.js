@@ -2398,6 +2398,69 @@ addEventListener("beforeprint", () => {
 // Les icônes de la barre de navigation et de l'en-tête, dessinées une fois.
 $$("[data-icone]").forEach((el) => (el.innerHTML = icone(el.dataset.icone, el.classList.contains("disque") ? 28 : 24)));
 
+/* --- Proposer les notifications a la connexion ----------------- */
+
+/** On ne harcele pas : une relance par semaine au plus, par identifiant. */
+const NOTIFS_PROPOSEES = "st_notifs_proposees_v1";
+const RELANCE_NOTIFS = 7 * 86400 * 1000;
+
+function propositionNotifs(qui) {
+  try {
+    return JSON.parse(localStorage.getItem(NOTIFS_PROPOSEES) || "{}")[qui] || 0;
+  } catch {
+    return 0;
+  }
+}
+
+function noterPropositionNotifs(qui) {
+  try {
+    const d = JSON.parse(localStorage.getItem(NOTIFS_PROPOSEES) || "{}");
+    d[qui] = Date.now();
+    localStorage.setItem(NOTIFS_PROPOSEES, JSON.stringify(d));
+  } catch {
+    /* Navigation privee : tant pis, on redemandera. */
+  }
+}
+
+/**
+ * A la connexion, si cet appareil n’est pas encore abonne, on propose
+ * d’activer les notifications — Android, iPhone, Windows, Mac, peu importe.
+ *
+ * L’autorisation du navigateur est demandee depuis le bouton de la fenetre,
+ * jamais toute seule : Safari et Firefox exigent un geste de l’utilisateur et
+ * refusent en silence sinon, et Chrome masque les demandes spontanees. Un refus
+ * etant definitif, mieux vaut poser notre propre question d’abord.
+ *
+ * Les cas « impossible » (iPhone pas encore ajoute a l’ecran d’accueil) et
+ * « refuse » (deja refuse dans les reglages) sont ecartes : il n’y a rien a
+ * demander, l’ecran « Plus → L’assistant » explique quoi faire.
+ */
+async function proposerNotifications() {
+  if (Assistant.notifications !== "inactif") return;
+  const qui = Etat.moi?.identifiant || "?";
+  if (Date.now() - propositionNotifs(qui) < RELANCE_NOTIFS) return;
+  noterPropositionNotifs(qui);
+
+  const oui = await demanderConfirmation(
+    "Recevoir sur cet appareil les missions qu’on vous confie et vos rappels ?",
+    "Activer",
+    false,
+  );
+  if (!oui) return;
+
+  message("Demande d’autorisation…");
+  try {
+    await activerNotifications();
+    Assistant.notifications = "actif";
+    message("C’est bon : vos missions et rappels arriveront sur cet appareil ✓", 4000);
+  } catch (err) {
+    Assistant.notifications = await etatNotifications();
+    message(err.message, 6000);
+  }
+  dessiner();
+}
+
+
 /** Une fois connecté : l'état des IA, les rappels, et les notifications de ce téléphone. */
 async function preparerAssistant() {
   const etat = await etatIA().catch(() => null);
@@ -2407,6 +2470,8 @@ async function preparerAssistant() {
   await Assistant.rafraichirRappels();
   await Courses.charger();
   dessiner();
+  // Sans await : la question ne doit pas retarder l'ouverture de l'application.
+  proposerNotifications();
 }
 
 (async function demarrer() {
