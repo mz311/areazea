@@ -1,0 +1,668 @@
+[
+ {
+  "titre": "Demander où en sont les devis pour le stade pour le budget",
+  "date": "08/12/2026",
+  "lieu": "",
+  "categorieId": "esp"
+ },
+ {
+  "titre": "Vestiaire",
+  "date": "04/12/2026",
+  "lieu": "",
+  "categorieId": "bat"
+ },
+ {
+  "titre": "Aller chercher les affiches en mairie et les distribuer aux commerçants ainsi que les coller sur panneaux libre expression",
+  "date": "04/12/2026",
+  "lieu": "",
+  "categorieId": "man"
+ },
+ {
+  "titre": "Feuilles sur le parvis",
+  "date": "04/12/2026",
+  "lieu": "",
+  "categorieId": "pro"
+ },
+ {
+  "titre": "Traçage terrain",
+  "date": "03/12/2026",
+  "lieu": "",
+  "categorieId": "esp"
+ },
+ {
+  "titre": "Nettoyage frontale et tracteur",
+  "date": "03/12/2026",
+  "lieu": "",
+  "categorieId": "veh"
+ },
+ {
+  "titre": "Test d'évaluation à la mairie",
+  "date": "02/12/2026",
+  "lieu": "",
+  "categorieId": "div"
+ },
+ {
+  "titre": "Nacelle deco de Noël",
+  "date": "30/11/2026",
+  "lieu": "",
+  "categorieId": "veh"
+ },
+ {
+  "titre": "Nacelle, deco de Noël",
+  "date": "01/12/2026",
+  "lieu": "",
+  "categorieId": "veh"
+ },
+ {
+  "titre": "Aller chercher la nacelle",
+  "date": "30/11/2026",
+  "lieu": "",
+  "categorieId": "veh"
+ },
+ {
+  "titre": "Bordure en bois au niveau du centre commerciale",
+  "date": "27/11/2026",
+  "lieu": "",
+  "categorieId": "div"
+ },
+ {
+  "titre": "Apporter la télé à l'école dans la bibliothèque",
+  "date": "27/11/2026",
+  "lieu": "",
+  "categorieId": "man"
+ },
+ {
+  "titre": "Nettoyer la cours d'école",
+  "date": "27/11/2026",
+  "lieu": "",
+  "categorieId": "pro"
+ },
+ {
+  "titre": "Faire décharger jardi elag à l'école",
+  "date": "27/11/2026",
+  "lieu": "",
+  "categorieId": "man"
+ },
+ {
+  "titre": "Pousser et déplacer le broyage à l'école",
+  "date": "27/11/2026",
+  "lieu": "",
+  "categorieId": "man"
+ },
+ {
+  "titre": "Rebouchez les dégâts des sangliers sur l'honneur",
+  "date": "26/11/2026",
+  "lieu": "",
+  "categorieId": "voi"
+ },
+ {
+  "titre": "Pose les 2 grand sapins en place",
+  "date": "26/11/2026",
+  "lieu": "",
+  "categorieId": "evt"
+ },
+ {
+  "titre": "Mètre en fonction la clôture des sangliers",
+  "date": "26/11/2026",
+  "lieu": "",
+  "categorieId": "voi"
+ },
+ {
+  "titre": "Aller chercher du terreau et apporter les arbres à planter à l'école",
+  "date": "25/11/2026",
+  "lieu": "",
+  "categorieId": "man"
+ },
+ {
+  "titre": "Tirer la clôture contre les sangliers au stade",
+  "date": "25/11/2026",
+  "lieu": "",
+  "categorieId": "voi"
+ },
+ {
+  "titre": "Clôtures stade",
+  "date": "24/11/2026",
+  "lieu": "",
+  "categorieId": "voi"
+ },
+ {
+  "titre": "Feuilles",
+  "date": "24/11/2026",
+  "lieu": "",
+  "categorieId": "pro"
+ },
+ {
+  "titre": "Ranger les tables et les chaises à la salle des fêtes",
+  "date": "16/11/2026",
+  "lieu": "",
+  "categorieId": "evt"
+ },
+ {
+  "titre": "Feuilles",
+  "date": "23/11/2026",
+  "lieu": "",
+  "categorieId": "pro"
+ },
+ {
+  "titre": "Ranger l'atelier",
+  "date": "13/11/2026",
+  "lieu": "",
+  "categorieId": "bat"
+ },
+ {
+  "titre": "DURP",
+  "date": "13/11/2026",
+  "lieu": "",
+  "categorieId": "bat"
+ },
+ {
+  "titre": "Vestiaires",
+  "date": "13/11/2026",
+  "lieu": "",
+  "categorieId": "bat"
+ },
+ {
+  "titre": "Souffler les rues avant le passage de la balayeuse",
+  "date": "12/11/2026",
+  "lieu": "",
+  "categorieId": "pro"
+ },
+ {
+  "titre": "Garage Thomas apporter le trafic du foot",
+  "date": "12/11/2026",
+  "lieu": "",
+  "categorieId": "evt"
+ },
+ {
+  "titre": "Traçage petit terrain + remonter du tuyau aux ateliers + hivernage des canons d'arrosages",
+  "date": "09/11/2026",
+  "lieu": "",
+  "categorieId": "esp"
+ },
+ {
+  "titre": "Feuilles",
+  "date": "09/11/2026",
+  "lieu": "",
+  "categorieId": "pro"
+ },
+ {
+  "titre": "Voirie",
+  "date": "09/11/2026",
+  "lieu": "",
+  "categorieId": "voi"
+ },
+ {
+  "titre": "Assembler les piquets de la clôture du stade",
+  "date": "05/11/2026",
+  "lieu": "",
+  "categorieId": "voi"
+ },
+ {
+  "titre": "Combler le trou de terre à l'espace de l'Olivier",
+  "date": "06/11/2026",
+  "lieu": "",
+  "categorieId": "voi"
+ },
+ {
+  "titre": "Aller cherche aspirateur chez le maire",
+  "date": "06/11/2026",
+  "lieu": "",
+  "categorieId": "veh"
+ },
+ {
+  "titre": "Coller les affiches + les données aux commerçants",
+  "date": "06/11/2026",
+  "lieu": "",
+  "categorieId": "div"
+ },
+ {
+  "titre": "Traçage terrain d'honneur + nettoyage des 3 vestiaires",
+  "date": "06/11/2026",
+  "lieu": "",
+  "categorieId": "pro"
+ },
+ {
+  "titre": "Feuilles",
+  "date": "05/11/2026",
+  "lieu": "",
+  "categorieId": "pro"
+ },
+ {
+  "titre": "Évacuer déchets verts",
+  "date": "06/11/2026",
+  "lieu": "",
+  "categorieId": "pro"
+ },
+ {
+  "titre": "Taille de haie edith Piaf",
+  "date": "04/11/2026",
+  "lieu": "",
+  "categorieId": "esp"
+ },
+ {
+  "titre": "Encombrant",
+  "date": "01/11/2026",
+  "lieu": "",
+  "categorieId": "pro"
+ },
+ {
+  "titre": "Travaux école",
+  "date": "30/10/2026",
+  "lieu": "",
+  "categorieId": "bat"
+ },
+ {
+  "titre": "Travaux à l'école",
+  "date": "29/10/2026",
+  "lieu": "",
+  "categorieId": "bat"
+ },
+ {
+  "titre": "Nettoyage de la cours maternelle",
+  "date": "30/10/2026",
+  "lieu": "",
+  "categorieId": "pro"
+ },
+ {
+  "titre": "Élagage nacelle",
+  "date": "28/10/2026",
+  "lieu": "",
+  "categorieId": "veh"
+ },
+ {
+  "titre": "Élagage nacelle",
+  "date": "27/10/2026",
+  "lieu": "",
+  "categorieId": "veh"
+ },
+ {
+  "titre": "Voirie",
+  "date": "27/10/2026",
+  "lieu": "",
+  "categorieId": "voi"
+ },
+ {
+  "titre": "Taille du sapin cours élémentaire",
+  "date": "27/10/2026",
+  "lieu": "",
+  "categorieId": "evt"
+ },
+ {
+  "titre": "Entretient cimetière 2",
+  "date": "02/10/2026",
+  "lieu": "",
+  "categorieId": "cim"
+ },
+ {
+  "titre": "Déplacer des tables aux assos",
+  "date": "02/10/2026",
+  "lieu": "",
+  "categorieId": "evt"
+ },
+ {
+  "titre": "Voirie",
+  "date": "02/10/2026",
+  "lieu": "",
+  "categorieId": "voi"
+ },
+ {
+  "titre": "Relever d'énergie",
+  "date": "30/09/2026",
+  "lieu": "",
+  "categorieId": "div"
+ },
+ {
+  "titre": "Charger Barnum à pech + montage à la salle des fêtes",
+  "date": "29/09/2026",
+  "lieu": "",
+  "categorieId": "evt"
+ },
+ {
+  "titre": "Traçage terrain d'honneur et grand terrain d'entraînement",
+  "date": "01/10/2026",
+  "lieu": "",
+  "categorieId": "esp"
+ },
+ {
+  "titre": "Taille de haie vallon",
+  "date": "28/10/2026",
+  "lieu": "",
+  "categorieId": "esp"
+ },
+ {
+  "titre": "Taille de haie vallon",
+  "date": "01/10/2026",
+  "lieu": "",
+  "categorieId": "esp"
+ },
+ {
+  "titre": "Demontage du podium",
+  "date": "23/09/2026",
+  "lieu": "",
+  "categorieId": "evt"
+ },
+ {
+  "titre": "Taille de haie vallon",
+  "date": "23/09/2026",
+  "lieu": "",
+  "categorieId": "esp"
+ },
+ {
+  "titre": "Sortir les poubelles jaunes",
+  "date": "23/09/2026",
+  "lieu": "",
+  "categorieId": "man"
+ },
+ {
+  "titre": "Charger les tables et les bancs pour ramener à ernest bouet",
+  "date": "23/09/2026",
+  "lieu": "",
+  "categorieId": "evt"
+ },
+ {
+  "titre": "Ranger matériel électrique pechbonnieu",
+  "date": "21/09/2026",
+  "lieu": "",
+  "categorieId": "ecl"
+ },
+ {
+  "titre": "Taille haie vallon",
+  "date": "21/09/2026",
+  "lieu": "",
+  "categorieId": "esp"
+ },
+ {
+  "titre": "Taille de haie vallon",
+  "date": "22/09/2026",
+  "lieu": "",
+  "categorieId": "esp"
+ },
+ {
+  "titre": "Traçage du terrain d'honneur et grand entraînement",
+  "date": "18/09/2026",
+  "lieu": "",
+  "categorieId": "esp"
+ },
+ {
+  "titre": "Ramener la boîte à pop corn et la sauno",
+  "date": "21/09/2026",
+  "lieu": "",
+  "categorieId": "evt"
+ },
+ {
+  "titre": "Armoir, caisse, câble Dreams visions",
+  "date": "21/09/2026",
+  "lieu": "",
+  "categorieId": "evt"
+ },
+ {
+  "titre": "Ramener table sdf",
+  "date": "21/09/2026",
+  "lieu": "",
+  "categorieId": "man"
+ },
+ {
+  "titre": "Demontage de la yourt",
+  "date": "19/09/2026",
+  "lieu": "",
+  "categorieId": "evt"
+ },
+ {
+  "titre": "Installation de toutes les tables et bancs à la maison m",
+  "date": "18/09/2026",
+  "lieu": "",
+  "categorieId": "evt"
+ },
+ {
+  "titre": "Serrage de la scene",
+  "date": "18/09/2026",
+  "lieu": "",
+  "categorieId": "evt"
+ },
+ {
+  "titre": "Montage de la yourt",
+  "date": "17/09/2026",
+  "lieu": "",
+  "categorieId": "evt"
+ },
+ {
+  "titre": "Chercher tables et bancs ernest bouet",
+  "date": "17/09/2026",
+  "lieu": "",
+  "categorieId": "evt"
+ },
+ {
+  "titre": "Montage de l'armature du cheval",
+  "date": "11/09/2026",
+  "lieu": "",
+  "categorieId": "evt"
+ },
+ {
+  "titre": "Gérer les déchets verts avec tracteur",
+  "date": "11/09/2026",
+  "lieu": "",
+  "categorieId": "veh"
+ },
+ {
+  "titre": "Mise en place de larosage au stade du grand terrain d'entraînement",
+  "date": "07/09/2026",
+  "lieu": "",
+  "categorieId": "esp"
+ },
+ {
+  "titre": "Déchargement de l'ensemble des achats de casto",
+  "date": "07/09/2026",
+  "lieu": "",
+  "categorieId": "man"
+ },
+ {
+  "titre": "Course à Castorama",
+  "date": "07/09/2026",
+  "lieu": "",
+  "categorieId": "eco"
+ },
+ {
+  "titre": "Encombrant",
+  "date": "07/09/2026",
+  "lieu": "",
+  "categorieId": "pro"
+ },
+ {
+  "titre": "Apporter des barrières de polices aux assos",
+  "date": "04/09/2026",
+  "lieu": "",
+  "categorieId": "evt"
+ },
+ {
+  "titre": "Apporter 10 tables et 8 chaises et de la rubalise aux assos",
+  "date": "04/09/2026",
+  "lieu": "",
+  "categorieId": "evt"
+ },
+ {
+  "titre": "Démonter et ranger sur palette les tribunes",
+  "date": "03/09/2026",
+  "lieu": "",
+  "categorieId": "evt"
+ },
+ {
+  "titre": "Monter le plancher sur le boulodrome",
+  "date": "04/09/2026",
+  "lieu": "",
+  "categorieId": "evt"
+ },
+ {
+  "titre": "Apporter 2 poubelles et des tourets aux assos",
+  "date": "03/09/2026",
+  "lieu": "",
+  "categorieId": "man"
+ },
+ {
+  "titre": "Apporter toutes les tables, 150 chaises et toute les grille aux assos",
+  "date": "03/09/2026",
+  "lieu": "",
+  "categorieId": "evt"
+ },
+ {
+  "titre": "Régler plusieurs bureaux à l'école",
+  "date": "03/09/2026",
+  "lieu": "",
+  "categorieId": "bat"
+ },
+ {
+  "titre": "Déplacer du mobilier à l'école",
+  "date": "02/09/2026",
+  "lieu": "",
+  "categorieId": "man"
+ },
+ {
+  "titre": "Monter la scène (15 plateaux)",
+  "date": "02/09/2026",
+  "lieu": "",
+  "categorieId": "evt"
+ },
+ {
+  "titre": "Apporter la palette du plancher à la salle des assos",
+  "date": "02/09/2026",
+  "lieu": "",
+  "categorieId": "evt"
+ },
+ {
+  "titre": "Déchetterie l'union",
+  "date": "01/09/2026",
+  "lieu": "",
+  "categorieId": "pro"
+ },
+ {
+  "titre": "Prêt chaises et tables",
+  "date": "28/08/2026",
+  "lieu": "",
+  "categorieId": "evt"
+ },
+ {
+  "titre": "Prêt chaises et tables",
+  "date": "31/08/2026",
+  "lieu": "",
+  "categorieId": "evt"
+ },
+ {
+  "titre": "État des lieux",
+  "date": "31/08/2026",
+  "lieu": "",
+  "categorieId": "div"
+ },
+ {
+  "titre": "État des lieux",
+  "date": "28/08/2026",
+  "lieu": "",
+  "categorieId": "div"
+ },
+ {
+  "titre": "Poteau stade",
+  "date": "08/12/2026",
+  "lieu": "ZONE 0 - Stade",
+  "categorieId": "esp"
+ },
+ {
+  "titre": "Taille de haie",
+  "date": "10/09/2026",
+  "lieu": "ZONE 3 - rue Jean Moulin + piétonnier/ Parcours sportif",
+  "categorieId": "esp"
+ },
+ {
+  "titre": "Traçage honneur + grand terrain entraînement",
+  "date": "11/09/2026",
+  "lieu": "ZONE 0 - Stade",
+  "categorieId": "esp"
+ },
+ {
+  "titre": "Taille de haie",
+  "date": "09/09/2026",
+  "lieu": "ZONE 3 - rue Jean Moulin + piétonnier/ Parcours sportif",
+  "categorieId": "esp"
+ },
+ {
+  "titre": "Montage armature caisse cheval maison M",
+  "date": "08/09/2026",
+  "lieu": "ZONE 0 - Maison M",
+  "categorieId": "evt"
+ },
+ {
+  "titre": "Tonte",
+  "date": "28/08/2026",
+  "lieu": "ZONE 0 - Parc Maison M",
+  "categorieId": "esp"
+ },
+ {
+  "titre": "Monter une scène de 4 plateaux",
+  "date": "01/09/2026",
+  "lieu": "ZONE 0 - Parc Maison M",
+  "categorieId": "evt"
+ },
+ {
+  "titre": "Manutention",
+  "date": "01/09/2026",
+  "lieu": "ZONE 0 - CIJ",
+  "categorieId": "man"
+ },
+ {
+  "titre": "Nettoyage du piétonnier",
+  "date": "26/08/2026",
+  "lieu": "ZONE 0 - Ecole élémentaire",
+  "categorieId": "pro"
+ },
+ {
+  "titre": "Tonte + débroussaillage",
+  "date": "26/08/2026",
+  "lieu": "ZONE 0 - Ecole élémentaire",
+  "categorieId": "esp"
+ },
+ {
+  "titre": "Tonte + débroussaillage",
+  "date": "26/08/2026",
+  "lieu": "ZONE 0 - Ecole maternelle",
+  "categorieId": "esp"
+ },
+ {
+  "titre": "Débroussaillage",
+  "date": "25/08/2026",
+  "lieu": "ZONE 0 - Maison Assos",
+  "categorieId": "div"
+ },
+ {
+  "titre": "Taille de haie",
+  "date": "25/08/2026",
+  "lieu": "ZONE 0 - Maison Assos",
+  "categorieId": "esp"
+ },
+ {
+  "titre": "Voirie",
+  "date": "01/09/2026",
+  "lieu": "ZONE 0 - Voirie",
+  "categorieId": "voi"
+ },
+ {
+  "titre": "Éteindre l'eau de l'arrosage",
+  "date": "01/09/2026",
+  "lieu": "ZONE 0 - Stade",
+  "categorieId": "esp"
+ },
+ {
+  "titre": "Réception de la scène avec tracteur (Pechbonnieu)",
+  "date": "01/09/2026",
+  "lieu": "ZONE 0 - Maison M",
+  "categorieId": "veh"
+ },
+ {
+  "titre": "Mettre en place l'arrosage du grand terrain d'entraînement",
+  "date": "01/09/2026",
+  "lieu": "ZONE 0 - Stade",
+  "categorieId": "esp"
+ },
+ {
+  "titre": "Marquage piquet cimetière 3",
+  "date": "01/09/2026",
+  "lieu": "ZONE 0 - Cimetière 3",
+  "categorieId": "cim"
+ }
+]
