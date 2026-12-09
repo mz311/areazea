@@ -10,7 +10,7 @@ const CATEGORIES = [
   { id: "man", nom: "Manutention et logistique" }, { id: "div", nom: "Divers" },
 ];
 const AGENTS = [
-  { id: "a1", nom: "Jean-Claude" }, { id: "a2", nom: "Nicolas" }, { id: "a3", nom: "Kevin" },
+  { id: "a1", nom: "Jean-Claude" }, { id: "a2", nom: "Nicola" }, { id: "a3", nom: "Kevin" },
   { id: "a4", nom: "Marco" }, { id: "a5", nom: "Loïc" }, { id: "a6", nom: "Sophie" }, { id: "a7", nom: "Arthur" },
 ];
 const options = { categories: CATEGORIES, agents: AGENTS, moiId: "a3", lieuxConnus: ["École Jean-Moulin", "Salle des fêtes"] };

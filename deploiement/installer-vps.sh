@@ -115,7 +115,7 @@ dire "C'est en ligne"
 echo "Adresse : https://$DOMAINE"
 echo
 echo "Chaque agent l'ouvre sur son téléphone, tape son prénom en minuscules"
-echo "(jeanclaude, nicolas, kevin, marco, loic, sophie, arthur), le code"
+echo "(jeanclaude, nicola, kevin, marco, loic, sophie, arthur), le code"
 echo "d'inscription, puis choisit son propre mot de passe."
 echo
 echo "Journaux    : journalctl -u service-technique -f"

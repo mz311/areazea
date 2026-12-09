@@ -12,7 +12,7 @@ const TYPES = { ".html": "text/html", ".css": "text/css", ".js": "text/javascrip
 
 const agents = [
   { id: "a1", nom: "Jean-Claude", identifiant: "jeanclaude", role: "responsable", actif: 1 },
-  { id: "a2", nom: "Nicolas", identifiant: "nicolas", role: "agent", actif: 1 },
+  { id: "a2", nom: "Nicola", identifiant: "nicola", role: "agent", actif: 1 },
   { id: "a3", nom: "Kevin", identifiant: "kevin", role: "agent", actif: 1 },
 ];
 const categories = [

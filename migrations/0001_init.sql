@@ -4,7 +4,7 @@
 CREATE TABLE agents (
   id            TEXT PRIMARY KEY,
   nom           TEXT NOT NULL,
-  identifiant   TEXT NOT NULL UNIQUE,      -- sert à la connexion (ex. "nicolas")
+  identifiant   TEXT NOT NULL UNIQUE,      -- sert à la connexion (ex. "nicola")
   role          TEXT NOT NULL DEFAULT 'agent' CHECK (role IN ('agent', 'responsable')),
   actif         INTEGER NOT NULL DEFAULT 1,
   mdp_hash      TEXT,                      -- NULL = mot de passe pas encore choisi
@@ -88,7 +88,7 @@ INSERT INTO categories (id, emoji, nom, couleur, rang) VALUES
 -- (voir « Première connexion » dans le README).
 INSERT INTO agents (id, nom, identifiant, role, actif, mdp_a_changer, cree_le) VALUES
   ('a1', 'Jean-Claude', 'jeanclaude', 'responsable', 1, 1, unixepoch()),
-  ('a2', 'Nicolas',     'nicolas',    'agent',       1, 1, unixepoch()),
+  ('a2', 'Nicola',      'nicola',    'agent',       1, 1, unixepoch()),
   ('a3', 'Kevin',       'kevin',      'agent',       1, 1, unixepoch()),
   ('a4', 'Marco',       'marco',      'agent',       1, 1, unixepoch()),
   ('a5', 'Loïc',        'loic',       'agent',       1, 1, unixepoch()),

@@ -108,7 +108,7 @@ console.log("--- Équipe et catégories");
 await verif("les 7 agents de l'équipe sont là", async () => {
   const { corps } = await json("/api/agents");
   const noms = (corps.agents || []).map((a) => a.nom).sort();
-  return noms.join(",") === "Arthur,Jean-Claude,Kevin,Loïc,Marco,Nicolas,Sophie";
+  return noms.join(",") === "Arthur,Jean-Claude,Kevin,Loïc,Marco,Nicola,Sophie";
 });
 await verif("les 10 catégories métier sont là", async () => {
   const { corps } = await json("/api/categories");
@@ -143,7 +143,7 @@ await verif("la fiche revient avec sa durée et son auteur", async () => {
   const f = (corps.interventions || []).find((i) => i.id === ivId);
   return f && f.dureeMin === 210 && f.creePar === "a1" && f.agents.includes("a1");
 });
-await verif("le responsable donne du travail à Nicolas", async () => {
+await verif("le responsable donne du travail à Nicola", async () => {
   const { code } = await envoyerJson("/api/interventions/" + ivId, { agents: ["a2"], statut: "a_faire" }, "PATCH");
   const { corps } = await json("/api/interventions");
   const f = (corps.interventions || []).find((i) => i.id === ivId);
@@ -197,10 +197,10 @@ await verif("la photo se supprime", async () => {
 });
 
 console.log("--- Droits");
-await verif("Nicolas ne peut pas créer de compte", async () => {
+await verif("Nicola ne peut pas créer de compte", async () => {
   const garde = cookie;
   cookie = "";
-  await envoyerJson("/api/connexion", { identifiant: "nicolas", motDePasse: "taille-haie-2026", codeInscription: CODE });
+  await envoyerJson("/api/connexion", { identifiant: "nicola", motDePasse: "taille-haie-2026", codeInscription: CODE });
   const { code } = await envoyerJson("/api/agents", { nom: "Intrus", identifiant: "intrus" });
   const r = await envoyerJson("/api/categories", { nom: "Inventée" });
   cookie = garde;
@@ -209,7 +209,7 @@ await verif("Nicolas ne peut pas créer de compte", async () => {
 await verif("un agent ne peut pas affecter les autres", async () => {
   const garde = cookie;
   cookie = "";
-  await envoyerJson("/api/connexion", { identifiant: "nicolas", motDePasse: "taille-haie-2026" });
+  await envoyerJson("/api/connexion", { identifiant: "nicola", motDePasse: "taille-haie-2026" });
   const { corps } = await envoyerJson("/api/interventions", { titre: "Taille des haies", date: "2026-12-09" });
   const { code } = await envoyerJson("/api/interventions/" + corps.intervention.id, { agents: ["a3"] }, "PATCH");
   cookie = garde;
