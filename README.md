@@ -224,6 +224,43 @@ changent.
 | mise en ligne | `deploiement/installer-vps.sh` | `npm run deploy` |
 | sauvegarde | à toi (script fourni) | Cloudflare |
 
+## L'assistant
+
+L'application ne se contente pas d'attendre : elle vient vous parler. Sur
+l'accueil, une carte dit ce qui compte maintenant, et le téléphone reçoit une
+notification même quand l'application est fermée.
+
+Ce qu'il surveille, pour chacun :
+
+- un travail que le responsable vient de vous confier
+- une intervention urgente qui n'est pas commencée
+- une fiche restée « en cours » depuis hier, ou en retard sur sa date
+- les fiches terminées sans durée, qui faussent les statistiques
+- le bilan de votre journée, à l'heure que vous choisissez
+- pour le responsable : les interventions dont personne ne s'occupe, et les
+  agents qui n'ont rien de prévu cette semaine
+
+Et les rappels que vous lui demandez : **Plus › Me rappeler quelque chose**, ou
+dicté — « rappelle-moi de commander du grillage demain » comprend le quoi et le
+quand.
+
+Règles de politesse : **un seul message à la fois** (le plus important), jamais
+deux fois le même dans la journée, et **rien avant 7 h ni après 20 h**.
+
+Tout le raisonnement se fait sur l'appareil et sur votre serveur, sans IA et
+sans rien envoyer dehors. Les notifications passent par le service du téléphone
+(Google ou Apple), qui ne reçoit que le texte du message, chiffré.
+
+### Activer sur un téléphone
+
+- **Android** : ouvrir l'application, **Plus › Recevoir les rappels sur ce
+  téléphone**, et accepter.
+- **iPhone** : il faut d'abord **Partager › Sur l'écran d'accueil**, puis
+  rouvrir l'application depuis l'icône. Apple n'autorise les notifications que
+  pour les applications installées ainsi.
+
+Les clés de notification sont créées à l'installation, propres à votre serveur.
+
 ## État d'avancement
 
 **Étape 1 — faite.** Base de données, comptes et mots de passe, sessions, API
@@ -246,9 +283,11 @@ bandeau indique combien sont en attente, et tout part dès le retour du réseau.
 place de R2, migrations jouées au démarrage, service systemd, nginx et HTTPS
 automatique. Voir « Mettre en ligne sur ton propre VPS » plus haut.
 
-Tests : `npm test` lance l'analyse locale, la cascade d'IA, un parcours complet
-dans un vrai navigateur (`test/interface.test.mjs`) et le serveur VPS de bout en
-bout (`test/serveur-node.test.mjs`).
+**Assistant et notifications — fait.** Voir « L'assistant » plus haut.
+
+Tests : `npm test` enchaîne l'analyse locale, la cascade d'IA, l'assistant, un
+parcours complet dans un vrai navigateur, le serveur VPS de bout en bout et
+l'envoi réel des notifications.
 
 ## API
 

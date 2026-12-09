@@ -21,6 +21,7 @@ const categories = [
   { id: "div", emoji: "📋", nom: "Divers", couleur: "#607D8B" },
 ];
 let interventions = [];
+let rappels = [];
 let connecte = false;
 
 const corps = (req) =>
@@ -38,6 +39,19 @@ const serveur = http.createServer(async (req, res) => {
   };
 
   if (url.pathname.startsWith("/api/")) {
+    if (url.pathname === "/api/rappels" && req.method === "GET") return envoyer(200, { rappels });
+    if (url.pathname === "/api/rappels" && req.method === "POST") {
+      const d = await corps(req);
+      const r = { id: "r" + (rappels.length + 1), texte: d.texte, date: d.date };
+      rappels.push(r);
+      return envoyer(201, { rappel: r });
+    }
+    if (url.pathname.startsWith("/api/rappels/") && req.method === "DELETE") {
+      rappels = rappels.filter((r) => r.id !== url.pathname.split("/").pop());
+      return envoyer(200, { ok: true });
+    }
+    if (url.pathname === "/api/push/cle") return envoyer(200, { cle: null, actif: false });
+    if (url.pathname === "/api/push/reglages") return envoyer(200, { ok: true });
     const d = await corps(req);
     if (url.pathname === "/api/connexion") {
       const a = agents.find((x) => x.identifiant === d.identifiant);
@@ -177,6 +191,21 @@ await verif("42 cases de jour", async () => (await page.locator(".jour").count()
 await page.screenshot({ path: "/tmp/claude-0/s/140800570716/scratchpad/03-agenda.png" });
 
 console.log("\n--- Responsable : statistiques et équipe");
+console.log("--- L'assistant");
+await page.goto("http://127.0.0.1:8788/#accueil");
+await page.waitForTimeout(400);
+await verif("l'assistant parle sur l'accueil", () => visible(".assistant"));
+await verif("il dit ce qu'il y a à faire aujourd'hui", async () => /aujourd|intervention|urgent|rien à signaler/i.test(await texte(".assistant")));
+await page.screenshot({ path: "/tmp/claude-0/s/140800570716/scratchpad/07-assistant.png" });
+await verif("« Plus tard » fait disparaître le message", async () => {
+  const avant = await texte(".assistant h3");
+  const bouton = page.locator('[data-action="assistant-ecarter"]').first();
+  if (!(await bouton.isVisible().catch(() => false))) return true; // message apaisant : rien à écarter
+  await bouton.click();
+  await page.waitForTimeout(250);
+  return (await texte(".assistant h3")) !== avant;
+});
+
 await page.goto("http://127.0.0.1:8788/#statistiques");
 await page.waitForTimeout(500);
 await verif("statistiques affichées", async () => /interventions/.test(await texte(".kpis")));

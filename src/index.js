@@ -398,6 +398,78 @@ async function routeur(request, env) {
     });
   }
 
+  /* --- Notifications sur le téléphone ----------------------------- */
+
+  // La clé publique que le téléphone doit connaître pour s'abonner.
+  if (chemin === "/api/push/cle" && methode === "GET") {
+    return json({ cle: env.VAPID_PUBLIQUE || null, actif: !!(env.VAPID_PUBLIQUE && env.VAPID_PRIVEE) });
+  }
+
+  if (chemin === "/api/push/abonnement" && methode === "POST") {
+    const ab = corps.abonnement || {};
+    const point = texte(ab.endpoint, 600);
+    const p256dh = texte(ab.keys?.p256dh, 200);
+    const auth = texte(ab.keys?.auth, 200);
+    if (!point || !p256dh || !auth) return erreur("Abonnement incomplet.");
+    const t = maintenant();
+    await db
+      .prepare(
+        `INSERT INTO abonnements_push (endpoint, agent_id, p256dh, auth, appareil, cree_le, vu_le)
+         VALUES (?, ?, ?, ?, ?, ?, ?)
+         ON CONFLICT(endpoint) DO UPDATE SET agent_id = excluded.agent_id, p256dh = excluded.p256dh,
+           auth = excluded.auth, vu_le = excluded.vu_le`,
+      )
+      .bind(point, agent.id, p256dh, auth, texte(corps.appareil, 120), t, t)
+      .run();
+    return json({ ok: true });
+  }
+
+  if (chemin === "/api/push/abonnement" && methode === "DELETE") {
+    const point = texte(corps.endpoint, 600);
+    if (point) await db.prepare("DELETE FROM abonnements_push WHERE endpoint = ? AND agent_id = ?").bind(point, agent.id).run();
+    return json({ ok: true });
+  }
+
+  // Réglages de l'agent : recevoir ou non, et à quelle heure le bilan.
+  if (chemin === "/api/push/reglages" && methode === "POST") {
+    const champs = [];
+    const valeurs = [];
+    if (corps.notifications !== undefined) (champs.push("notifications = ?"), valeurs.push(corps.notifications ? 1 : 0));
+    if (corps.heureBilan !== undefined && HEURE.test(corps.heureBilan)) (champs.push("heure_bilan = ?"), valeurs.push(corps.heureBilan));
+    if (!champs.length) return erreur("Rien à modifier.");
+    valeurs.push(agent.id);
+    await db.prepare(`UPDATE agents SET ${champs.join(", ")} WHERE id = ?`).bind(...valeurs).run();
+    return json({ ok: true });
+  }
+
+  /* --- Rappels « rappelle-moi de … » ------------------------------- */
+
+  if (chemin === "/api/rappels" && methode === "GET") {
+    const r = await db
+      .prepare("SELECT id, texte, date, heure, fait_le FROM rappels WHERE agent_id = ? AND fait_le IS NULL ORDER BY date")
+      .bind(agent.id)
+      .all();
+    return json({ rappels: (r.results || []).map((x) => ({ id: x.id, texte: x.texte, date: x.date, heure: x.heure })) });
+  }
+
+  if (chemin === "/api/rappels" && methode === "POST") {
+    const quoi = texte(corps.texte, 300);
+    if (!quoi) return erreur("Dites-moi quoi vous rappeler.");
+    const date = DATE_ISO.test(corps.date) ? corps.date : new Date().toISOString().slice(0, 10);
+    const id = idNouveau();
+    await db
+      .prepare("INSERT INTO rappels (id, agent_id, texte, date, heure, cree_le) VALUES (?, ?, ?, ?, ?, ?)")
+      .bind(id, agent.id, quoi, date, HEURE.test(corps.heure) ? corps.heure : "", maintenant())
+      .run();
+    return json({ rappel: { id, texte: quoi, date } }, 201);
+  }
+
+  const unRappel = chemin.match(/^\/api\/rappels\/([\w-]+)$/);
+  if (unRappel && methode === "DELETE") {
+    await db.prepare("UPDATE rappels SET fait_le = ? WHERE id = ? AND agent_id = ?").bind(maintenant(), unRappel[1], agent.id).run();
+    return json({ ok: true });
+  }
+
   /* --- Analyse d'une dictée -------------------------------------- */
 
   if (chemin === "/api/analyse" && methode === "POST") {

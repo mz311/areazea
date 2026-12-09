@@ -7,11 +7,13 @@
   "scripts": {
     "dev": "wrangler dev",
     "vps": "node --experimental-sqlite src/serveur-node.js",
-    "test": "npm run test:analyse && npm run test:cascade && npm run test:interface && npm run test:vps",
+    "test": "npm run test:analyse && npm run test:cascade && npm run test:assistant && npm run test:interface && npm run test:vps && npm run test:notifications",
     "test:analyse": "node --no-warnings test/analyse.test.mjs",
     "test:cascade": "node --no-warnings test/cascade.test.mjs",
+    "test:assistant": "node --no-warnings test/assistant.test.mjs",
     "test:interface": "node --no-warnings test/interface.test.mjs",
     "test:vps": "node --experimental-sqlite --no-warnings test/serveur-node.test.mjs",
+    "test:notifications": "node --experimental-sqlite --no-warnings test/notifications.test.mjs",
     "deploy": "wrangler deploy",
     "db:creer": "wrangler d1 create service-technique",
     "db:migrer": "wrangler d1 migrations apply service-technique --remote",
@@ -21,5 +23,8 @@
   },
   "devDependencies": {
     "wrangler": "^3.90.0"
+  },
+  "dependencies": {
+    "web-push": "^4.0.0"
   }
 }

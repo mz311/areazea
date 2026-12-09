@@ -85,6 +85,25 @@ for ligne in open(fichier, encoding="utf-8").read().split("\n"):
 open(fichier, "w", encoding="utf-8").write("\n".join(lignes))
 PY
 fi
+# Clés des notifications : propres à cette installation, générées une fois.
+if ! grep -q "^VAPID_PRIVEE=." "$DEST/.env" 2>/dev/null; then
+  ( cd "$DEST" && npm install --omit=dev --no-audit --no-fund >/dev/null 2>&1 )
+  node -e '
+    const wp = require("'"$DEST"'/node_modules/web-push");
+    const k = wp.generateVAPIDKeys();
+    const fs = require("fs"); const f = "'"$DEST"'/.env";
+    let s = fs.readFileSync(f, "utf8");
+    const poser = (nom, val) => {
+      s = new RegExp("^" + nom + "=.*$", "m").test(s)
+        ? s.replace(new RegExp("^" + nom + "=.*$", "m"), nom + "=" + val)
+        : s.trimEnd() + "\n" + nom + "=" + val + "\n";
+    };
+    poser("VAPID_PUBLIQUE", k.publicKey);
+    poser("VAPID_PRIVEE", k.privateKey);
+    fs.writeFileSync(f, s);
+  ' && echo "Clés de notification créées."
+fi
+
 chown root:"$UTILISATEUR" "$DEST/.env"
 chmod 640 "$DEST/.env"
 

@@ -92,7 +92,8 @@ export async function agentConnecte(db, request) {
   if (!jeton) return null;
   const ligne = await db
     .prepare(
-      `SELECT a.id, a.nom, a.identifiant, a.role, a.actif, a.mdp_a_changer, s.expire_le
+      `SELECT a.id, a.nom, a.identifiant, a.role, a.actif, a.mdp_a_changer,
+              a.notifications, a.heure_bilan, s.expire_le
          FROM sessions s JOIN agents a ON a.id = s.agent_id
         WHERE s.token_hash = ?`,
     )
@@ -111,6 +112,8 @@ export async function agentConnecte(db, request) {
     role: ligne.role,
     motDePasseAChanger: !!ligne.mdp_a_changer,
     estResponsable: ligne.role === "responsable",
+    notifications: ligne.notifications === undefined ? true : !!ligne.notifications,
+    heureBilan: ligne.heure_bilan || "17:00",
   };
 }
 

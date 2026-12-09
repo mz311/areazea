@@ -22,6 +22,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { Readable } from "node:stream";
 import travailleur from "./index.js";
+import { tourDeRonde } from "./notifications.js";
 
 const ICI = path.dirname(fileURLToPath(import.meta.url));
 const RACINE = path.join(ICI, "..");
@@ -261,6 +262,29 @@ export async function demarrer() {
       res.end(JSON.stringify({ erreur: "Erreur du serveur. Réessayez." }));
     }
   });
+
+  // L'assistant : toutes les cinq minutes, il regarde s'il a quelque chose à
+  // dire à quelqu'un, et le pousse sur son téléphone.
+  let webpush = null;
+  if (process.env.VAPID_PUBLIQUE && process.env.VAPID_PRIVEE) {
+    // web-push est un module CommonJS : ses fonctions sont des exports
+    // nommés, il n'a pas d'export « default ».
+    webpush = await import("web-push");
+    const tour = async () => {
+      try {
+        const r = await tourDeRonde(env, webpush);
+        if (r.envoyes) console.log(`assistant : ${r.envoyes} notification(s) envoyée(s)`);
+        if (r.echecs?.length) console.warn("assistant, envois ratés :", r.echecs.join(" ; "));
+      } catch (e) {
+        console.error("assistant", e?.stack || e);
+      }
+    };
+    setInterval(tour, 5 * 60 * 1000).unref?.();
+    setTimeout(tour, 20_000).unref?.();
+    console.log("Assistant : notifications actives.");
+  } else {
+    console.log("Assistant : pas de clés VAPID, les notifications ne partiront pas (l'assistant reste visible dans l'application).");
+  }
 
   const port = Number(process.env.PORT) || 8787;
   const hote = process.env.HOTE || "127.0.0.1";

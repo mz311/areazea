@@ -17,6 +17,10 @@ import {
   ficheComplete, ficheVide, formaterDate, formaterDateLongue, formaterDuree, initiales, iso,
   isoAujourdhui, majuscule, nettoyerFicheIA, normaliser, pad, parseISO,
 } from "./analyse-locale.js";
+import { messages as messagesAssistant, lireRappel } from "./assistant.js";
+import {
+  activerNotifications, desactiverNotifications, enregistrerServiceWorker, etatNotifications,
+} from "./notifications-client.js";
 
 /* ------------------------------------------------------------------ *
  * Outils d'affichage
@@ -48,6 +52,33 @@ function demanderConfirmation(texte, libelle = "Confirmer", danger = true) {
     $("[data-d=non]", r).onclick = () => fini(false);
     $("[data-d=oui]", r).onclick = () => fini(true);
     $("[data-d=oui]", r).focus();
+  });
+}
+
+/** Demande une phrase, au clavier ou à la voix si le micro est disponible. */
+function demanderTexte(question, exemple = "") {
+  return new Promise((resoudre) => {
+    const r = $("#dialogues");
+    r.innerHTML = `<div class="dialogue-fond" role="dialog" aria-modal="true"><div class="dialogue">
+      <p>${esc(question)}</p>
+      <textarea id="saisieTexte" rows="3" placeholder="${esc(exemple)}"
+        style="width:100%;font-size:16px;padding:10px;border-radius:10px;border:1px solid var(--bord)"></textarea>
+      <div class="actes"><button class="btn" data-d="non">Annuler</button>
+      <button class="btn primaire" data-d="oui">Noter</button></div></div></div>`;
+    const fini = (v) => {
+      r.innerHTML = "";
+      resoudre(v);
+    };
+    const champ = $("#saisieTexte", r);
+    $("[data-d=non]", r).onclick = () => fini(null);
+    $("[data-d=oui]", r).onclick = () => fini(champ.value.trim() || null);
+    champ.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        fini(champ.value.trim() || null);
+      }
+    });
+    champ.focus();
   });
 }
 
@@ -746,6 +777,76 @@ function ouvrirDetail(id) {
  * ------------------------------------------------------------------ */
 
 const VUES = ["accueil", "historique", "agenda", "statistiques", "equipe", "plus", "categories", "agents"];
+
+/* --- L'assistant -------------------------------------------------- */
+
+const Assistant = {
+  rappels: [],
+  ecartes: {},           // messages mis de côté : { id: horodatage }
+  notifications: "inactif",
+  charger() {
+    try {
+      this.ecartes = JSON.parse(localStorage.getItem("st_assistant_v1") || "{}");
+    } catch {
+      this.ecartes = {};
+    }
+  },
+  ecarter(id) {
+    this.ecartes[id] = Math.floor(Date.now() / 1000);
+    localStorage.setItem("st_assistant_v1", JSON.stringify(this.ecartes));
+  },
+  async rafraichirRappels() {
+    const r = await appel("/api/rappels").catch(() => null);
+    if (r) this.rappels = r.rappels || [];
+  },
+  messages() {
+    return messagesAssistant({
+      interventions: vivantes(),
+      agents: Etat.agents,
+      moi: moi(),
+      aujourdhui: isoAujourdhui(),
+      rappels: this.rappels,
+      vus: this.ecartes,
+    });
+  },
+};
+
+const TONS = {
+  urgent: { fond: "#B3261E", emoji: "🔴" },
+  nouveau: { fond: "var(--primary)", emoji: "📬" },
+  attention: { fond: "#B26A00", emoji: "⏰" },
+  rappel: { fond: "#5B4B8A", emoji: "🔔" },
+  info: { fond: "var(--primary)", emoji: "📋" },
+  bilan: { fond: "#3A6B5F", emoji: "✅" },
+  calme: { fond: "#6B7B78", emoji: "🌿" },
+};
+
+function carteAssistant() {
+  const liste = Assistant.messages();
+  const m = liste[0];
+  const ton = TONS[m.ton] || TONS.info;
+  const autres = liste.length - 1;
+  return `<div class="carte assistant" style="border-left:5px solid ${ton.fond}">
+    <div style="display:flex;gap:10px;align-items:flex-start">
+      <span style="font-size:22px;line-height:1.2" aria-hidden="true">${ton.emoji}</span>
+      <div style="flex:1;min-width:0">
+        <h3 style="margin:0 0 4px">${esc(m.titre)}</h3>
+        <p style="margin:0 0 10px">${esc(m.texte)}</p>
+        <div class="outils" style="margin:0">
+          ${m.fiches?.length ? `<button class="btn petit" data-action="assistant-voir" data-id="${esc(m.fiches[0])}">Voir</button>` : ""}
+          ${m.aller ? `<button class="btn petit" data-action="aller" data-vue="${esc(m.aller.replace("#", ""))}">Ouvrir</button>` : ""}
+          ${m.rappel ? `<button class="btn petit" data-action="rappel-fait" data-id="${esc(m.rappel)}">C’est fait</button>` : ""}
+          ${m.ton === "calme" ? "" : `<button class="btn petit discret" data-action="assistant-ecarter" data-id="${esc(m.id)}">Plus tard</button>`}
+        </div>
+        ${autres > 0 ? `<p class="note" style="margin:10px 0 0">${autres} autre${autres > 1 ? "s" : ""} point${autres > 1 ? "s" : ""} à voir plus bas.</p>` : ""}
+      </div>
+    </div>
+    ${autres > 0 ? `<ul class="menu" style="margin-top:12px">${liste.slice(1, 4).map((x) => `
+      <li><button data-action="${x.fiches?.length ? "assistant-voir" : "aller"}" ${x.fiches?.length ? `data-id="${esc(x.fiches[0])}"` : `data-vue="${esc((x.aller || "#accueil").replace("#", ""))}"`}>
+        <span class="ico">${(TONS[x.ton] || TONS.info).emoji}</span>
+        <span class="tx">${esc(x.titre)}<small>${esc(x.texte)}</small></span><span class="chev">›</span></button></li>`).join("")}</ul>` : ""}
+  </div>`;
+}
 const vueCourante = () => {
   const h = location.hash.replace("#", "");
   return VUES.includes(h) ? h : "accueil";
@@ -795,6 +896,7 @@ function vueAccueil() {
   const heure = new Date().getHours();
 
   return `${premiersPas()}
+    ${carteAssistant()}
     <div class="bonjour"><div class="date">${esc(majuscule(formaterDateLongue(isoAujourdhui())))}</div>
       <h2>${heure < 18 ? "Bonjour" : "Bonsoir"} ${esc(moi().nom.split(" ")[0])}</h2></div>
     <button class="voix-hero" data-action="voix"><span class="disque" aria-hidden="true">🎤</span>
@@ -1140,6 +1242,26 @@ function vuePlus() {
       <label class="bascule"><input type="checkbox" data-reglage="sansIA" ${v.sansIA ? "checked" : ""}>
         <span>Ne jamais utiliser l’IA<small class="note" style="display:block">Tout reste sur l’appareil : aucun quota, aucune donnée envoyée.</small></span></label>
       <table class="tableau" style="margin-top:10px">${ligneIA}</table></div>
+
+    <div class="carte"><h3>L’assistant</h3>
+      <p class="note" style="margin-top:0">Il vous prévient tout seul : un travail que le responsable vient de vous confier, une intervention en retard ou restée en cours, une urgence, le bilan de votre journée — et les rappels que vous lui demandez.</p>
+      ${Assistant.notifications === "actif"
+        ? `<p class="ok" style="margin:0 0 10px">🔔 Notifications activées sur ce téléphone.</p>
+           <button class="btn petit" data-action="notifs-couper">Ne plus recevoir sur ce téléphone</button>`
+        : Assistant.notifications === "refuse"
+          ? `<p class="attente" style="margin:0 0 10px">Les notifications sont bloquées dans les réglages du téléphone. Autorisez-les pour cette application, puis revenez ici.</p>`
+          : Assistant.notifications === "impossible"
+            ? `<p class="note" style="margin:0 0 10px">Ce navigateur ne sait pas recevoir de notifications. Sur iPhone, ajoutez d’abord l’application à l’écran d’accueil (bouton Partager › Sur l’écran d’accueil), puis rouvrez-la depuis l’icône.</p>`
+            : `<button class="btn" data-action="notifs-activer">🔔 Recevoir les rappels sur ce téléphone</button>`}
+      <label style="display:block;margin-top:12px">Bilan de la journée à
+        <input type="time" data-reglage-serveur="heureBilan" value="${esc(moi().heureBilan || "17:00")}" style="margin-left:6px"></label>
+      <p class="note">Rien n’est envoyé avant 7 h ni après 20 h.</p>
+      ${Assistant.rappels.length
+        ? `<h3 style="margin-top:16px">Vos rappels</h3><ul class="menu">${Assistant.rappels.map((r) => `
+            <li><button data-action="rappel-fait" data-id="${esc(r.id)}"><span class="ico">🔔</span>
+              <span class="tx">${esc(r.texte)}<small>${esc(formaterDate(r.date))}</small></span><span class="chev">✓</span></button></li>`).join("")}</ul>`
+        : ""}
+      <button class="btn petit" data-action="rappel-nouveau" style="margin-top:10px">＋ Me rappeler quelque chose</button></div>
 
     <div class="carte"><h3>Données et synchronisation</h3>
       <table class="tableau">
@@ -1625,6 +1747,59 @@ document.addEventListener("click", async (e) => {
     }
 
     /* --- Compte et synchronisation --- */
+    /* --- L'assistant ------------------------------------------- */
+
+    case "assistant-voir":
+      ouvrirDetail(id);
+      break;
+
+    case "assistant-ecarter":
+      Assistant.ecarter(id);
+      dessiner();
+      break;
+
+    case "notifs-activer":
+      message("Demande d’autorisation…");
+      try {
+        await activerNotifications();
+        Assistant.notifications = "actif";
+        message("C’est bon : vous recevrez les rappels sur ce téléphone ✓", 4000);
+      } catch (err) {
+        Assistant.notifications = await etatNotifications();
+        message(err.message, 6000);
+      }
+      dessiner();
+      break;
+
+    case "notifs-couper":
+      await desactiverNotifications();
+      Assistant.notifications = "inactif";
+      message("Ce téléphone ne recevra plus de notifications.", 3500);
+      dessiner();
+      break;
+
+    case "rappel-nouveau": {
+      const dit = await demanderTexte("Que dois-je vous rappeler ?", "Par exemple : rappelle-moi de commander du grillage demain");
+      if (!dit) break;
+      const lu = lireRappel(dit, isoAujourdhui()) || { texte: dit.trim(), date: isoAujourdhui() };
+      try {
+        const r = await appel("/api/rappels", { method: "POST", body: JSON.stringify(lu) });
+        Assistant.rappels.push(r.rappel);
+        message(`Noté. Je vous le rappelle ${lu.date === isoAujourdhui() ? "aujourd’hui" : "le " + formaterDate(lu.date)}.`, 4000);
+        dessiner();
+      } catch (err) {
+        message(err.reseau ? "Pas de connexion : réessayez plus tard." : err.message, 4000);
+      }
+      break;
+    }
+
+    case "rappel-fait": {
+      Assistant.rappels = Assistant.rappels.filter((r) => r.id !== id);
+      dessiner();
+      await appel(`/api/rappels/${id}`, { method: "DELETE" }).catch(() => {});
+      break;
+    }
+
     case "synchroniser":
       message("Synchronisation…");
       try {
@@ -1647,6 +1822,17 @@ document.addEventListener("click", async (e) => {
 
 document.addEventListener("change", async (e) => {
   const el = e.target;
+  if (el.dataset.reglageServeur === "heureBilan") {
+    const heure = el.value;
+    try {
+      await appel("/api/push/reglages", { method: "POST", body: JSON.stringify({ heureBilan: heure }) });
+      if (Etat.moi) Etat.moi.heureBilan = heure;
+      message(`Bilan de la journée à ${heure} ✓`);
+    } catch (err) {
+      message(err.reseau ? "Pas de connexion." : err.message, 4000);
+    }
+    return;
+  }
   if (el.dataset.reglage) {
     const cle = el.dataset.reglage;
     Reglages.definir(cle, el.type === "checkbox" ? el.checked : el.value);
@@ -1727,6 +1913,7 @@ surveillerReseau(() => {
 
 (async function demarrer() {
   Reglages.charger();
+  Assistant.charger();
   Voix.clavier = Reglages.valeurs.dicteeClavier;
   appliquerReglages();
 
@@ -1739,7 +1926,11 @@ surveillerReseau(() => {
     montrerApplication();
     const etat = await etatIA();
     Etat.ia = etat.fournisseurs || Etat.ia;
-    if (vueCourante() === "plus") dessiner();
+    // L'assistant : ses rappels, et l'état des notifications sur ce téléphone.
+    await enregistrerServiceWorker();
+    Assistant.notifications = await etatNotifications();
+    await Assistant.rafraichirRappels();
+    dessiner();
   } catch (err) {
     if (err.reseau && avaitSession) {
       afficherReseau();
