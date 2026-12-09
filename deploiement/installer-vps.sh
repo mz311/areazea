@@ -140,6 +140,12 @@ fi
 
 dire "7/8 · nginx pour $DOMAINE"
 command -v nginx >/dev/null 2>&1 || apt-get install -y nginx
+# Pare-feu actif (fréquent à côté d'un serveur de jeu) : le site a besoin du
+# port 80 pour le certificat et du 443 pour l'application. Rien d'autre ne change.
+if command -v ufw >/dev/null 2>&1 && LC_ALL=C ufw status 2>/dev/null | grep -q "Status: active"; then
+  ufw allow 80/tcp >/dev/null && ufw allow 443/tcp >/dev/null
+  echo "Pare-feu : ports 80 et 443 ouverts pour le site (le reste n'est pas touché)."
+fi
 sed "s/DOMAINE/$DOMAINE/g" "$DEST/deploiement/nginx.conf.exemple" \
   > /etc/nginx/sites-available/service-technique
 ln -sf /etc/nginx/sites-available/service-technique /etc/nginx/sites-enabled/service-technique
@@ -150,15 +156,16 @@ dire "8/8 · HTTPS (Let's Encrypt, gratuit)"
 echo "Le domaine $DOMAINE doit déjà pointer sur ce VPS (enregistrement A)."
 command -v certbot >/dev/null 2>&1 || apt-get install -y certbot python3-certbot-nginx
 certbot --nginx -d "$DOMAINE" --non-interactive --agree-tos --register-unsafely-without-email --redirect \
-  || { echo; echo "certbot n'a pas abouti. Vérifie que $DOMAINE pointe sur ce VPS, puis relance :"; \
+  || { echo; echo "certbot n'a pas abouti. Vérifie que $DOMAINE pointe sur ce VPS et que les ports"; \
+       echo "80 et 443 sont ouverts (pare-feu de l'hébergeur compris), puis relance :"; \
        echo "  sudo certbot --nginx -d $DOMAINE"; }
 
 dire "C'est en ligne"
 echo "Adresse : https://$DOMAINE"
 echo
-echo "Chaque agent l'ouvre sur son téléphone, tape son prénom en minuscules"
-echo "(jeanclaude, nicola, kevin, marco, loic, sophie, arthur), le code"
-echo "d'inscription, puis choisit son propre mot de passe."
+echo "Chaque agent l'ouvre sur son téléphone, touche son prénom, tape le code"
+echo "d'inscription, puis choisit son propre mot de passe. Ensuite, avec"
+echo "« Rester connecté », l'application s'ouvre directement."
 echo
 echo "Journaux    : journalctl -u service-technique -f"
 echo "Redémarrer  : systemctl restart service-technique"
