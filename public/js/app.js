@@ -228,6 +228,22 @@ const Micro = {
   },
 };
 
+/**
+ * iPhone et iPad : Safari sait transformer la voix en texte, mais il coupe au
+ * bout d'une minute, redemande l'autorisation à chaque fois et se perd dès
+ * qu'il y a du bruit — c'est-à-dire dehors, justement. Le micro du clavier
+ * d'Apple, lui, marche toujours. On le propose donc d'emblée sur iPhone, et
+ * l'agent peut revenir à l'autre dans Plus s'il le préfère.
+ */
+const estApple = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+  (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+function reglagesParDefautSelonAppareil() {
+  if (estApple && Reglages.valeurs.dicteeClavier === false && !Reglages.valeurs.choixDictee) {
+    Reglages.definir("dicteeClavier", true);
+  }
+}
+
 function modeClavier() {
   return !!(Voix.clavier || Reglages.valeurs.dicteeClavier || !Micro.disponible());
 }
@@ -438,7 +454,7 @@ function dessinerVoix() {
         <textarea id="zoneVoix" placeholder="Le texte apparaît ici. Vous pouvez aussi l’écrire.">${esc(Voix.saisie)}</textarea></div>
       <button class="btn primaire bloc" data-action="analyser">Préparer la fiche</button>
       <p class="moteur">${esc(noteMoteur())}</p>
-      <p style="text-align:center"><button class="lien" data-action="clavier-oui">Le micro ne marche pas ? Utiliser le micro du clavier</button></p>`;
+      <p style="text-align:center"><button class="lien" data-action="clavier-oui">Le micro ne marche pas ? Utiliser le micro du clavier</button>${estApple ? '<br><span class="note">Sur iPhone : touchez la zone de texte, puis le 🎤 en bas à droite de votre clavier.</span>' : ""}</p>`;
   } else {
     const optCats =
       `<option value="">— choisir —</option>` +
@@ -1836,7 +1852,10 @@ document.addEventListener("change", async (e) => {
   if (el.dataset.reglage) {
     const cle = el.dataset.reglage;
     Reglages.definir(cle, el.type === "checkbox" ? el.checked : el.value);
-    if (cle === "dicteeClavier") Voix.clavier = el.checked;
+    if (cle === "dicteeClavier") {
+      Voix.clavier = el.checked;
+      Reglages.definir("choixDictee", true); // l'agent a tranché : on n'y touche plus
+    }
     appliquerReglages();
     dessiner();
     if (cle === "terrain") message(el.checked ? "Mode terrain activé" : "Mode terrain désactivé");
@@ -1913,6 +1932,7 @@ surveillerReseau(() => {
 
 (async function demarrer() {
   Reglages.charger();
+  reglagesParDefautSelonAppareil();
   Assistant.charger();
   Voix.clavier = Reglages.valeurs.dicteeClavier;
   appliquerReglages();

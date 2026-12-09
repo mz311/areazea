@@ -24,7 +24,7 @@ export const Etat = {
 /* --- Réglages locaux (par appareil) ------------------------------- */
 
 export const Reglages = {
-  valeurs: { theme: "auto", terrain: false, soleil: false, sansIA: false, dicteeClavier: false, lireQuestions: false },
+  valeurs: { theme: "auto", terrain: false, soleil: false, sansIA: false, dicteeClavier: false, lireQuestions: false, choixDictee: false },
   charger() {
     try {
       Object.assign(this.valeurs, JSON.parse(localStorage.getItem(CLE_REGLAGES) || "{}"));
