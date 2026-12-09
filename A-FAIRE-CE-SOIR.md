@@ -10,7 +10,7 @@ L'IP du VPS, si tu ne l'as pas sous la main : en SSH, `curl ifconfig.me`
 
 ## 2. Installer (une ligne, en SSH sur le VPS)
 
-Depuis le PC, dans PowerShell : `ssh root@5.249.162.221` (mot de passe : panel
+Depuis le PC, dans PowerShell : `ssh root@IP-DU-VPS` (IP et mot de passe : panel
 de l'hébergeur → « Mot de passe » → « Afficher »). Puis coller :
 
 ```bash
