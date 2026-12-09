@@ -1,7 +1,7 @@
 # Réglage nginx pour l'application, à poser dans
 #   /etc/nginx/sites-available/service-technique
 # puis à relier dans sites-enabled/. Remplacer DOMAINE par le nom choisi
-# (par exemple services.ma-commune.fr). Ton site FiveM n'est pas touché :
+# (par exemple st-montberon.duckdns.org). Ton site FiveM n'est pas touché :
 # nginx sépare les sites par nom de domaine.
 
 server {

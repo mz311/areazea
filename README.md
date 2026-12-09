@@ -153,7 +153,7 @@ et les photos sont rangées dans un dossier.
 ```bash
 git clone https://github.com/mz311/areazea.git
 cd areazea
-sudo bash deploiement/installer-vps.sh services.ma-commune.fr
+sudo bash deploiement/installer-vps.sh st-montberon.duckdns.org
 ```
 
 Le script installe Node 22 si besoin, crée un compte de service sans droits,
@@ -186,12 +186,12 @@ Le plus simple et immédiat : **DuckDNS**. Gratuit, sans compte à payer, et
 Let's Encrypt accepte ces noms, donc le HTTPS marche.
 
 1. Va sur `duckdns.org`, connecte-toi avec un compte Google ou GitHub.
-2. Tape le nom voulu, par exemple `services-techniques`, puis « add domain ».
+2. Tape le nom voulu, par exemple `st-montberon`, puis « add domain ».
 3. Dans la case « current ip », mets l'adresse IP publique du VPS, et « update ip ».
 4. Lance l'installation avec ce nom :
 
 ```bash
-sudo bash deploiement/installer-vps.sh services-techniques.duckdns.org
+sudo bash deploiement/installer-vps.sh st-montberon.duckdns.org
 ```
 
 Si l'IP du VPS ne change jamais, il n'y a rien d'autre à faire. Si elle peut
@@ -199,7 +199,7 @@ changer, DuckDNS donne sur la même page une ligne à mettre dans le cron.
 
 Autres possibilités gratuites :
 
-- **eu.org** : un vrai nom court (`ma-commune.eu.org`), contrôle complet du DNS,
+- **eu.org** : un vrai nom court (`montberon.eu.org`), contrôle complet du DNS,
   réservé au non-commercial. Les demandes sont relues à la main : compte
   plusieurs jours, parfois plus.
 - **afraid.org (FreeDNS)** : beaucoup de domaines partagés au choix. Attention,

@@ -2,7 +2,7 @@
 # Installe l'application sur un VPS Debian/Ubuntu, à côté de ce qui y tourne
 # déjà (ton serveur FiveM n'est pas touché).
 #
-#   sudo bash deploiement/installer-vps.sh services.ma-commune.fr
+#   sudo bash deploiement/installer-vps.sh st-montberon.duckdns.org
 #
 # Sans nom de domaine, l'application est installée et écoute en local ; tu
 # brancheras nginx plus tard.
@@ -92,7 +92,7 @@ if [ -z "$DOMAINE" ]; then
   dire "Installé"
   echo "L'application écoute sur http://127.0.0.1:$PORT (local uniquement)."
   echo "Relance ce script avec ton nom de domaine pour brancher nginx et le HTTPS :"
-  echo "  sudo bash $DEST/deploiement/installer-vps.sh services.ma-commune.fr"
+  echo "  sudo bash $DEST/deploiement/installer-vps.sh st-montberon.duckdns.org"
   exit 0
 fi
 
