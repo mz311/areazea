@@ -45,20 +45,33 @@ if [ -f "$DEST/.env" ]; then
   echo "Le fichier .env existe déjà, je n'y touche pas."
 else
   cp "$DEST/.env.exemple" "$DEST/.env"
-  echo
-  echo "Le code d'inscription est le mot de passe commun que chaque agent tape"
-  echo "la première fois, avant de choisir le sien. Invente-le maintenant et"
-  echo "donne-le à l'équipe de la main à la main."
-  printf "Code d'inscription : "
-  read -r CODE </dev/tty
-  [ -n "$CODE" ] || { echo "Le code est obligatoire."; exit 1; }
-  echo
-  echo "Clés d'IA : facultatives. Sans aucune clé, l'application analyse les"
-  echo "dictées directement sur le téléphone, gratuitement et sans limite."
-  printf "Clé Groq (gratuite, console.groq.com/keys ; Entrée pour passer) : "
-  read -r GROQ </dev/tty
-  printf "Clé Gemini (gratuite, aistudio.google.com/apikey ; Entrée pour passer) : "
-  read -r GEMINI </dev/tty
+  # Les valeurs peuvent venir de l'environnement (installation sans terminal) :
+  #   sudo CODE_INSCRIPTION=... bash deploiement/installer-vps.sh mon.domaine
+  CODE="${CODE_INSCRIPTION:-}"
+  GROQ="${GROQ_API_KEY:-}"
+  GEMINI="${GEMINI_API_KEY:-}"
+  if [ -z "$CODE" ]; then
+    if [ -r /dev/tty ]; then
+      echo
+      echo "Le code d'inscription est le mot de passe commun que chaque agent tape"
+      echo "la première fois, avant de choisir le sien. Invente-le maintenant et"
+      echo "donne-le à l'équipe de la main à la main."
+      printf "Code d'inscription : "
+      read -r CODE </dev/tty
+      echo
+      echo "Clés d'IA : facultatives. Sans aucune clé, l'application analyse les"
+      echo "dictées directement sur le téléphone, gratuitement et sans limite."
+      printf "Clé Groq (gratuite, console.groq.com/keys ; Entrée pour passer) : "
+      read -r GROQ </dev/tty
+      printf "Clé Gemini (gratuite, aistudio.google.com/apikey ; Entrée pour passer) : "
+      read -r GEMINI </dev/tty
+    else
+      echo "Pas de terminal pour poser les questions. Relance en donnant le code :"
+      echo "  sudo CODE_INSCRIPTION=ton-code bash $0 ${DOMAINE:-mon.domaine}"
+      exit 1
+    fi
+  fi
+  [ -n "$CODE" ] || { echo "Le code d'inscription est obligatoire."; exit 1; }
 
   python3 - "$DEST/.env" "$CODE" "$GROQ" "$GEMINI" "$DONNEES" "$PORT" <<'PY'
 import sys
@@ -75,8 +88,18 @@ fi
 chown root:"$UTILISATEUR" "$DEST/.env"
 chmod 640 "$DEST/.env"
 
+# Si une installation précédente a laissé des fichiers appartenant à root,
+# le service, qui ne tourne pas en root, ne pourrait plus écrire.
+chown -R "$UTILISATEUR":"$UTILISATEUR" "$DONNEES"
+
 dire "5/8 · Service systemd"
-install -m 644 "$DEST/deploiement/service-technique.service" /etc/systemd/system/service-technique.service
+# Le chemin de Node varie (paquet Debian, nvm, /usr/local) : on écrit celui
+# qui existe vraiment sur cette machine, sinon le service ne démarre pas.
+NODE=$(command -v node)
+sed "s|^ExecStart=.*|ExecStart=$NODE --experimental-sqlite src/serveur-node.js|" \
+  "$DEST/deploiement/service-technique.service" > /etc/systemd/system/service-technique.service
+chmod 644 /etc/systemd/system/service-technique.service
+echo "Node utilisé : $NODE"
 systemctl daemon-reload
 systemctl enable --now service-technique
 sleep 2
