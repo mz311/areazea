@@ -6,7 +6,10 @@
   "type": "module",
   "scripts": {
     "dev": "wrangler dev",
-    "test": "node --no-warnings test/cascade.test.mjs",
+    "test": "npm run test:analyse && npm run test:cascade && npm run test:interface",
+    "test:analyse": "node --no-warnings test/analyse.test.mjs",
+    "test:cascade": "node --no-warnings test/cascade.test.mjs",
+    "test:interface": "node --no-warnings test/interface.test.mjs",
     "deploy": "wrangler deploy",
     "db:creer": "wrangler d1 create service-technique",
     "db:migrer": "wrangler d1 migrations apply service-technique --remote",

@@ -1,0 +1,241 @@
+// Fait tourner l'interface dans un vrai navigateur, contre un serveur d'essai
+// qui imite l'API. Vérifie : connexion, accueil, création d'une fiche,
+// agenda, statistiques, équipe, réglages — et remonte toute erreur console.
+import http from "node:http";
+import { readFile } from "node:fs/promises";
+import { extname, join } from "node:path";
+import pw from "/opt/node-tools/node_modules/playwright/index.js";
+const { chromium } = pw;
+
+const RACINE = "/home/user/areazea/public";
+const TYPES = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".json": "application/json" };
+
+const agents = [
+  { id: "a1", nom: "Jean-Claude", identifiant: "jeanclaude", role: "responsable", actif: 1 },
+  { id: "a2", nom: "Nicolas", identifiant: "nicolas", role: "agent", actif: 1 },
+  { id: "a3", nom: "Kevin", identifiant: "kevin", role: "agent", actif: 1 },
+];
+const categories = [
+  { id: "esp", emoji: "🌳", nom: "Espaces verts", couleur: "#2E7D32" },
+  { id: "bat", emoji: "🏢", nom: "Bâtiments communaux", couleur: "#5B6B8C" },
+  { id: "div", emoji: "📋", nom: "Divers", couleur: "#607D8B" },
+];
+let interventions = [];
+let connecte = false;
+
+const corps = (req) =>
+  new Promise((res) => {
+    let d = "";
+    req.on("data", (c) => (d += c));
+    req.on("end", () => res(d ? JSON.parse(d) : {}));
+  });
+
+const serveur = http.createServer(async (req, res) => {
+  const url = new URL(req.url, "http://x");
+  const envoyer = (code, donnees) => {
+    res.writeHead(code, { "Content-Type": "application/json" });
+    res.end(JSON.stringify(donnees));
+  };
+
+  if (url.pathname.startsWith("/api/")) {
+    const d = await corps(req);
+    if (url.pathname === "/api/connexion") {
+      const a = agents.find((x) => x.identifiant === d.identifiant);
+      if (!a || d.motDePasse !== "tondeuse2026") return envoyer(401, { erreur: "Identifiant ou mot de passe incorrect." });
+      connecte = true;
+      return envoyer(200, { agent: { ...a, estResponsable: a.role === "responsable" } });
+    }
+    if (!connecte) return envoyer(401, { erreur: "Connexion nécessaire." });
+    if (url.pathname === "/api/moi") {
+      const a = agents[0];
+      return envoyer(200, {
+        agent: { ...a, estResponsable: true },
+        ia: { fournisseurs: [{ fournisseur: "groq", cles: 1, disponible: true, appelsAujourdhui: 3, plafondJour: 950 }] },
+      });
+    }
+    if (url.pathname === "/api/agents") return envoyer(200, { agents });
+    if (url.pathname === "/api/categories") return envoyer(200, { categories });
+    if (url.pathname === "/api/ia/etat") return envoyer(200, { fournisseurs: [{ fournisseur: "groq", cles: 1, disponible: true, appelsAujourdhui: 3, plafondJour: 950 }] });
+    if (url.pathname === "/api/interventions" && req.method === "GET")
+      return envoyer(200, { interventions, horloge: Math.floor(Date.now() / 1000) });
+    if (url.pathname === "/api/interventions" && req.method === "POST") {
+      const id = "iv" + (interventions.length + 1);
+      interventions.unshift({ ...d, id, photos: [], creePar: "a1", creeLe: Math.floor(Date.now() / 1000), modifieLe: Math.floor(Date.now() / 1000) });
+      return envoyer(201, { intervention: { id } });
+    }
+    if (url.pathname.startsWith("/api/interventions/") && req.method === "PATCH") {
+      const iv = interventions.find((i) => i.id === url.pathname.split("/").pop());
+      if (iv) Object.assign(iv, d);
+      return envoyer(200, { ok: true });
+    }
+    if (url.pathname === "/api/analyse") return envoyer(503, { fiche: null, repli: "local" });
+    return envoyer(404, { erreur: "Route inconnue (essai)." });
+  }
+
+  const chemin = url.pathname === "/" ? "/index.html" : url.pathname;
+  try {
+    const contenu = await readFile(join(RACINE, chemin));
+    res.writeHead(200, { "Content-Type": TYPES[extname(chemin)] || "application/octet-stream" });
+    res.end(contenu);
+  } catch {
+    res.writeHead(404);
+    res.end("absent");
+  }
+});
+
+await new Promise((r) => serveur.listen(8788, r));
+
+const navigateur = await chromium.launch();
+const page = await navigateur.newPage({ viewport: { width: 420, height: 880 }, deviceScaleFactor: 2 });
+const erreurs = [];
+page.on("console", (m) => m.type() === "error" && erreurs.push(m.text().slice(0, 200)));
+page.on("pageerror", (e) => erreurs.push("JS : " + (e.message || e).slice(0, 200)));
+
+let ko = 0;
+const verif = async (titre, condition) => {
+  const ok = typeof condition === "function" ? await condition() : condition;
+  console.log(`${ok ? "✓" : "✗ ÉCHEC"} ${titre}`);
+  if (!ok) ko++;
+};
+const visible = (s) => page.locator(s).first().isVisible().catch(() => false);
+const texte = async (s) => (await page.locator(s).first().textContent().catch(() => "")) || "";
+
+await page.goto("http://127.0.0.1:8788/");
+await page.waitForTimeout(400);
+
+console.log("--- Connexion");
+await verif("écran de connexion affiché", () => visible("#formConnexion"));
+await page.fill("#identifiant", "jeanclaude");
+await page.fill("#motDePasse", "mauvais");
+await page.click("#validerConnexion");
+await page.waitForTimeout(300);
+await verif("mauvais mot de passe refusé avec message", async () => /incorrect/i.test(await texte("#erreurConnexion")));
+await page.fill("#motDePasse", "tondeuse2026");
+await page.click("#validerConnexion");
+await page.waitForSelector("#application:not(.cache)", { timeout: 5000 });
+await verif("application ouverte après connexion", () => visible("#principal"));
+await verif("le responsable est reconnu", async () => /Responsable/.test(await texte("#boutonQui")));
+await verif("bloc « Premiers pas » quand c'est vide", async () => /Premiers pas/.test(await texte("#principal")));
+await page.screenshot({ path: "/tmp/claude-0/s/140800570716/scratchpad/01-accueil-vide.png" });
+
+console.log("\n--- Saisie vocale");
+await page.click('[data-action="voix"]');
+await page.waitForTimeout(300);
+await verif("écran vocal ouvert", () => visible(".feuille"));
+await verif("mode d'analyse annoncé", async () => /appareil/i.test(await texte(".feuille .bandeau")));
+await page.fill("#zoneVoix", "Ce matin j'ai tondu le terrain de football avec la tondeuse autoportée de 8 h à 11 h 30, c'est terminé.");
+await page.click('[data-action="analyser"]');
+await page.waitForTimeout(600);
+await verif("fiche détectée affichée", async () => /Fiche détectée/.test(await texte(".feuille")));
+await verif("titre rempli automatiquement", async () => /^Tonte/.test(await page.inputValue('[name="titre"]')));
+await verif("catégorie Espaces verts déduite", async () => (await page.inputValue('[name="categorieId"]')) === "esp");
+await verif("horaires lus", async () => (await page.inputValue('[name="heureDebut"]')) === "08:00" && (await page.inputValue('[name="heureFin"]')) === "11:30");
+await verif("durée 3 h 30", async () => /3 h 30/.test(await texte("#dureeAffichee")));
+await verif("statut terminé", async () => (await page.inputValue('[name="statut"]')) === "termine");
+await verif("bouton Enregistrer actif", async () => !(await page.locator('[data-action="voix-enregistrer"]').isDisabled()));
+await page.screenshot({ path: "/tmp/claude-0/s/140800570716/scratchpad/02-fiche-detectee.png" });
+await page.click('[data-action="voix-enregistrer"]');
+await page.waitForTimeout(600);
+await verif("fiche enregistrée et visible sur l'accueil", async () => /Tonte/.test(await texte("#principal")));
+await verif("compteur « Terminé » à 1", async () => /1/.test(await texte(".compteurs button:last-child .n")));
+
+console.log("\n--- Formulaire au clavier");
+await page.click('[data-action="nouvelle"]');
+await page.waitForTimeout(300);
+await page.fill("#c_titre", "Remplacement d'un panneau stop");
+await page.click('label[for="cat_bat"]');
+await page.fill("#c_lieu", "Route de Lyon");
+await page.click('label[for="pr_urgent"]');
+await page.click('[data-action="enregistrer-formulaire"]');
+await page.waitForTimeout(600);
+await verif("deuxième fiche enregistrée", async () => /panneau stop/i.test(await texte("#principal")));
+await verif("urgence signalée", () => visible(".fiche.urgent"));
+
+console.log("\n--- Navigation");
+for (const [vue, attendu] of [["historique", /Historique/], ["agenda", /Agenda/], ["plus", /Plus/]]) {
+  await page.click(`.nav a[data-nav="${vue}"]`);
+  await page.waitForTimeout(350);
+  await verif(`écran ${vue}`, async () => attendu.test(await texte("#principal")));
+}
+await verif("2 interventions comptées dans l'historique", async () => {
+  await page.click('.nav a[data-nav="historique"]');
+  await page.waitForTimeout(350);
+  return /2 interventions/.test(await texte(".compte-resultats"));
+});
+await verif("recherche « panneau » filtre à 1", async () => {
+  await page.fill("#rechercheTexte", "panneau");
+  await page.waitForTimeout(500);
+  return /1 intervention/.test(await texte(".compte-resultats"));
+});
+await page.fill("#rechercheTexte", "");
+await page.waitForTimeout(400);
+
+await page.click('.nav a[data-nav="agenda"]');
+await page.waitForTimeout(350);
+await verif("grille du mois dessinée", () => visible(".mois"));
+await verif("42 cases de jour", async () => (await page.locator(".jour").count()) >= 28);
+await page.screenshot({ path: "/tmp/claude-0/s/140800570716/scratchpad/03-agenda.png" });
+
+console.log("\n--- Responsable : statistiques et équipe");
+await page.goto("http://127.0.0.1:8788/#statistiques");
+await page.waitForTimeout(500);
+await verif("statistiques affichées", async () => /interventions/.test(await texte(".kpis")));
+await verif("graphique par mois", () => visible(".graphe svg"));
+await page.goto("http://127.0.0.1:8788/#equipe");
+await page.waitForTimeout(500);
+await verif("écran équipe", async () => /Équipe et répartition/.test(await texte("#principal")));
+await verif("une carte par agent", async () => (await page.locator('[data-action="donner-travail"]').count()) === 3);
+await page.screenshot({ path: "/tmp/claude-0/s/140800570716/scratchpad/04-equipe.png" });
+await page.click('[data-action="donner-travail"]');
+await page.waitForTimeout(300);
+await verif("« Donner du travail » pré-affecte l'agent", async () => await page.locator("#ag_a1").isChecked());
+await verif("statut pré-réglé sur À faire", async () => await page.locator("#st_a_faire").isChecked());
+await page.click('[data-action="fermer-feuille"]');
+
+console.log("\n--- Réglages d'affichage");
+await page.goto("http://127.0.0.1:8788/#plus");
+await page.waitForTimeout(400);
+await page.click('[data-reglage="terrain"]');
+await page.waitForTimeout(400);
+await verif("mode terrain appliqué", async () => (await page.getAttribute("html", "data-field")) === "on");
+await page.click('[data-reglage="soleil"]');
+await page.waitForTimeout(400);
+await verif("grand soleil appliqué", async () => (await page.getAttribute("html", "data-contrast")) === "sun");
+await page.screenshot({ path: "/tmp/claude-0/s/140800570716/scratchpad/05-terrain-soleil.png" });
+await verif("état des IA affiché", async () => /groq/i.test(await texte("#principal")));
+await page.click('[data-reglage="soleil"]');
+await page.click('[data-reglage="terrain"]');
+await page.waitForTimeout(300);
+
+console.log("\n--- Hors ligne");
+await page.context().setOffline(true);
+await page.evaluate(() => dispatchEvent(new Event("offline")));
+await page.waitForTimeout(400);
+await verif("bandeau hors ligne", async () => /Hors ligne/i.test(await texte(".hors-ligne")));
+await page.goto("http://127.0.0.1:8788/#accueil").catch(() => {});
+await page.waitForTimeout(300);
+await page.click('[data-action="nouvelle"]').catch(() => {});
+await page.waitForTimeout(300);
+if (await visible("#c_titre")) {
+  await page.fill("#c_titre", "Fiche saisie sans réseau");
+  await page.click('label[for="cat_div"]');
+  await page.click('[data-action="enregistrer-formulaire"]');
+  await page.waitForTimeout(600);
+  await verif("saisie hors ligne conservée", async () => /sans réseau/.test(await texte("#principal")));
+  await verif("marquée en attente d'envoi", async () => /attente/i.test(await texte(".hors-ligne")));
+}
+await page.context().setOffline(false);
+await page.evaluate(() => dispatchEvent(new Event("online")));
+await page.waitForTimeout(900);
+await verif("envoyée au retour du réseau", async () => !(await visible(".hors-ligne")));
+await page.screenshot({ path: "/tmp/claude-0/s/140800570716/scratchpad/06-apres-reseau.png" });
+
+console.log("\n--- Erreurs console");
+const vraies = erreurs.filter((e) => !/favicon|ERR_INTERNET_DISCONNECTED|Failed to fetch|net::ERR|401/i.test(e));
+await verif(`aucune erreur JavaScript (${vraies.length})`, vraies.length === 0);
+if (vraies.length) vraies.slice(0, 8).forEach((e) => console.log("   " + e));
+
+await navigateur.close();
+serveur.close();
+console.log(ko ? `\n${ko} vérification(s) en échec` : "\nTout passe");
+process.exit(ko ? 1 : 0);

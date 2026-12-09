@@ -142,9 +142,11 @@ async function routeur(request, env) {
 
   if (!chemin.startsWith("/api/")) return null; // servi par les pages statiques
 
-  const corps = ["POST", "PATCH", "PUT"].includes(methode)
-    ? await request.json().catch(() => ({}))
-    : {};
+  const typeEnvoi = request.headers.get("Content-Type") || "";
+  const corps =
+    ["POST", "PATCH", "PUT"].includes(methode) && typeEnvoi.includes("json")
+      ? await request.json().catch(() => ({}))
+      : {};
 
   /* --- Connexion ------------------------------------------------- */
 
@@ -347,7 +349,42 @@ async function routeur(request, env) {
   /* --- Photos ---------------------------------------------------- */
 
   if (chemin === "/api/photos" && methode === "POST") {
-    return erreur("Envoi des photos : prévu à l'étape 2 (stockage R2 déjà configuré).", 501);
+    // Envoi en multipart : intervention, moment (avant/apres) et le fichier.
+    const formulaire = await request.formData().catch(() => null);
+    if (!formulaire) return erreur("Envoi illisible.");
+    const ivId = texte(formulaire.get("interventionId"), 60);
+    const moment = formulaire.get("moment") === "apres" ? "apres" : "avant";
+    const fichier = formulaire.get("photo");
+    if (!ivId || !fichier || typeof fichier === "string") return erreur("Intervention et photo obligatoires.");
+    if (!String(fichier.type || "").startsWith("image/")) return erreur("Seules les images sont acceptées.");
+    if (fichier.size > 6 * 1024 * 1024) return erreur("Photo trop lourde (6 Mo maximum).", 413);
+    const existe = await db.prepare("SELECT id FROM interventions WHERE id = ? AND supprime_le IS NULL").bind(ivId).first();
+    if (!existe) return erreur("Intervention introuvable.", 404);
+    if (!(await peutModifier(db, agent, ivId))) return erreur("Vous ne pouvez modifier que vos interventions.", 403);
+
+    const id = idNouveau();
+    const cle = `${ivId}/${moment}/${id}.jpg`;
+    await env.PHOTOS.put(cle, fichier.stream(), {
+      httpMetadata: { contentType: fichier.type || "image/jpeg" },
+    });
+    const t = maintenant();
+    await db
+      .prepare("INSERT INTO photos (id, intervention_id, moment, cle_r2, cree_le) VALUES (?, ?, ?, ?, ?)")
+      .bind(id, ivId, moment, cle, t)
+      .run();
+    await db.prepare("UPDATE interventions SET modifie_le = ? WHERE id = ?").bind(t, ivId).run();
+    return json({ photo: { id, moment, url: `/api/photos/${id}` } }, 201);
+  }
+
+  const supprPhoto = chemin.match(/^\/api\/photos\/([\w-]+)$/);
+  if (supprPhoto && methode === "DELETE") {
+    const p = await db.prepare("SELECT id, intervention_id, cle_r2 FROM photos WHERE id = ?").bind(supprPhoto[1]).first();
+    if (!p) return erreur("Photo introuvable.", 404);
+    if (!(await peutModifier(db, agent, p.intervention_id))) return erreur("Modification non autorisée.", 403);
+    await env.PHOTOS.delete(p.cle_r2).catch(() => {});
+    await db.prepare("DELETE FROM photos WHERE id = ?").bind(p.id).run();
+    await db.prepare("UPDATE interventions SET modifie_le = ? WHERE id = ?").bind(maintenant(), p.intervention_id).run();
+    return json({ ok: true });
   }
 
   const unePhoto = chemin.match(/^\/api\/photos\/([\w-]+)$/);

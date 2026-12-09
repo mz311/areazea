@@ -3,142 +3,73 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Services techniques — Connexion</title>
-<style>
-:root{
-  --bg:#EEF1EC; --surface:#FFFFFF; --ink:#14222A; --muted:#536269; --line:#CBD4CC;
-  --primary:#0D5C4F; --primary-ink:#FFFFFF; --urgent:#B3261E; --urgent-soft:#F9DEDB; --done-soft:#DDEFDD; --done:#2E7D32;
-  color-scheme:light;
-}
-@media (prefers-color-scheme:dark){:root{--bg:#0E1519;--surface:#162127;--ink:#E7EEEA;--muted:#9BAEB0;--line:#2C3B42;--primary:#4FB8A3;--primary-ink:#04211B;color-scheme:dark}}
-*,*::before,*::after{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;min-height:100vh}
-main{max-width:460px;margin:0 auto;padding:28px 16px 60px}
-.crest{width:56px;height:56px;border-radius:14px;background:var(--primary);color:var(--primary-ink);display:grid;place-items:center;font-weight:700;font-size:22px;margin-bottom:14px}
-h1{font-size:24px;margin:0 0 4px}
-.sub{color:var(--muted);font-size:15px;margin:0 0 22px}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px}
-label{display:block;font-weight:700;font-size:15px;margin:14px 0 6px}
-input{width:100%;min-height:52px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:inherit;padding:10px 12px;font-size:17px}
-button{width:100%;min-height:54px;margin-top:18px;border:0;border-radius:14px;background:var(--primary);color:var(--primary-ink);font-size:17px;font-weight:700;cursor:pointer}
-button[disabled]{opacity:.5;cursor:not-allowed}
-.hint{color:var(--muted);font-size:14px;margin:8px 0 0}
-.msg{margin-top:14px;padding:12px;border-radius:12px;font-size:15px;display:none}
-.msg.err{display:block;background:var(--urgent-soft);color:var(--urgent)}
-.msg.ok{display:block;background:var(--done-soft);color:var(--done)}
-.premiere{display:none}
-.premiere.on{display:block}
-.lien{background:none;border:0;color:var(--primary);font-weight:700;font-size:15px;width:auto;min-height:44px;margin:10px 0 0;padding:0;cursor:pointer}
-dl{margin:0}dt{font-weight:700;color:var(--muted);font-size:14px;margin-top:10px}dd{margin:2px 0 0}
-</style>
+<meta name="theme-color" content="#0D5C4F">
+<title>Interventions — Services techniques</title>
+<link rel="stylesheet" href="/css/app.css">
 </head>
 <body>
-<main>
-  <div class="crest" aria-hidden="true">ST</div>
-  <h1>Services techniques</h1>
-  <p class="sub">Suivi des interventions — connexion réservée aux agents du service.</p>
 
-  <section class="card" id="ecranConnexion">
-    <form id="formConnexion" novalidate>
-      <label for="identifiant">Identifiant</label>
-      <input id="identifiant" name="identifiant" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="votre prénom, en minuscules" required>
+<!-- Écran de connexion ------------------------------------------------ -->
+<div id="ecranConnexion">
+  <main style="max-width:460px">
+    <div class="crest" style="width:56px;height:56px;border-radius:14px;font-size:22px;margin-bottom:14px" aria-hidden="true">ST</div>
+    <h1 style="font-size:24px;margin-bottom:4px">Services techniques</h1>
+    <p class="note" style="margin:0 0 22px">Suivi des interventions — réservé aux agents du service.</p>
 
-      <label for="motDePasse">Mot de passe</label>
-      <input id="motDePasse" name="motDePasse" type="password" autocomplete="current-password" required>
+    <section class="carte">
+      <form id="formConnexion" novalidate>
+        <div class="champ">
+          <label for="identifiant">Identifiant</label>
+          <input id="identifiant" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="votre prénom, en minuscules" required>
+        </div>
+        <div class="champ">
+          <label for="motDePasse">Mot de passe</label>
+          <input id="motDePasse" type="password" autocomplete="current-password" required>
+        </div>
+        <div class="champ cache" id="blocCode">
+          <label for="codeInscription">Code d’inscription du service</label>
+          <input id="codeInscription" autocomplete="off">
+          <span class="aide">À demander au responsable. Il n’est demandé qu’une fois, pour choisir votre mot de passe.</span>
+        </div>
+        <button type="submit" class="btn primaire bloc" id="validerConnexion">Se connecter</button>
+        <p style="text-align:center;margin:10px 0 0"><button type="button" class="lien" id="basculePremiere">Première connexion ? Choisir mon mot de passe</button></p>
+        <div class="bandeau erreur cache" id="erreurConnexion" role="alert"></div>
+      </form>
+    </section>
+  </main>
+</div>
 
-      <div class="premiere" id="blocPremiere">
-        <label for="codeInscription">Code d'inscription du service</label>
-        <input id="codeInscription" name="codeInscription" autocomplete="off">
-        <p class="hint">À demander au responsable. Il n'est demandé qu'une seule fois, pour choisir votre mot de passe.</p>
+<!-- Application ------------------------------------------------------- -->
+<div id="application" class="cache">
+  <header class="topbar">
+    <div class="topbar-in">
+      <div class="crest" aria-hidden="true">ST</div>
+      <div>
+        <h1>Services techniques</h1>
+        <div class="sub">Suivi des interventions</div>
       </div>
+      <button class="qui" id="boutonQui" data-action="aller" data-vue="plus" aria-label="Mon compte"></button>
+    </div>
+  </header>
 
-      <button type="submit" id="valider">Se connecter</button>
-      <button type="button" class="lien" id="basculePremiere">Première connexion ? Choisir mon mot de passe</button>
-      <div class="msg" id="message" role="status" aria-live="polite"></div>
-    </form>
-  </section>
+  <main id="principal" tabindex="-1"></main>
 
-  <section class="card" id="ecranConnecte" hidden>
-    <h2 style="font-size:19px;margin:0 0 10px">Connecté</h2>
-    <dl id="infos"></dl>
-    <p class="hint" id="resumeIa"></p>
-    <button type="button" id="deconnexion">Se déconnecter</button>
-  </section>
-</main>
+  <nav class="nav" aria-label="Navigation principale">
+    <div class="nav-in">
+      <a href="#accueil" data-nav="accueil"><span class="i" aria-hidden="true">🏠</span>Accueil</a>
+      <a href="#historique" data-nav="historique"><span class="i" aria-hidden="true">📚</span>Historique</a>
+      <button class="micro" data-action="voix" aria-label="Ajouter une intervention avec la voix"><span class="disque" aria-hidden="true">🎤</span>Voix</button>
+      <a href="#agenda" data-nav="agenda"><span class="i" aria-hidden="true">📅</span>Agenda</a>
+      <a href="#plus" data-nav="plus"><span class="i" aria-hidden="true">☰</span>Plus</a>
+    </div>
+  </nav>
+</div>
 
-<script>
-"use strict";
-const $ = (s) => document.querySelector(s);
-const message = $("#message");
+<div id="feuilles"></div>
+<div id="dialogues"></div>
+<div id="messages" aria-live="polite"></div>
+<div id="reseau"></div>
 
-function afficher(texte, type) {
-  message.textContent = texte;
-  message.className = "msg " + (type || "");
-}
-
-async function appel(chemin, options = {}) {
-  const r = await fetch(chemin, {
-    ...options,
-    headers: { "Content-Type": "application/json", ...(options.headers || {}) },
-  });
-  const donnees = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(donnees.erreur || "Erreur " + r.status);
-  return donnees;
-}
-
-function montrerConnecte(agent, ia) {
-  $("#ecranConnexion").hidden = true;
-  $("#ecranConnecte").hidden = false;
-  const infos = $("#infos");
-  infos.textContent = "";
-  for (const [cle, valeur] of [["Agent", agent.nom], ["Identifiant", agent.identifiant], ["Rôle", agent.estResponsable ? "Responsable" : "Agent technique"]]) {
-    const dt = document.createElement("dt"); dt.textContent = cle;
-    const dd = document.createElement("dd"); dd.textContent = valeur;
-    infos.append(dt, dd);
-  }
-  const liste = (ia && ia.fournisseurs) || [];
-  $("#resumeIa").textContent = liste.length
-    ? "Analyse des dictées : " + liste.join(" puis ") + ", avec repli sur l'analyse du téléphone."
-    : "Aucune IA configurée : l'analyse des dictées se fera sur le téléphone (gratuite, illimitée).";
-}
-
-$("#basculePremiere").addEventListener("click", () => {
-  const bloc = $("#blocPremiere");
-  const actif = bloc.classList.toggle("on");
-  $("#motDePasse").setAttribute("autocomplete", actif ? "new-password" : "current-password");
-  $("#valider").textContent = actif ? "Choisir mon mot de passe" : "Se connecter";
-  $("#basculePremiere").textContent = actif ? "J'ai déjà un mot de passe" : "Première connexion ? Choisir mon mot de passe";
-  afficher("", "");
-});
-
-$("#formConnexion").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  $("#valider").disabled = true;
-  afficher("Connexion…", "");
-  try {
-    const corps = {
-      identifiant: $("#identifiant").value.trim().toLowerCase(),
-      motDePasse: $("#motDePasse").value,
-    };
-    if ($("#blocPremiere").classList.contains("on")) corps.codeInscription = $("#codeInscription").value;
-    const d = await appel("/api/connexion", { method: "POST", body: JSON.stringify(corps) });
-    const moi = await appel("/api/moi");
-    afficher("", "");
-    montrerConnecte(moi.agent || d.agent, moi.ia);
-  } catch (err) {
-    afficher(err.message, "err");
-  } finally {
-    $("#valider").disabled = false;
-  }
-});
-
-$("#deconnexion").addEventListener("click", async () => {
-  await appel("/api/deconnexion", { method: "POST" }).catch(() => {});
-  location.reload();
-});
-
-// Session déjà ouverte ? on passe directement à l'écran connecté.
-appel("/api/moi").then((d) => montrerConnecte(d.agent, d.ia)).catch(() => {});
-</script>
+<script type="module" src="/js/app.js"></script>
 </body>
 </html>

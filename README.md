@@ -150,9 +150,18 @@ des interventions (lecture, création, modification, suppression douce,
 affectations), gestion des agents et des catégories, cascade d'IA avec bascule
 automatique sur quota, écran de connexion, configuration de déploiement.
 
-**Étape 2 — à faire.** Porter l'interface complète (dictée vocale, fiches,
-photos, agenda, statistiques, exports PDF/Excel, mode terrain, grand soleil) sur
-cette API, et l'envoi des photos vers R2 (`POST /api/photos`, aujourd'hui 501).
+**Étape 2 — faite.** Interface complète branchée sur l'API : dictée vocale avec
+remplissage automatique de la fiche, saisie au clavier, historique et recherche,
+agenda, statistiques, équipe et « Donner du travail » pour le responsable,
+« Mon travail » pour chaque agent, export CSV et impression (PDF), mode terrain
+et mode grand soleil, photos envoyées vers R2 (`POST /api/photos`) avec
+compression dans le navigateur.
+
+Elle marche aussi **hors réseau** : les fiches sont gardées sur l'appareil, le
+bandeau indique combien sont en attente, et tout part dès le retour du réseau.
+
+Tests : `npm test` lance l'analyse locale, la cascade d'IA et un parcours complet
+dans un vrai navigateur (`test/interface.test.mjs`, Playwright + API bouchon).
 
 ## API
 
