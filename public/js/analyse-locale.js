@@ -155,8 +155,17 @@ const motEnNombre = (s) => {
  * @param fiche   la fiche en cours (corrections successives)
  * @param options { lieuxConnus, agents, moiId, categories }
  */
+/** « ZONE 4 - rue Jean Mermoz » → « rue Jean Mermoz ». */
+export const libelleCourt = (l) => (l.includes(" - ") ? l.slice(l.indexOf(" - ") + 3) : l);
+
+/** La rue de la liste de la commune qui correspond à ce nom, ou null. */
+export function lieuDuService(nom, lieuxService = []) {
+  const k = normaliser(nom);
+  return lieuxService.find((l) => normaliser(l) === k || normaliser(libelleCourt(l)) === k) || null;
+}
+
 export function analyserLocalement(texte, fiche = {}, options = {}) {
-  const { lieuxConnus = [], agents = [], moiId = null, categories = [] } = options;
+  const { lieuxConnus = [], lieuxService = [], agents = [], moiId = null, categories = [] } = options;
   const d = { ...ficheVide(), ...fiche, agents: [...(fiche.agents || [])] };
   const deduits = new Set(fiche._deduits || []);
   const brut = " " + texte + " ";
@@ -371,9 +380,11 @@ export function analyserLocalement(texte, fiche = {}, options = {}) {
   let lieu = null;
   if (corr) lieu = corr[2];
   else {
-    const connu = [...lieuxConnus]
-      .sort((a, b) => b.length - a.length)
-      .find((l) => n.includes(" " + normaliser(l) + " "));
+    // D'abord les rues de la commune (on les range dans leur zone), puis l'historique.
+    const deService = [...lieuxService]
+      .sort((a, b) => libelleCourt(b).length - libelleCourt(a).length)
+      .find((l) => n.includes(" " + normaliser(libelleCourt(l)) + " "));
+    const connu = deService || [...lieuxConnus].sort((a, b) => b.length - a.length).find((l) => n.includes(" " + normaliser(l) + " "));
     if (connu) lieu = connu;
     else {
       const voie = brut.match(/\b(rue|avenue|chemin|route|place|impasse|allée|boulevard|quai|parking)\s+[^,.!?]+?(?=\s+(?:et|pour|ce|on|j['’]ai|à\s+\d|de\s+\d)\b|[,.!?]|$)/i);
@@ -386,8 +397,9 @@ export function analyserLocalement(texte, fiche = {}, options = {}) {
   }
   if (lieu) {
     lieu = lieu.trim().replace(/^(l['’]|la |le |les )/i, "").replace(/[ ,.]+$/, "");
+    const deService = lieuDuService(lieu, lieuxService);
     const dejaVu = lieuxConnus.find((l) => normaliser(l) === normaliser(lieu));
-    d.lieu = dejaVu || majuscule(lieu);
+    d.lieu = deService || dejaVu || majuscule(lieu);
   }
 
   /* Catégorie */

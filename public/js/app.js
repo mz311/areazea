@@ -18,6 +18,7 @@ import {
   isoAujourdhui, majuscule, nettoyerFicheIA, normaliser, pad, parseISO,
 } from "./analyse-locale.js";
 import { messages as messagesAssistant, lireRappel } from "./assistant.js";
+import { LIEUX } from "./lieux.js";
 import { CHOIX_ICONES_CATEGORIE, codeIconeCategorie, icone, iconeCategorie } from "./icones.js";
 import {
   activerNotifications, desactiverNotifications, enregistrerServiceWorker, etatNotifications,
@@ -114,6 +115,8 @@ const retour = (vue, libelle) =>
 const nomAgent = (id) => (Etat.agents.find((a) => a.id === id) || {}).nom || "Agent retiré";
 const lieuxConnus = () =>
   [...new Set(Etat.interventions.map((i) => (i.lieu || "").trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, "fr"));
+/** Lieux proposés à la saisie : les rues de la commune, puis ceux déjà utilisés. */
+const lieuxProposes = () => [...new Set([...LIEUX, ...lieuxConnus()])];
 const peutModifier = (iv) => estResponsable() || iv.agents?.includes(moi().id) || iv.creePar === moi().id;
 const vivantes = () => Etat.interventions.filter((i) => !i.supprimeLe);
 
@@ -346,6 +349,7 @@ async function analyser(texte) {
   precedente._deduits = Voix.deduits;
   let resultat = analyserLocalement(texte, precedente, {
     lieuxConnus: lieuxConnus(),
+    lieuxService: LIEUX,
     agents: Etat.agents,
     moiId: moi().id,
     categories: Etat.categories,
@@ -515,7 +519,7 @@ function dessinerVoix() {
            <ul class="note">${Voix.historique.map((h) => `<li>${esc(h)}</li>`).join("")}</ul></details>`
         : ""}
       <p class="moteur">${esc(noteMoteur())}${Voix.moteur && Voix.moteur !== "appareil" ? ` · renfort : ${esc(Voix.moteur)}` : ""}</p>
-      <datalist id="listeLieux">${lieuxConnus().map((l) => `<option value="${esc(l)}">`).join("")}</datalist>`;
+      <datalist id="listeLieux">${lieuxProposes().map((l) => `<option value="${esc(l)}">`).join("")}</datalist>`;
   }
 
   const enregistrable = f && f.titre && f.categorieId && f.date && f.statut;
@@ -623,7 +627,7 @@ function dessinerFormulaire() {
       </div></fieldset>
       <div class="champ"><label for="c_lieu">Lieu ou bâtiment</label>
         <input type="text" id="c_lieu" name="lieu" list="listeLieux2" value="${esc(iv.lieu)}" placeholder="Ex. École Jean-Moulin">
-        <datalist id="listeLieux2">${lieuxConnus().map((l) => `<option value="${esc(l)}">`).join("")}</datalist></div>
+        <datalist id="listeLieux2">${lieuxProposes().map((l) => `<option value="${esc(l)}">`).join("")}</datalist></div>
       <div class="champ"><label for="c_date">Date *</label><input type="date" id="c_date" name="date" value="${esc(iv.date)}"></div>
       <div class="deux">
         <div class="champ"><label for="c_hd">Début</label><input type="time" id="c_hd" name="heureDebut" value="${esc(iv.heureDebut)}"></div>

@@ -1,6 +1,7 @@
 // Analyse locale : phrases réelles de chantier, telle qu'un agent les dicte.
 // Lancer avec : npm test
 import { analyserLocalement, ficheComplete, formaterDuree, isoAujourdhui, iso, ajouterJours, aujourdhui } from "../public/js/analyse-locale.js";
+import { LIEUX } from "../public/js/lieux.js";
 
 const CATEGORIES = [
   { id: "bat", nom: "Bâtiments communaux" }, { id: "esp", nom: "Espaces verts" },
@@ -170,6 +171,14 @@ console.log("--- L'urgence reconnue d'elle-même");
   const e = dire("réparation du portail, c'est urgent");
   verif("l'urgence dite n'est pas marquée déduite", !e.deduits.includes("priorite"), e.deduits);
 }
+
+console.log("--- Les rues de la commune, rangées dans leur zone");
+const rue = (phrase) => dire(phrase, {}).fiche.lieu;
+const avecRues = (phrase) => analyserLocalement(phrase, {}, { ...options, lieuxService: LIEUX }).fiche.lieu;
+verif("« rue Jean Mermoz » est rangée dans sa zone", avecRues("tonte rue Jean Mermoz ce matin") === "ZONE 4 - rue Jean Mermoz", avecRues("tonte rue Jean Mermoz ce matin"));
+verif("« chemin du Vallon » : zone 3 retrouvée", avecRues("taille de haie chemin du Vallon") === "ZONE 3 - chemin du Vallon", avecRues("taille de haie chemin du Vallon"));
+verif("« école maternelle » : la zone 0", avecRues("fuite à l’école maternelle") === "ZONE 0 - Ecole maternelle", avecRues("fuite à l’école maternelle"));
+verif("une rue inconnue reste telle quelle", rue("tonte rue des Bouleaux") === "Rue des Bouleaux", rue("tonte rue des Bouleaux"));
 
 console.log(ko ? `\n${ko} test(s) en échec` : "\nTous les tests passent");
 process.exit(ko ? 1 : 0);
