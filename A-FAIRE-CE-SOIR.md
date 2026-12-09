@@ -10,8 +10,11 @@ L'IP du VPS, si tu ne l'as pas sous la main : en SSH, `curl ifconfig.me`
 
 ## 2. Installer (une ligne, en SSH sur le VPS)
 
+Depuis le PC, dans PowerShell : `ssh root@5.249.162.221` (mot de passe : panel
+de l'hébergeur → « Mot de passe » → « Afficher »). Puis coller :
+
 ```bash
-git clone -b claude/optimistic-curie-8csda3 https://github.com/mz311/areazea.git && cd areazea && sudo bash deploiement/installer-vps.sh st-montberon.duckdns.org
+apt-get update && apt-get install -y git curl && git clone -b claude/optimistic-curie-8csda3 https://github.com/mz311/areazea.git && cd areazea && bash deploiement/installer-vps.sh st-montberon.duckdns.org
 ```
 
 Le script pose **une seule question** : le code d'inscription. C'est le mot de
