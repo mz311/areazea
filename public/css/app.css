@@ -720,3 +720,10 @@ legend{padding:0;margin-bottom:8px}
 .coche-achat[aria-pressed="true"]{background:var(--primary);border-color:var(--primary)}
 .icone-seule{flex:none;width:40px;height:40px;border:0;border-radius:12px;background:transparent;color:var(--ink-2);display:grid;place-items:center;cursor:pointer}
 [data-contrast="sun"] .article{border:2px solid #000}
+
+/* --- Choisir un lieu dans la liste de la commune --------------------- */
+.panneau-lieux{position:fixed;z-index:60;max-height:50vh;overflow:auto;padding:6px;border:1px solid var(--line-strong);border-radius:14px;background:var(--surface);box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.panneau-lieux[hidden]{display:none}
+.panneau-lieux .zone-lieux{margin:8px 8px 4px;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-2)}
+.panneau-lieux .choix-lieu{display:block;width:100%;min-height:44px;padding:8px 12px;border:0;border-radius:10px;background:transparent;color:var(--ink);font:inherit;font-size:17px;text-align:left;cursor:pointer}
+.panneau-lieux .choix-lieu:active,.panneau-lieux .choix-lieu:hover{background:var(--primary-soft)}

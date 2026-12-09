@@ -1679,6 +1679,62 @@ function afficherReseau() {
  * Actions
  * ------------------------------------------------------------------ */
 
+/* --- Choisir un lieu dans la liste de la commune ------------------ */
+
+// La liste native (datalist) ne marche pas sur tous les téléphones : on affiche
+// nous-mêmes les rues, rangées par zone, et on tape pour filtrer.
+const sansAccents = (x) => String(x).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+let panneauLieux = null;
+function montrerLieux(champ) {
+  const saisie = sansAccents(champ.value.trim());
+  const trouves = lieuxProposes().filter((l) => !saisie || sansAccents(l).includes(saisie));
+  if (!trouves.length) return cacherLieux();
+  const parZone = new Map();
+  for (const l of trouves.slice(0, 150)) {
+    const zone = l.startsWith("ZONE ") && l.includes(" - ") ? l.slice(0, l.indexOf(" - ")) : "Autres lieux";
+    if (!parZone.has(zone)) parZone.set(zone, []);
+    parZone.get(zone).push(l);
+  }
+  if (!panneauLieux) {
+    panneauLieux = document.createElement("div");
+    panneauLieux.className = "panneau-lieux";
+    panneauLieux.setAttribute("role", "listbox");
+    document.body.appendChild(panneauLieux);
+  }
+  panneauLieux.innerHTML = [...parZone].map(([zone, items]) => `<p class="zone-lieux">${esc(zone.replace("ZONE ", "Zone "))}</p>` +
+    items.map((l) => `<button type="button" class="choix-lieu" data-lieu-choisi="${esc(l)}">${esc(l.includes(" - ") ? l.slice(l.indexOf(" - ") + 3) : l)}</button>`).join("")).join("");
+  const r = champ.getBoundingClientRect();
+  panneauLieux.style.left = r.left + "px";
+  panneauLieux.style.width = r.width + "px";
+  panneauLieux.style.top = r.bottom + 4 + "px";
+  panneauLieux.dataset.pour = champ.id || champ.name;
+  panneauLieux.hidden = false;
+  panneauLieux._champ = champ;
+}
+function cacherLieux() {
+  if (panneauLieux) panneauLieux.hidden = true;
+}
+document.addEventListener("focusin", (e) => {
+  if (e.target.name === "lieu" && e.target.tagName === "INPUT") montrerLieux(e.target);
+});
+document.addEventListener("input", (e) => {
+  if (e.target.name === "lieu" && e.target.tagName === "INPUT") montrerLieux(e.target);
+});
+document.addEventListener("focusout", (e) => {
+  if (e.target.name === "lieu") setTimeout(cacherLieux, 180);
+});
+document.addEventListener("pointerdown", (e) => {
+  const b = e.target.closest("[data-lieu-choisi]");
+  if (!b || !panneauLieux?._champ) return;
+  e.preventDefault();
+  const champ = panneauLieux._champ;
+  champ.value = b.dataset.lieuChoisi;
+  champ.dispatchEvent(new Event("change", { bubbles: true }));
+  cacherLieux();
+  champ.blur();
+});
+addEventListener("scroll", cacherLieux, { passive: true });
+
 document.addEventListener("click", async (e) => {
   const el = e.target.closest("[data-action]");
   if (!el) return;
