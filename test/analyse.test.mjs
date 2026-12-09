@@ -91,5 +91,85 @@ console.log("\n--- Questions posées quand il manque l'essentiel");
 verif("demande le lieu", /Où/.test(dire("J'ai tondu").question || ""), dire("J'ai tondu").question);
 verif("demande la durée", /Combien de temps/.test(dire("J'ai tondu le stade aujourd'hui, c'est fini").question || ""), dire("J'ai tondu le stade aujourd'hui, c'est fini").question);
 
+
+/* ------------------------------------------------------------------ *
+ * Le temps du verbe dit où en est le travail
+ * ------------------------------------------------------------------ */
+
+console.log("--- Terminé, en cours, ou à faire");
+{
+  const st = (phrase) => dire(phrase).fiche.statut;
+  const doit = (phrase, attendu) => verif(`« ${phrase} » → ${attendu}`, st(phrase) === attendu, st(phrase));
+
+  // Passé : c'est fait.
+  doit("j'ai tondu le stade ce matin", "termine");
+  doit("on a réparé le banc du parc", "termine");
+  doit("réparation de la fuite, c'est fini", "termine");
+
+  // Présent : c'est en cours.
+  doit("je fais un mur en placo à la salle des fêtes", "en_cours");
+  doit("je pose le grillage du stade", "en_cours");
+  doit("on monte le chapiteau sur la place", "en_cours");
+  doit("je suis en train de tondre le terrain de foot", "en_cours");
+  doit("la fuite au gymnase, je m'en occupe", "en_cours");
+  doit("je commence la peinture du préau", "en_cours");
+
+  // Futur : c'est à faire.
+  doit("demain je dois tondre le stade", "a_faire");
+  doit("je vais réparer le portail de l'école", "a_faire");
+  doit("il faudra repeindre les bancs", "a_faire");
+  doit("demain tonte du stade", "a_faire");
+
+  // Ce qui est dit l'emporte sur le temps du verbe.
+  doit("je fais le mur en placo, pas encore fini", "en_cours");
+  doit("j'ai commencé la taille des haies", "en_cours");
+  doit("j'ai nettoyé la cour, ça va mieux", "termine");
+
+  // Sans le moindre indice, on ne devine pas : l'application posera la question.
+  doit("intervention au gymnase", null);
+}
+
+console.log("--- L'urgence reconnue d'elle-même");
+{
+  const pr = (phrase) => dire(phrase).fiche.priorite;
+  const urgent = (phrase) => verif(`« ${phrase} » → urgent`, pr(phrase) === "urgent", pr(phrase));
+  const normal = (phrase) => verif(`« ${phrase} » → normal`, pr(phrase) === "normal", pr(phrase));
+
+  // Dit explicitement.
+  urgent("réparation du portail, c'est urgent");
+  urgent("intervention au plus vite sur le lampadaire");
+
+  // Urgent par nature, sans que le mot soit prononcé.
+  urgent("fuite d'eau au gymnase");
+  urgent("il y a une fuite de gaz rue des Écoles");
+  urgent("un arbre est tombé en travers de la route de Toulouse");
+  urgent("le panneau stop est arraché au carrefour");
+  urgent("un câble électrique à nu derrière la salle des fêtes");
+  urgent("la vitre de l'école est cassée");
+  urgent("l'école est sans chauffage ce matin");
+  urgent("la rue est inondée vers le lavoir");
+  urgent("un nid de frelons asiatiques au city-stade");
+  urgent("l'avaloir est bouché et ça déborde");
+  urgent("verglas sur la route du cimetière");
+
+  // Travail ordinaire : surtout pas d'urgence inventée.
+  normal("tonte du terrain de football");
+  normal("j'ai taillé les haies du cimetière");
+  normal("arrosage des massifs du centre-bourg");
+  normal("remplacement d'une ampoule à la mairie");
+  normal("j'ai posé le grillage du stade");
+  normal("rangement de l'atelier");
+  normal("installation des tables pour la fête de l'école");
+
+  // Ce qui est dit l'emporte sur la déduction.
+  verif("« fuite mais pas urgent » reste faible", pr("petite fuite au robinet du cimetière, pas urgent") === "faible", pr("petite fuite au robinet du cimetière, pas urgent"));
+
+  // L'urgence déduite est signalée comme telle, pour que l'agent la voie.
+  const d = dire("fuite d'eau au gymnase");
+  verif("l'urgence déduite est marquée comme déduite", d.deduits.includes("priorite"), d.deduits);
+  const e = dire("réparation du portail, c'est urgent");
+  verif("l'urgence dite n'est pas marquée déduite", !e.deduits.includes("priorite"), e.deduits);
+}
+
 console.log(ko ? `\n${ko} test(s) en échec` : "\nTous les tests passent");
 process.exit(ko ? 1 : 0);

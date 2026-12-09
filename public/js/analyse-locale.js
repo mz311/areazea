@@ -268,18 +268,87 @@ export function analyserLocalement(texte, fiche = {}, options = {}) {
   }
   if (d.heureDebut && d.heureFin) d.dureeMin = ecartMinutes(d.heureDebut, d.heureFin);
 
-  /* Statut */
-  if (/pas (encore )?(termine|fini)|en cours|on continue|a terminer|reste a faire|on reprendra|on finira/.test(n)) d.statut = "en_cours";
-  else if (/termine|fini|acheve|c est fait|c est regle|c est bon/.test(n)) d.statut = "termine";
-  else if (/a faire|il faut|il faudra|faudrait|prevoir|prevu|programme|a prevoir|on doit|on va/.test(n)) d.statut = "a_faire";
-  else if (!d.statut && /\b(j ai|on a|nous avons)\b/.test(n)) {
+  /* Statut — d'après ce qui est dit, puis d'après le temps du verbe.
+   *
+   *   « j'ai tondu le stade »          → terminé
+   *   « je suis en train de tondre »   → en cours
+   *   « je fais un mur en placo »      → en cours (présent : c'est maintenant)
+   *   « demain je dois tondre »        → à faire (futur, ou date à venir)
+   *
+   * Les mots explicites l'emportent toujours sur le temps du verbe, et une
+   * date à venir l'emporte sur un présent : « lundi je refais le mur ».
+   */
+  const DIT_EN_COURS = /pas (encore )?(termine|fini)|en cours|on continue|a terminer|reste a faire|on reprendra|on finira|j ai commence|on a commence|je commence|j attaque|je suis dessus|je m en occupe/;
+  const DIT_TERMINE = /termine|fini|acheve|c est fait|c est regle|c est bon|boucle/;
+  const DIT_A_FAIRE = /a faire|il faut|il faudra|faudrait|prevoir|prevu|programme|a prevoir|on doit|je dois|je devrai|on devra|il faudrait|a planifier|au programme/;
+  // « je vais tondre » = futur, mais « je vais bien » ou « ça va » non.
+  const FUTUR_PROCHE = /\b(je vais|on va|nous allons|il va falloir)\s+\w+(er|ir|re|oir)\b/;
+  const EN_TRAIN = /\ben train de\b/;
+  const PASSE = /\b(j ai|on a|nous avons|j avais)\b/;
+  // Présent de la première personne avec un verbe de métier : « je pose »,
+  // « je refais », « on monte le chapiteau ».
+  const PRESENT_METIER = new RegExp(
+    "\\b(je|j|on|nous)\\s+(re)?(" + VERBES.map(([d_]) => d_).join("|") + ")\\w*",
+  );
+  // Les verbes de tous les jours, qui ne donnent pas de titre mais disent
+  // qu'on est en train de le faire : « je fais un mur en placo ».
+  const PRESENT_COURANT =
+    /\b(je (re)?(fais|mets|monte|coule|creuse|construis|bricole|travaille|continue|termine|finis|avance|charge|decharge)|on (re)?(fait|met|coule|creuse|construit|bricole|travaille|continue|charge|decharge)|nous (faisons|mettons))\b/;
+  const futurParLaDate = d.date && d.date > isoAujourdhui();
+
+  if (EN_TRAIN.test(n) || DIT_EN_COURS.test(n)) d.statut = "en_cours";
+  else if (DIT_TERMINE.test(n)) d.statut = "termine";
+  else if (DIT_A_FAIRE.test(n) || FUTUR_PROCHE.test(n)) d.statut = "a_faire";
+  else if (futurParLaDate) {
+    // « demain, tonte du stade » : personne ne raconte au passé un jour à venir.
+    d.statut = "a_faire";
+    deduits.add("statut");
+  } else if (PASSE.test(n)) {
     d.statut = "termine";
+    deduits.add("statut");
+  } else if (PRESENT_METIER.test(n) || PRESENT_COURANT.test(n)) {
+    d.statut = "en_cours";
     deduits.add("statut");
   }
 
-  /* Priorité */
-  if (/urgent|urgence|en priorite|dangereux|danger|des que possible|au plus vite|risque/.test(n)) d.priorite = "urgent";
-  else if (/pas urgent|quand on aura le temps|pas presse|ca peut attendre|des qu on pourra/.test(n)) d.priorite = "faible";
+  /* Priorité
+   *
+   * Au-delà du mot « urgent », certaines situations le sont par nature : une
+   * fuite, un câble à nu, un arbre en travers de la route, une vitre cassée
+   * dans une école. L'application met urgent d'elle-même et le signale comme
+   * déduit ; l'agent ou le responsable peut toujours le baisser d'un geste.
+   */
+  const DIT_URGENT = /urgent|urgence|en priorite|dangereux|danger|des que possible|au plus vite|risque|tout de suite|immediat/;
+  const DIT_PAS_URGENT = /pas urgent|quand on aura le temps|pas presse|ca peut attendre|des qu on pourra|sans urgence|a l occasion/;
+  // Les participes passés s'accordent (« cassée », « inondées ») : on accepte
+  // la terminaison, sinon la règle rate une fois sur deux.
+  const SITUATIONS_URGENTES = [
+    /\bfuite/,                                      // eau, gaz, carburant
+    /\b(gaz|monoxyde)\b/,
+    /\b(cable|fil|prise|tableau electrique|compteur)\b.{0,30}\b(a nu|nus?|denude\w*|arrache\w*|coupe\w*|qui pend|hs)\b/,
+    /\b(court circuit|electrocution|etincelle|depart de feu|incendie|fumee)/,
+    /\barbre\b.{0,40}\b(tombe\w*|en travers|sur la route|sur la chaussee|couche\w*|deracine\w*)\b/,
+    /\bbranche\w*\b.{0,40}\b(tombe\w*|en travers|menace\w*|prete\w* a tomber|sur la route)\b/,
+    /\b(panneau|stop|feu tricolore|signalisation)\b.{0,40}\b(arrache\w*|tombe\w*|casse\w*|par terre|renverse\w*)\b/,
+    /\b(route|chaussee|rue|trottoir|pont)\b.{0,40}\b(bloque\w*|barre\w*|effondre\w*|affaisse\w*|inonde\w*)\b/,
+    /\b(nid de poule|trou)\b.{0,40}\b(dangereux|profond\w*|accident|moto|velo)\b/,
+    /\b(vitre|vitrage|fenetre|porte|serrure|baie)\b.{0,30}\b(casse\w*|brise\w*|fracture\w*|force\w*|defonce\w*)\b/,
+    /\b(ecole|creche|cantine|gymnase|mairie)\b.{0,40}\b(fuite|panne|casse\w*|inonde\w*|sans eau|sans electricite|sans chauffage)\b/,
+    /\b(plus d eau|sans eau|sans chauffage|sans electricite|panne de chauffage|coupure d eau|plus de chauffage)\b/,
+    /\b(verglas|plaque de glace|glissant)\b/,
+    /\b(egout|canalisation|regard|avaloir|bouche d egout)\b.{0,30}\b(bouche\w*|deborde\w*|refoule\w*)\b/,
+    /\b(animal mort|carcasse|nid de frelons|frelons asiatiques|essaim)\b/,
+    /\b(degat des eaux|inondation|debordement|effondrement)\b/,
+    /\b(est|sont) (inonde\w*|effondre\w*|bloque\w*|casse\w*|arrache\w*)\b/,
+  ];
+
+
+  if (DIT_PAS_URGENT.test(n)) d.priorite = "faible";
+  else if (DIT_URGENT.test(n)) d.priorite = "urgent";
+  else if (SITUATIONS_URGENTES.some((regle) => regle.test(n))) {
+    d.priorite = "urgent";
+    deduits.add("priorite");
+  }
 
   /* Matériel utilisé */
   if (!d.materiel) {
