@@ -78,8 +78,11 @@ export function jetonDuCookie(request) {
   return null;
 }
 
-export function enteteCookie(jeton, supprimer = false) {
-  const base = `${COOKIE}=${supprimer ? "" : jeton}; Path=/; HttpOnly; Secure; SameSite=Lax`;
+export function enteteCookie(jeton, supprimer = false, securise = true) {
+  // « Secure » par défaut : le cookie ne part qu'en HTTPS. On ne le retire que
+  // pour un essai en clair sur le réseau local (SANS_HTTPS=1), jamais en
+  // service réel : sans lui, le jeton de session passe en clair.
+  const base = `${COOKIE}=${supprimer ? "" : jeton}; Path=/; HttpOnly;${securise ? " Secure;" : ""} SameSite=Lax`;
   return supprimer ? `${base}; Max-Age=0` : `${base}; Max-Age=${DUREE_SESSION}`;
 }
 

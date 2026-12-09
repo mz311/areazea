@@ -1,0 +1,28 @@
+[Unit]
+Description=Service technique — suivi des interventions
+After=network.target
+
+[Service]
+Type=simple
+User=service-technique
+Group=service-technique
+WorkingDirectory=/opt/service-technique
+EnvironmentFile=/opt/service-technique/.env
+ExecStart=/usr/bin/node --experimental-sqlite src/serveur-node.js
+Restart=always
+RestartSec=3
+
+# Le service ne touche qu'à son dossier de données.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/service-technique
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+
+[Install]
+WantedBy=multi-user.target

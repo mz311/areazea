@@ -180,13 +180,13 @@ async function routeur(request, env) {
     return json(
       { agent: { id: a.id, nom: a.nom, identifiant: a.identifiant, role: a.role, estResponsable: a.role === "responsable" } },
       200,
-      { "Set-Cookie": enteteCookie(jeton) },
+      { "Set-Cookie": enteteCookie(jeton, false, env.SANS_HTTPS !== "1") },
     );
   }
 
   if (chemin === "/api/deconnexion" && methode === "POST") {
     await fermerSession(db, jetonDuCookie(request));
-    return json({ ok: true }, 200, { "Set-Cookie": enteteCookie("", true) });
+    return json({ ok: true }, 200, { "Set-Cookie": enteteCookie("", true, env.SANS_HTTPS !== "1") });
   }
 
   /* --- Tout le reste exige une session --------------------------- */

@@ -1,6 +1,12 @@
 *.log
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
 .DS_Store
 .dev.vars
+.env
+.env.local
 .wrangler/
+donnees/
 node_modules/
 test/*.png

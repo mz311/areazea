@@ -1,0 +1,25 @@
+# Réglage nginx pour l'application, à poser dans
+#   /etc/nginx/sites-available/service-technique
+# puis à relier dans sites-enabled/. Remplacer DOMAINE par le nom choisi
+# (par exemple services.ma-commune.fr). Ton site FiveM n'est pas touché :
+# nginx sépare les sites par nom de domaine.
+
+server {
+    listen 80;
+    listen [::]:80;
+    server_name DOMAINE;
+
+    # certbot remplira le HTTPS ici même.
+    location / {
+        proxy_pass http://127.0.0.1:8787;
+        proxy_http_version 1.1;
+        proxy_set_header Host              $host;
+        proxy_set_header X-Real-IP         $remote_addr;
+        proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+
+        # Les photos peuvent peser quelques méga-octets.
+        client_max_body_size 8m;
+        proxy_read_timeout 60s;
+    }
+}

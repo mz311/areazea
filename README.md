@@ -143,6 +143,55 @@ public/index.html          écran de connexion (interface complète : étape 2)
 wrangler.toml              configuration de l'hébergement
 ```
 
+## Mettre en ligne sur ton propre VPS
+
+L'application tourne sur un VPS Debian ou Ubuntu ordinaire, à côté de ce qui y
+est déjà installé (un serveur de jeu, un autre site : nginx les sépare par nom
+de domaine). Rien à installer d'autre que Node : la base est un fichier SQLite
+et les photos sont rangées dans un dossier.
+
+```bash
+git clone https://github.com/mz311/areazea.git
+cd areazea
+sudo bash deploiement/installer-vps.sh services.ma-commune.fr
+```
+
+Le script installe Node 22 si besoin, crée un compte de service sans droits,
+copie le code dans `/opt/service-technique`, demande le code d'inscription et
+les clés d'IA (facultatives), pose le service systemd, branche nginx et obtient
+un certificat HTTPS gratuit. Sans nom de domaine, il installe tout et écoute en
+local ; relance-le avec le domaine quand il pointera sur le VPS.
+
+Ensuite :
+
+```
+journalctl -u service-technique -f          # journaux
+systemctl restart service-technique         # redémarrer
+sudo bash deploiement/sauvegarde.sh         # archive datée de la base + photos
+```
+
+Les données vivent dans `/var/lib/service-technique` : c'est le seul dossier à
+sauvegarder. Le `.env` qui contient le code d'inscription et les clés n'est
+jamais mis dans git.
+
+Pour essayer sur ta machine avant :
+
+```bash
+CODE_INSCRIPTION=essai SANS_HTTPS=1 npm run vps
+```
+
+### Les deux hébergements possibles
+
+Le même code métier sert les deux ; seuls la base et le rangement des photos
+changent.
+
+| | VPS (`src/serveur-node.js`) | Cloudflare (`src/index.js`) |
+|---|---|---|
+| base | SQLite, un fichier | D1 |
+| photos | un dossier du disque | R2 |
+| mise en ligne | `deploiement/installer-vps.sh` | `npm run deploy` |
+| sauvegarde | à toi (script fourni) | Cloudflare |
+
 ## État d'avancement
 
 **Étape 1 — faite.** Base de données, comptes et mots de passe, sessions, API
@@ -160,8 +209,14 @@ compression dans le navigateur.
 Elle marche aussi **hors réseau** : les fiches sont gardées sur l'appareil, le
 bandeau indique combien sont en attente, et tout part dès le retour du réseau.
 
-Tests : `npm test` lance l'analyse locale, la cascade d'IA et un parcours complet
-dans un vrai navigateur (`test/interface.test.mjs`, Playwright + API bouchon).
+**Hébergement sur un VPS — fait.** Version Node du serveur
+(`src/serveur-node.js`) : SQLite à la place de D1, photos sur le disque à la
+place de R2, migrations jouées au démarrage, service systemd, nginx et HTTPS
+automatique. Voir « Mettre en ligne sur ton propre VPS » plus haut.
+
+Tests : `npm test` lance l'analyse locale, la cascade d'IA, un parcours complet
+dans un vrai navigateur (`test/interface.test.mjs`) et le serveur VPS de bout en
+bout (`test/serveur-node.test.mjs`).
 
 ## API
 
