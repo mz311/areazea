@@ -63,20 +63,50 @@ Le responsable peut réinitialiser un mot de passe oublié (`reinitialiserMotDeP
 sur `/api/agents/:id`) : l'agent en choisit alors un nouveau à sa prochaine
 connexion.
 
-## Les IA, en cascade
+## Les IA, en cascade, avec bascule automatique
 
 L'analyse d'une dictée (« ce matin j'ai tondu le stade, fini à 11 h 30 ») est
 tentée dans cet ordre, et la première qui répond gagne :
 
-1. **l'analyse locale**, sur le téléphone — gratuite, illimitée, sans réseau ;
-2. **Groq** — gratuit, environ 1 000 requêtes/jour, très rapide ;
-3. **Gemini** — gratuit, le plus fin des offres gratuites ;
-4. **Claude** — payant, quelques euros par mois, le plus fiable.
+1. **Groq** — gratuit, environ 1 000 requêtes/jour, très rapide ;
+2. **Gemini** — gratuit, le plus fin des offres gratuites ;
+3. **Claude** — payant, quelques euros par mois, le plus fiable ;
+4. **l'analyse locale**, sur le téléphone — gratuite, **illimitée**, sans
+   réseau : le filet qui ne lâche jamais.
+
+**Quand une IA n'a plus de quota, on passe à la suivante sans attendre.** Le
+serveur retient quelle IA est épuisée et jusqu'à quand :
+
+- une limite **par minute** (en-tête `Retry-After`) met l'IA de côté le temps
+  indiqué, puis elle revient d'elle-même ;
+- une limite **journalière** la met de côté jusqu'à minuit UTC ;
+- une **panne** ou un délai dépassé la met de côté 5 minutes ;
+- les dictées suivantes **ignorent** l'IA épuisée : aucune requête perdue,
+  aucune seconde d'attente pour l'agent ;
+- un compteur journalier anticipe les plafonds connus (Groq : 950 appels, marge
+  comprise) avant même de se faire refuser ;
+- quand **toutes** sont épuisées, la réponse dit `repli: "local"` et donne
+  l'heure de la prochaine reprise : l'application analyse sur le téléphone et
+  l'agent n'est jamais bloqué.
+
+`GET /api/ia/etat` renvoie à tout moment qui est disponible, qui est au quota,
+pourquoi et jusqu'à quand.
 
 Les clés sont facultatives : sans aucune clé, l'application fonctionne avec la
 seule analyse locale. On en pose une avec
 `npx wrangler secret put GROQ_API_KEY` (idem `GEMINI_API_KEY`,
 `ANTHROPIC_API_KEY`). L'ordre se change avec `IA_ORDRE` dans `wrangler.toml`.
+
+**Plusieurs clés pour une même IA** : les séparer par des virgules dans le
+secret (`g_cle1,g_cle2`). Elles sont essayées l'une après l'autre avant de
+déclarer le fournisseur épuisé — deux comptes Groq gratuits doublent le quota
+journalier.
+
+### Tests
+
+`npm test` vérifie la bascule sans toucher au réseau ni à une vraie base :
+quota par minute, quota journalier, panne, plusieurs clés, mémoire des états,
+lecture de `Retry-After`, repli local.
 
 ### Deux précautions, à lire avant d'activer une IA
 
@@ -104,9 +134,11 @@ seule analyse locale. On en pose une avec
 
 ```
 migrations/0001_init.sql   schéma, catégories métier, équipe
+migrations/0002_ia_etat.sql mémoire des quotas d'IA
 src/index.js               routes de l'API et service des pages
 src/auth.js                mots de passe, sessions, droits
-src/ia.js                  cascade Groq → Gemini → Claude, anonymisation
+src/ia.js                  cascade d'IA, bascule sur quota, anonymisation
+test/cascade.test.mjs      tests de la bascule entre IA
 public/index.html          écran de connexion (interface complète : étape 2)
 wrangler.toml              configuration de l'hébergement
 ```
@@ -115,8 +147,8 @@ wrangler.toml              configuration de l'hébergement
 
 **Étape 1 — faite.** Base de données, comptes et mots de passe, sessions, API
 des interventions (lecture, création, modification, suppression douce,
-affectations), gestion des agents et des catégories, cascade d'IA, écran de
-connexion, configuration de déploiement.
+affectations), gestion des agents et des catégories, cascade d'IA avec bascule
+automatique sur quota, écran de connexion, configuration de déploiement.
 
 **Étape 2 — à faire.** Porter l'interface complète (dictée vocale, fiches,
 photos, agenda, statistiques, exports PDF/Excel, mode terrain, grand soleil) sur
@@ -138,4 +170,5 @@ cette API, et l'envoi des photos vers R2 (`POST /api/photos`, aujourd'hui 501).
 | POST | `/api/interventions` | connecté |
 | PATCH · DELETE | `/api/interventions/:id` | auteur, agent affecté, responsable |
 | GET | `/api/photos/:id` | connecté |
+| GET | `/api/ia/etat` | connecté |
 | POST | `/api/analyse` | connecté |

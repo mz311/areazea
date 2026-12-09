@@ -18,7 +18,7 @@ import {
   ouvrirSession,
   verifierMotDePasse,
 } from "./auth.js";
-import { analyser, anonymiser, fournisseursDisponibles } from "./ia.js";
+import { analyser, anonymiser, etatCascade, fournisseursConfigures } from "./ia.js";
 
 const json = (donnees, statut = 200, entetes = {}) =>
   new Response(JSON.stringify(donnees), {
@@ -193,10 +193,12 @@ async function routeur(request, env) {
   if (!agent) return erreur("Connexion nécessaire.", 401);
 
   if (chemin === "/api/moi" && methode === "GET") {
-    return json({
-      agent,
-      ia: { fournisseurs: fournisseursDisponibles(env) },
-    });
+    return json({ agent, ia: { fournisseurs: await etatCascade(env, db) } });
+  }
+
+  // État de la cascade : qui est disponible, qui est au quota, et jusqu'à quand.
+  if (chemin === "/api/ia/etat" && methode === "GET") {
+    return json({ fournisseurs: await etatCascade(env, db), horloge: maintenant() });
   }
 
   if (chemin === "/api/motdepasse" && methode === "POST") {
@@ -364,9 +366,9 @@ async function routeur(request, env) {
   if (chemin === "/api/analyse" && methode === "POST") {
     const dit = texte(corps.texte, 4000);
     if (!dit) return erreur("Rien à analyser.");
-    const dispo = fournisseursDisponibles(env);
-    if (!dispo.length) {
-      return json({ erreur: "Aucune IA configurée sur ce serveur.", fiche: null, fournisseur: null }, 503);
+    if (!fournisseursConfigures(env).length) {
+      // Aucune clé posée : l'application analyse sur le téléphone.
+      return json({ fiche: null, fournisseur: null, repli: "local", raison: "aucune_ia_configuree" }, 503);
     }
     const [cats, noms, lieux] = await Promise.all([
       db.prepare("SELECT id, nom FROM categories ORDER BY rang").all(),
@@ -374,7 +376,7 @@ async function routeur(request, env) {
       db.prepare("SELECT DISTINCT lieu FROM interventions WHERE lieu != '' ORDER BY lieu LIMIT 200").all(),
     ]);
     const listeNoms = (noms.results || []).map((a) => a.nom);
-    const { fiche, fournisseur, erreurs } = await analyser(env, {
+    const { fiche, fournisseur, essais, tousEpuises } = await analyser(env, db, {
       // Les noms des agents ne sortent jamais du serveur.
       texte: anonymiser(dit, listeNoms),
       categories: cats.results || [],
@@ -382,8 +384,23 @@ async function routeur(request, env) {
       aujourdhui: new Date().toISOString().slice(0, 10),
       fiche: corps.fiche || null,
     });
-    if (!fiche) return json({ erreur: "Aucune IA n'a répondu.", details: erreurs, fiche: null }, 503);
-    return json({ fiche, fournisseur });
+    if (fiche) return json({ fiche, fournisseur, essais });
+    // Toutes les IA au quota ou en panne : l'application prend le relais sur
+    // le téléphone. La prochaine reprise est indiquée, pour l'afficher.
+    const etat = await etatCascade(env, db);
+    const reprises = etat.map((f) => f.repriseLe).filter(Boolean);
+    return json(
+      {
+        fiche: null,
+        fournisseur: null,
+        repli: "local",
+        raison: tousEpuises ? "toutes_au_quota" : "aucune_reponse",
+        repriseLe: reprises.length ? Math.min(...reprises) : 0,
+        essais,
+        fournisseurs: etat,
+      },
+      503,
+    );
   }
 
   return erreur("Route inconnue.", 404);
