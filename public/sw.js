@@ -34,7 +34,9 @@ self.addEventListener("notificationclick", (evt) => {
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((fenetres) => {
       for (const f of fenetres) {
         if ("focus" in f) {
-          f.navigate ? f.navigate("/" + cible) : null;
+          // L'application est déjà ouverte : elle se met à jour et va au bon endroit
+          // (une nouvelle mission ouvre sa fiche).
+          f.postMessage({ type: "aller", aller: cible });
           return f.focus();
         }
       }

@@ -1,6 +1,6 @@
 // L'assistant : ce qu'il dit, quand, et ce qui mérite une notification.
 import { messages, lireRappel, lundiDe } from "../public/js/assistant.js";
-import { aEnvoyer, heureLocale, momentCalme } from "../src/notifications.js";
+import { aEnvoyer, heureLisible, heureLocale, jourLisible, messageMissions, momentCalme } from "../src/notifications.js";
 
 let ko = 0;
 const verif = (titre, condition) => {
@@ -174,8 +174,9 @@ verif("dimanche appartient à la semaine qui commence", () => lundiDe("2026-12-1
 console.log("--- Ce qui fait vibrer le téléphone");
 {
   const instant = { iso: AUJ, heure: 9, minute: 30, hhmm: "09:30" };
+  const fuite = fiche({ titre: "Fuite", priorite: "urgent", creePar: "a1", modifieLe: 5000 });
   const liste = messages({
-    interventions: [fiche({ titre: "Fuite", priorite: "urgent", creePar: "a1", modifieLe: 5000 })],
+    interventions: [fuite],
     agents,
     moi: nicola,
     aujourdhui: AUJ,
@@ -185,8 +186,12 @@ console.log("--- Ce qui fait vibrer le téléphone");
   verif("c'est le plus important", () => choisis[0].id === "urgent" && choisis[0].urgence === "haute");
   verif("il ne repart pas une deuxième fois", () => {
     const encore = aEnvoyer({ messagesAssistant: liste, instant, jour: AUJ, dejaEnvoyes: new Set([`urgent|${AUJ}`]) });
-    return encore[0].id === "travailDonne";
+    return !encore.some((m) => m.id === "urgent");
   });
+  verif("le travail donné ne passe pas par là : il part tout seul, mission par mission", () =>
+    !aEnvoyer({ messagesAssistant: liste, instant, jour: AUJ, dejaEnvoyes: new Set([`urgent|${AUJ}`]) }).some((m) => m.id === "travailDonne"));
+  verif("une urgence déjà annoncée comme nouvelle mission ne sonne pas deux fois", () =>
+    !aEnvoyer({ messagesAssistant: liste, instant, jour: AUJ, annoncees: new Set([fuite.id]) }).some((m) => m.id === "urgent"));
   verif("rien ne part à 5 h du matin", () => aEnvoyer({ messagesAssistant: liste, instant: { ...instant, heure: 5 }, jour: AUJ }).length === 0);
   verif("rien ne part à 22 h", () => aEnvoyer({ messagesAssistant: liste, instant: { ...instant, heure: 22 }, jour: AUJ }).length === 0);
   verif("le bilan du jour attend l'heure choisie", () => {
@@ -204,6 +209,30 @@ console.log("--- Ce qui fait vibrer le téléphone");
     const c = aEnvoyer({ messagesAssistant: l, instant, jour: AUJ });
     return c.length === 1 && c[0].rappel === "r1";
   });
+}
+
+console.log("--- La notification d'une nouvelle mission");
+{
+  const nomDe = (id) => agents.find((a) => a.id === id)?.nom || "";
+  const une = messageMissions(
+    [{ id: "m1", titre: "Fuite d’eau au gymnase", date: AUJ, heure_debut: "14:00", lieu: "Gymnase", priorite: "urgent", affecte_par: "a1" }],
+    { aujourdhui: AUJ, nomDe },
+  );
+  verif("elle dit que c'est urgent", () => une.titre === "Mission urgente pour vous" && une.urgence === "haute");
+  verif("elle dit quoi, quand, où et qui l'a confiée", () =>
+    une.texte === "« Fuite d’eau au gymnase », aujourd’hui à 14 h, Gymnase. Confiée par Jean-Claude.");
+  verif("la toucher ouvre la fiche", () => une.aller === "#fiche-m1" && une.cles.join() === "mission:m1");
+  const deux = messageMissions(
+    [
+      { id: "m2", titre: "Tonte du stade", date: "2026-12-10", priorite: "normale", affecte_par: "a1" },
+      { id: "m3", titre: "Panneau stop", date: "2026-12-14", priorite: "normale", affecte_par: "a1" },
+    ],
+    { aujourdhui: AUJ, nomDe },
+  );
+  verif("plusieurs d'un coup : une seule notification qui les cite", () =>
+    deux.titre === "2 nouvelles missions pour vous" && /Tonte du stade.*Panneau stop/.test(deux.texte) && deux.cles.length === 2);
+  verif("demain, lundi 14 décembre", () => jourLisible("2026-12-10", AUJ) === "demain" && jourLisible("2026-12-14", AUJ) === "lundi 14 décembre");
+  verif("8 h 30, 14 h", () => heureLisible("08:30") === "8 h 30" && heureLisible("14:00") === "14 h" && heureLisible("") === "");
 }
 
 console.log("--- Heure locale");

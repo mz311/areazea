@@ -807,7 +807,7 @@ const VUES = ["accueil", "historique", "agenda", "statistiques", "equipe", "plus
 const Assistant = {
   rappels: [],
   ecartes: {},           // messages mis de côté : { id: horodatage }
-  notifications: "inactif",
+  notifications: null,   // inconnu tant que le téléphone n'a pas répondu
   charger() {
     try {
       this.ecartes = JSON.parse(localStorage.getItem("st_assistant_v1") || "{}");
@@ -881,6 +881,30 @@ const vueCourante = () => {
   return VUES.includes(h) ? h : "accueil";
 };
 
+/**
+ * Tant que ce téléphone ne reçoit pas les notifications : un bandeau sur
+ * l'accueil pour les activer (ou, sur iPhone, dire comment). « Plus tard » le
+ * fait disparaître une semaine.
+ */
+function invitationNotifs() {
+  const ecarte = Assistant.ecartes["invitation-notifs"];
+  if (ecarte && Date.now() / 1000 - ecarte < 7 * 86400) return "";
+  const surIphone = /iPhone|iPad|iPod/.test(navigator.userAgent) && !navigator.standalone;
+  let texte;
+  let bouton = "";
+  if (Assistant.notifications === "inactif") {
+    texte = "Recevez vos nouvelles missions sur ce téléphone, même quand l’application est fermée.";
+    bouton = `<button class="btn petit primaire" data-action="notifs-activer">Activer</button>`;
+  } else if (Assistant.notifications === "impossible" && surIphone) {
+    texte = "Pour recevoir vos missions sur iPhone : bouton Partager, « Sur l’écran d’accueil », puis ouvrez l’application depuis son icône.";
+  } else {
+    return "";
+  }
+  return `<div class="bandeau info invitation-notifs">${icone("cloche", 20)}<p>${texte}</p>
+    <div class="invitation-actions">${bouton}<button class="btn petit discret" data-action="assistant-ecarter" data-id="invitation-notifs">Plus tard</button></div>
+  </div>`;
+}
+
 /** Une intervention dans une liste : sa catégorie, son titre, quand, où, son statut. */
 function ficheHTML(iv) {
   const c = categorie(iv.categorieId);
@@ -944,6 +968,7 @@ function vueAccueil() {
       <button class="btn bloc" data-action="nouvelle">${icone("clavier", 20)}Remplir une fiche au clavier</button>
     </div>
     ${premiersPas()}
+    ${invitationNotifs()}
     ${liste.length || Assistant.rappels.length ? carteAssistant() : ""}
     <div class="compteurs" role="group" aria-label="Interventions par statut">
       ${["a_faire", "en_cours", "termine"].map((s) => `<button class="${s}" data-action="filtre-statut" data-s="${s}">
@@ -1291,11 +1316,11 @@ function vuePlus() {
         ${f.plafondJour ? `<br><span class="note">${f.appelsAujourdhui}/${f.plafondJour} aujourd’hui</span>` : ""}</td></tr>`).join("")
     : `<tr><td>Aucune IA configurée</td><td class="plus-tard">analyse sur l’appareil</td></tr>`;
   const notifications = {
-    actif: `<p class="etat-notifs ok">${icone("cloche", 20)}Les rappels arrivent sur ce téléphone.</p>
+    actif: `<p class="etat-notifs ok">${icone("cloche", 20)}Ce téléphone reçoit les notifications : nouvelles missions, urgences et rappels.</p>
       <button class="btn petit" data-action="notifs-couper">Ne plus recevoir sur ce téléphone</button>`,
     refuse: `<p class="etat-notifs attente">${icone("alerte", 20)}Les notifications sont bloquées dans les réglages du téléphone. Autorisez-les pour cette application, puis revenez ici.</p>`,
     impossible: `<p class="note">Ce navigateur ne sait pas recevoir de notifications. Sur iPhone, ajoutez d’abord l’application à l’écran d’accueil (bouton Partager › Sur l’écran d’accueil), puis rouvrez-la depuis l’icône.</p>`,
-  }[Assistant.notifications] || `<button class="btn primaire" data-action="notifs-activer">${icone("cloche", 20)}Recevoir les rappels sur ce téléphone</button>`;
+  }[Assistant.notifications] || `<button class="btn primaire" data-action="notifs-activer">${icone("cloche", 20)}Recevoir les notifications sur ce téléphone</button>`;
 
   return `<h2 class="titre-vue">Plus</h2>
     <div class="profil">
@@ -1887,7 +1912,7 @@ document.addEventListener("click", async (e) => {
       try {
         await activerNotifications();
         Assistant.notifications = "actif";
-        message("C’est bon : vous recevrez les rappels sur ce téléphone ✓", 4000);
+        message("C’est bon : vos missions et rappels arriveront sur ce téléphone ✓", 4000);
       } catch (err) {
         Assistant.notifications = await etatNotifications();
         message(err.message, 6000);
@@ -1983,9 +2008,37 @@ document.addEventListener("keydown", (e) => {
 });
 
 addEventListener("hashchange", () => {
+  if (ficheDemandee()) {
+    // Une notification de mission : on va chercher la fiche, puis on l'ouvre.
+    synchroniser().catch(() => {}).finally(ouvrirFicheDemandee);
+    return;
+  }
   dessiner();
   window.scrollTo(0, 0);
 });
+
+// Le service worker demande d'aller quelque part (on a touché une notification).
+navigator.serviceWorker?.addEventListener("message", (e) => {
+  const cible = e.data?.type === "aller" && typeof e.data.aller === "string" ? e.data.aller : "";
+  if (!/^#[\w-]+$/.test(cible)) return;
+  if (location.hash !== cible) location.hash = cible;
+  else if (ficheDemandee()) synchroniser().catch(() => {}).finally(ouvrirFicheDemandee);
+});
+
+/** « #fiche-xxx » : l'adresse qu'ouvre une notification de nouvelle mission. */
+function ficheDemandee() {
+  const m = /^#fiche-([\w-]+)$/.exec(location.hash);
+  return m ? m[1] : null;
+}
+
+function ouvrirFicheDemandee() {
+  const id = ficheDemandee();
+  if (!id) return;
+  history.replaceState(null, "", "#accueil");
+  dessiner();
+  if (vivantes().some((x) => x.id === id)) ouvrirDetail(id);
+  else message("Cette intervention n’est plus disponible.", 3500);
+}
 
 /* ------------------------------------------------------------------ *
  * Connexion et démarrage
@@ -2026,6 +2079,7 @@ $("#formConnexion").addEventListener("submit", async (e) => {
       codeInscription: $("#blocCode").classList.contains("cache") ? undefined : $("#codeInscription").value,
     });
     montrerApplication();
+    ouvrirFicheDemandee();
   } catch (err) {
     erreurConnexion(err.reseau ? "Pas de connexion. Vérifiez le réseau." : err.message);
   } finally {
@@ -2069,6 +2123,7 @@ $$("[data-icone]").forEach((el) => (el.innerHTML = icone(el.dataset.icone, el.cl
   try {
     await synchroniser({ complet: true });
     montrerApplication();
+    ouvrirFicheDemandee();
     const etat = await etatIA();
     Etat.ia = etat.fournisseurs || Etat.ia;
     // L'assistant : ses rappels, et l'état des notifications sur ce téléphone.
@@ -2078,6 +2133,7 @@ $$("[data-icone]").forEach((el) => (el.innerHTML = icone(el.dataset.icone, el.cl
     dessiner();
   } catch (err) {
     if (err.reseau && avaitSession) {
+      ouvrirFicheDemandee();
       afficherReseau();
       message("Hors ligne : affichage des dernières données connues.", 4000);
       viderFile().then(afficherReseau);

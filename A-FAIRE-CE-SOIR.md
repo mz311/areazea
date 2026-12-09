@@ -31,6 +31,14 @@ Ton serveur FiveM n'est pas touché : nginx sépare les sites par nom de domaine
 Chacun l'ouvre sur son téléphone et « Ajouter à l'écran d'accueil » pour l'avoir
 comme une application.
 
+**Pour recevoir les missions en notification** (Android comme iPhone) : dans
+l'application, **Plus → L'assistant → Activer les notifications**, puis accepter.
+Sur iPhone, il faut d'abord l'avoir ajoutée à l'écran d'accueil (bouton Partager
+→ « Sur l'écran d'accueil ») et l'ouvrir depuis son icône : Apple ne permet les
+notifications qu'à ce moment-là (iOS 16.4 ou plus récent). Dès que Jean-Claude
+confie une mission, le téléphone de l'agent sonne dans les secondes qui suivent ;
+entre 20 h et 7 h, rien ne part : la notification attend 7 h.
+
 | Prénom | Identifiant |
 |---|---|
 | Jean-Claude (responsable) | `jeanclaude` |

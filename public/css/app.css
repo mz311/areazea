@@ -215,6 +215,10 @@ img{max-width:100%}
 .bandeau{display:flex;align-items:flex-start;gap:10px;margin-bottom:16px;padding:11px 12px;border-radius:14px;background:var(--surface-2);color:var(--ink-2);font-size:14.5px}
 .bandeau>.ico-svg{margin-top:1px;color:var(--muted)}
 .bandeau.info{background:var(--primary-soft);color:var(--ink)}
+.invitation-notifs{flex-wrap:wrap;align-items:center}
+.invitation-notifs>.ico-svg{align-self:flex-start;margin-top:2px;color:var(--primary-text)}
+.invitation-notifs>p{flex:1 1 220px;margin:0;font-weight:600}
+.invitation-actions{display:flex;gap:6px;margin-left:auto}
 .bandeau.info>.ico-svg{color:var(--primary-text)}
 .bandeau.erreur{background:var(--urgent-soft);color:var(--urgent-text);font-weight:700}
 .bandeau button{margin-left:auto;flex:none}

@@ -121,38 +121,86 @@ await verif("le téléphone de Nicola s'abonne", async () => {
 });
 
 console.log("--- Le tour de ronde");
+// Le serveur date les affectations avec la vraie horloge, et les tours de cet
+// essai se jouent à des heures fixes : on recale l'affectation sur l'essai.
+const recaler = (ivId, quand) =>
+  brute.prepare("UPDATE affectations SET affecte_le = ? WHERE intervention_id = ?").run(Math.floor(Date.parse(quand) / 1000), ivId);
+const tour = (quand) => tourDeRonde(env, fauxWebpush, new Date(quand));
+const mission = async (qui, donnees, quand) => {
+  const { corps } = await poster(qui, "/api/interventions", { date: "2026-12-09", ...donnees });
+  if (corps.intervention) recaler(corps.intervention.id, quand);
+  return corps.intervention;
+};
+
 await verif("sans rien à dire, rien n'est envoyé", async () => {
   faux.recus = [];
-  const r = await tourDeRonde(env, fauxWebpush, new Date("2026-12-09T09:30:00Z"));
+  const r = await tour("2026-12-09T09:30:00Z");
   return r.envoyes === 0 && faux.recus.length === 0;
 });
 
-await verif("le chef donne du travail à Nicola, son téléphone sonne", async () => {
+let fuite;
+await verif("le chef donne une mission urgente à Nicola, son téléphone sonne", async () => {
   faux.recus = [];
-  const { corps } = await poster("chef", "/api/interventions", {
-    titre: "Fuite d’eau à l’école",
-    date: "2026-12-09",
-    priorite: "urgent",
-    agents: ["a2"],
-  });
-  if (!corps.intervention) return false;
-  const r = await tourDeRonde(env, fauxWebpush, new Date("2026-12-09T09:30:00Z"));
+  fuite = await mission("chef", { titre: "Fuite d’eau à l’école", priorite: "urgent", agents: ["a2"] }, "2026-12-09T09:29:00Z");
+  if (!fuite) return false;
+  const r = await tour("2026-12-09T09:30:00Z");
   const m = faux.recus[0];
-  return r.envoyes === 1 && m && m.endpoint === "https://push.exemple/nicola" && /urgent/i.test(m.titre + m.texte);
+  return r.envoyes === 1 && m && m.endpoint === "https://push.exemple/nicola" && m.titre === "Mission urgente pour vous";
 });
-
-await verif("la même chose n'est pas renvoyée au tour suivant", async () => {
-  faux.recus = [];
-  const r = await tourDeRonde(env, fauxWebpush, new Date("2026-12-09T09:35:00Z"));
-  return r.envoyes <= 1 && !faux.recus.some((m) => /urgent/i.test(m.titre));
-});
-
+await verif("la notification dit quoi et qui l'a confiée", () => /« Fuite d’eau à l’école »/.test(faux.recus[0]?.texte) && /Jean-Claude/.test(faux.recus[0]?.texte));
+await verif("la toucher ouvre la fiche de la mission", () => faux.recus[0]?.aller === "#fiche-" + fuite.id);
 await verif("le chef, lui, n'est pas prévenu : il n'a pas de téléphone abonné", () => faux.recus.every((m) => m.endpoint.includes("nicola")));
+
+await verif("au tour suivant, rien ne sonne une deuxième fois (ni la mission, ni l'urgence)", async () => {
+  faux.recus = [];
+  const r = await tour("2026-12-09T09:35:00Z");
+  return r.envoyes === 0 && faux.recus.length === 0;
+});
+
+await verif("une deuxième mission le même jour sonne aussi", async () => {
+  faux.recus = [];
+  await mission("chef", { titre: "Tonte du stade", date: "2026-12-10", heureDebut: "08:00", lieu: "Stade municipal", agents: ["a2"] }, "2026-12-09T10:59:00Z");
+  const r = await tour("2026-12-09T11:00:00Z");
+  const m = faux.recus[0];
+  return r.envoyes === 1 && m.titre === "Nouvelle mission pour vous" && m.texte.startsWith("« Tonte du stade », demain à 8 h, Stade municipal.");
+});
+
+await verif("une fiche que Nicola se donne lui-même ne sonne pas", async () => {
+  faux.recus = [];
+  await mission("nicola", { titre: "Ramassage des feuilles" }, "2026-12-09T11:04:00Z");
+  await tour("2026-12-09T11:05:00Z");
+  return !faux.recus.some((m) => /Ramassage/.test(m.texte));
+});
+
+let portail;
+await verif("le chef ajoute Nicola sur une fiche existante : ça sonne", async () => {
+  faux.recus = [];
+  portail = await mission("chef", { titre: "Réparer le portail" }, "2026-12-09T11:08:00Z");
+  const { code } = await poster("chef", `/api/interventions/${portail.id}`, { agents: ["a1", "a2"] }, "PATCH");
+  recaler(portail.id, "2026-12-09T11:09:00Z");
+  const r = await tour("2026-12-09T11:10:00Z");
+  return code === 200 && r.envoyes === 1 && /Réparer le portail/.test(faux.recus[0].texte);
+});
+
+await verif("la fiche modifiée ensuite, sans changer l'équipe, ne resonne pas", async () => {
+  faux.recus = [];
+  await poster("chef", `/api/interventions/${portail.id}`, { titre: "Réparer le portail de l’école", agents: ["a1", "a2"] }, "PATCH");
+  const r = await tour("2026-12-09T11:15:00Z");
+  return r.envoyes === 0;
+});
 
 await verif("rien ne part à 5 h du matin", async () => {
   faux.recus = [];
-  const r = await tourDeRonde(env, fauxWebpush, new Date("2026-12-10T04:00:00Z"));
+  const r = await tour("2026-12-10T04:00:00Z");
   return r.envoyes === 0 && r.raison === "heure_calme";
+});
+
+await verif("une mission donnée à 21 h 30 attend 7 h le lendemain", async () => {
+  faux.recus = [];
+  await mission("chef", { titre: "Saler la côte", date: "2026-12-10", agents: ["a2"] }, "2026-12-09T20:30:00Z");
+  const soir = await tour("2026-12-09T20:35:00Z");
+  const matin = await tour("2026-12-10T06:00:00Z");
+  return soir.envoyes === 0 && matin.envoyes === 1 && /Saler la côte/.test(faux.recus[0].texte);
 });
 
 console.log("--- Rappels");

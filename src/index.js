@@ -104,15 +104,33 @@ function champsFiche(corps) {
   return f;
 }
 
-async function remplacerAffectations(db, ivId, agents) {
+/**
+ * Met à jour l'équipe d'une intervention. Ceux qui y étaient déjà gardent leur
+ * date d'affectation ; les nouveaux sont datés et on note qui les a mis : c'est
+ * ce que regarde l'assistant pour prévenir leur téléphone d'une nouvelle mission.
+ */
+async function remplacerAffectations(db, ivId, agents, auteurId = null) {
   const ids = [...new Set((Array.isArray(agents) ? agents : []).map((a) => texte(a, 60)).filter(Boolean))].slice(0, 20);
   const connus = await db.prepare("SELECT id FROM agents").all();
   const valides = ids.filter((id) => (connus.results || []).some((a) => a.id === id));
-  const ordres = [db.prepare("DELETE FROM affectations WHERE intervention_id = ?").bind(ivId)];
-  for (const id of valides) {
-    ordres.push(db.prepare("INSERT INTO affectations (intervention_id, agent_id) VALUES (?, ?)").bind(ivId, id));
+  const avant = await db.prepare("SELECT agent_id FROM affectations WHERE intervention_id = ?").bind(ivId).all();
+  const deja = new Set((avant.results || []).map((l) => l.agent_id));
+  const t = maintenant();
+  const ordres = [];
+  for (const id of deja) {
+    if (!valides.includes(id)) {
+      ordres.push(db.prepare("DELETE FROM affectations WHERE intervention_id = ? AND agent_id = ?").bind(ivId, id));
+    }
   }
-  await db.batch(ordres);
+  for (const id of valides) {
+    if (deja.has(id)) continue;
+    ordres.push(
+      db
+        .prepare("INSERT INTO affectations (intervention_id, agent_id, affecte_le, affecte_par) VALUES (?, ?, ?, ?)")
+        .bind(ivId, id, t, auteurId),
+    );
+  }
+  if (ordres.length) await db.batch(ordres);
   return valides;
 }
 
@@ -310,7 +328,7 @@ async function routeur(request, env) {
     // Sans agent précisé, la fiche revient à son auteur. Le responsable peut
     // en affecter d'autres (« Donner du travail »).
     const agents = Array.isArray(corps.agents) && corps.agents.length ? corps.agents : [agent.id];
-    const affectes = await remplacerAffectations(db, id, agents);
+    const affectes = await remplacerAffectations(db, id, agents, agent.id);
     return json({ intervention: { id, ...corps, agents: affectes, creePar: agent.id, creeLe: t, modifieLe: t } }, 201);
   }
 
@@ -341,7 +359,7 @@ async function routeur(request, env) {
         const voulus = Array.isArray(corps.agents) ? corps.agents : [];
         if (voulus.some((x) => x !== agent.id)) return erreur("Seul le responsable affecte les autres agents.", 403);
       }
-      await remplacerAffectations(db, id, corps.agents);
+      await remplacerAffectations(db, id, corps.agents, agent.id);
     }
     return json({ ok: true, modifieLe: t });
   }

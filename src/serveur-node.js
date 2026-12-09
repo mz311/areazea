@@ -252,10 +252,15 @@ export async function demarrer() {
   // cookie de session garde son attribut Secure.
   const securise = process.env.DERRIERE_PROXY !== "0";
 
+  // Appelé quand une fiche change : l'assistant fait un tour tout de suite, pour
+  // qu'une mission confiée arrive sur le téléphone sans attendre.
+  let tourBientot = () => {};
+
   const serveur = createServer(async (req, res) => {
     try {
       const reponse = (await travailleur.fetch(versRequest(req, securise), env)) ?? new Response("", { status: 500 });
       await repondre(res, reponse);
+      if (req.method !== "GET" && req.url.startsWith("/api/interventions") && reponse.status < 300) tourBientot();
     } catch (e) {
       console.error("erreur serveur", e?.stack || e);
       if (!res.headersSent) res.writeHead(500, { "Content-Type": "application/json; charset=utf-8" });
@@ -270,14 +275,38 @@ export async function demarrer() {
     // web-push est un module CommonJS : ses fonctions sont des exports
     // nommés, il n'a pas d'export « default ».
     webpush = await import("web-push");
+    // Un seul tour à la fois : sinon deux tours pourraient envoyer la même chose.
+    let enCours = false;
+    let encoreUnTour = false;
     const tour = async () => {
+      if (enCours) {
+        encoreUnTour = true;
+        return;
+      }
+      enCours = true;
       try {
         const r = await tourDeRonde(env, webpush);
         if (r.envoyes) console.log(`assistant : ${r.envoyes} notification(s) envoyée(s)`);
         if (r.echecs?.length) console.warn("assistant, envois ratés :", r.echecs.join(" ; "));
       } catch (e) {
         console.error("assistant", e?.stack || e);
+      } finally {
+        enCours = false;
       }
+      if (encoreUnTour) {
+        encoreUnTour = false;
+        await tour();
+      }
+    };
+    // Plusieurs fiches envoyées d'un coup (retour du réseau) : un seul tour.
+    let minuterie = null;
+    tourBientot = () => {
+      if (minuterie) return;
+      minuterie = setTimeout(() => {
+        minuterie = null;
+        tour();
+      }, 1500);
+      minuterie.unref?.();
     };
     setInterval(tour, 5 * 60 * 1000).unref?.();
     setTimeout(tour, 20_000).unref?.();
