@@ -1,0 +1,31 @@
+name = "service-technique"
+main = "src/index.js"
+compatibility_date = "2026-01-01"
+
+# Interface (pages statiques). L'API passe avant, voir src/index.js.
+[assets]
+directory = "public"
+binding = "ASSETS"
+
+# Base de données D1 (SQLite). Remplacer database_id par celui que
+# « wrangler d1 create service-technique » affiche à la création.
+[[d1_databases]]
+binding = "DB"
+database_name = "service-technique"
+database_id = "À_REMPLACER"
+
+# Photos des interventions (10 Go gratuits).
+[[r2_buckets]]
+binding = "PHOTOS"
+bucket_name = "service-technique-photos"
+
+[vars]
+# Ordre d'essai des IA. Retirer « gemini » si la collectivité refuse que
+# Google réutilise les requêtes (tier gratuit).
+IA_ORDRE = "groq,gemini,claude"
+
+# Les secrets ne sont JAMAIS écrits ici. Ils se posent avec :
+#   npx wrangler secret put CODE_INSCRIPTION
+#   npx wrangler secret put GROQ_API_KEY
+#   npx wrangler secret put GEMINI_API_KEY
+#   npx wrangler secret put ANTHROPIC_API_KEY

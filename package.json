@@ -1,0 +1,19 @@
+{
+  "name": "service-technique",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Suivi des interventions du service technique communal",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "db:creer": "wrangler d1 create service-technique",
+    "db:migrer": "wrangler d1 migrations apply service-technique --remote",
+    "db:migrer:local": "wrangler d1 migrations apply service-technique --local",
+    "r2:creer": "wrangler r2 bucket create service-technique-photos",
+    "journaux": "wrangler tail"
+  },
+  "devDependencies": {
+    "wrangler": "^3.90.0"
+  }
+}

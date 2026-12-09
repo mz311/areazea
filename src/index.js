@@ -1,0 +1,405 @@
+/**
+ * Service technique — API et service des pages.
+ *
+ * Tourne sur Cloudflare Workers (offre gratuite, sans mise en veille).
+ * Données : D1 (SQLite). Photos : R2. Aucune donnée d'exemple.
+ */
+
+import {
+  agentConnecte,
+  definirPremierMotDePasse,
+  enteteCookie,
+  fermerSession,
+  hacherMotDePasse,
+  jetonDuCookie,
+  maintenant,
+  memeChaine,
+  motDePasseValide,
+  ouvrirSession,
+  verifierMotDePasse,
+} from "./auth.js";
+import { analyser, anonymiser, fournisseursDisponibles } from "./ia.js";
+
+const json = (donnees, statut = 200, entetes = {}) =>
+  new Response(JSON.stringify(donnees), {
+    status: statut,
+    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...entetes },
+  });
+const erreur = (message, statut = 400) => json({ erreur: message }, statut);
+const idNouveau = () => crypto.randomUUID();
+const texte = (v, max = 2000) => String(v ?? "").slice(0, max).trim();
+const DATE_ISO = /^\d{4}-\d{2}-\d{2}$/;
+const HEURE = /^\d{2}:\d{2}$/;
+
+/* ------------------------------------------------------------------ *
+ * Mise en forme
+ * ------------------------------------------------------------------ */
+
+function ficheSortie(ligne, agentsParIv, photosParIv) {
+  return {
+    id: ligne.id,
+    titre: ligne.titre,
+    categorieId: ligne.categorie_id,
+    description: ligne.description,
+    lieu: ligne.lieu,
+    date: ligne.date,
+    heureDebut: ligne.heure_debut,
+    heureFin: ligne.heure_fin,
+    dureeMin: ligne.duree_min,
+    statut: ligne.statut,
+    priorite: ligne.priorite,
+    materiel: ligne.materiel,
+    observations: ligne.observations,
+    source: ligne.source,
+    creePar: ligne.cree_par,
+    creeLe: ligne.cree_le,
+    modifieLe: ligne.modifie_le,
+    supprimeLe: ligne.supprime_le,
+    agents: agentsParIv.get(ligne.id) || [],
+    photos: photosParIv.get(ligne.id) || [],
+  };
+}
+
+async function listerInterventions(db, { depuis = 0 } = {}) {
+  const ivs = await db
+    .prepare("SELECT * FROM interventions WHERE modifie_le > ? ORDER BY date DESC, heure_debut DESC")
+    .bind(depuis)
+    .all();
+  const affs = await db.prepare("SELECT intervention_id, agent_id FROM affectations").all();
+  const photos = await db.prepare("SELECT id, intervention_id, moment, cle_r2 FROM photos").all();
+  const agentsParIv = new Map();
+  for (const a of affs.results || []) {
+    if (!agentsParIv.has(a.intervention_id)) agentsParIv.set(a.intervention_id, []);
+    agentsParIv.get(a.intervention_id).push(a.agent_id);
+  }
+  const photosParIv = new Map();
+  for (const p of photos.results || []) {
+    if (!photosParIv.has(p.intervention_id)) photosParIv.set(p.intervention_id, []);
+    photosParIv.get(p.intervention_id).push({ id: p.id, moment: p.moment, url: `/api/photos/${p.id}` });
+  }
+  return (ivs.results || []).map((l) => ficheSortie(l, agentsParIv, photosParIv));
+}
+
+/** Champs acceptés depuis le client, nettoyés. Toute autre clé est ignorée. */
+function champsFiche(corps) {
+  const f = {};
+  if (corps.titre !== undefined) f.titre = texte(corps.titre, 300);
+  if (corps.categorieId !== undefined) f.categorie_id = texte(corps.categorieId, 60) || null;
+  if (corps.description !== undefined) f.description = texte(corps.description, 5000);
+  if (corps.lieu !== undefined) f.lieu = texte(corps.lieu, 200);
+  if (corps.date !== undefined) f.date = DATE_ISO.test(corps.date) ? corps.date : null;
+  if (corps.heureDebut !== undefined) f.heure_debut = HEURE.test(corps.heureDebut) ? corps.heureDebut : "";
+  if (corps.heureFin !== undefined) f.heure_fin = HEURE.test(corps.heureFin) ? corps.heureFin : "";
+  if (corps.dureeMin !== undefined) {
+    const n = Number(corps.dureeMin);
+    f.duree_min = Number.isFinite(n) && n > 0 && n < 100_000 ? Math.round(n) : null;
+  }
+  if (corps.statut !== undefined)
+    f.statut = ["a_faire", "en_cours", "termine"].includes(corps.statut) ? corps.statut : "a_faire";
+  if (corps.priorite !== undefined)
+    f.priorite = ["faible", "normal", "urgent"].includes(corps.priorite) ? corps.priorite : "normal";
+  if (corps.materiel !== undefined) f.materiel = texte(corps.materiel, 500);
+  if (corps.observations !== undefined) f.observations = texte(corps.observations, 2000);
+  if (corps.source !== undefined) f.source = corps.source === "voix" ? "voix" : "manuel";
+  return f;
+}
+
+async function remplacerAffectations(db, ivId, agents) {
+  const ids = [...new Set((Array.isArray(agents) ? agents : []).map((a) => texte(a, 60)).filter(Boolean))].slice(0, 20);
+  const connus = await db.prepare("SELECT id FROM agents").all();
+  const valides = ids.filter((id) => (connus.results || []).some((a) => a.id === id));
+  const ordres = [db.prepare("DELETE FROM affectations WHERE intervention_id = ?").bind(ivId)];
+  for (const id of valides) {
+    ordres.push(db.prepare("INSERT INTO affectations (intervention_id, agent_id) VALUES (?, ?)").bind(ivId, id));
+  }
+  await db.batch(ordres);
+  return valides;
+}
+
+/** Un agent modifie ses propres fiches ; le responsable modifie tout. */
+async function peutModifier(db, agent, ivId) {
+  if (agent.estResponsable) return true;
+  const l = await db
+    .prepare(
+      `SELECT 1 FROM interventions i
+        WHERE i.id = ? AND (i.cree_par = ?
+              OR EXISTS (SELECT 1 FROM affectations f WHERE f.intervention_id = i.id AND f.agent_id = ?))`,
+    )
+    .bind(ivId, agent.id, agent.id)
+    .first();
+  return !!l;
+}
+
+/* ------------------------------------------------------------------ *
+ * Routes
+ * ------------------------------------------------------------------ */
+
+async function routeur(request, env) {
+  const url = new URL(request.url);
+  const chemin = url.pathname;
+  const methode = request.method;
+  const db = env.DB;
+
+  if (!chemin.startsWith("/api/")) return null; // servi par les pages statiques
+
+  const corps = ["POST", "PATCH", "PUT"].includes(methode)
+    ? await request.json().catch(() => ({}))
+    : {};
+
+  /* --- Connexion ------------------------------------------------- */
+
+  if (chemin === "/api/connexion" && methode === "POST") {
+    const identifiant = texte(corps.identifiant, 60).toLowerCase();
+    const motDePasse = String(corps.motDePasse ?? "");
+    if (!identifiant || !motDePasse) return erreur("Identifiant et mot de passe obligatoires.");
+
+    const a = await db
+      .prepare("SELECT * FROM agents WHERE identifiant = ? AND actif = 1")
+      .bind(identifiant)
+      .first();
+    // Message volontairement identique dans tous les cas d'échec : ne dit pas
+    // si l'identifiant existe.
+    const refus = () => erreur("Identifiant ou mot de passe incorrect.", 401);
+    if (!a) return refus();
+
+    if (!a.mdp_hash) {
+      // Première connexion : l'agent choisit son mot de passe, protégé par le
+      // code d'inscription du service.
+      const code = String(corps.codeInscription ?? "");
+      if (!env.CODE_INSCRIPTION) return erreur("Le code d'inscription n'est pas configuré sur le serveur.", 503);
+      if (!memeChaine(code, env.CODE_INSCRIPTION)) return erreur("Code d'inscription incorrect.", 403);
+      if (!motDePasseValide(motDePasse)) return erreur("Choisissez un mot de passe de 8 caractères au minimum.");
+      await definirPremierMotDePasse(db, { id: a.id }, motDePasse);
+    } else if (!(await verifierMotDePasse(motDePasse, a.mdp_hash, a.mdp_salt))) {
+      return refus();
+    }
+
+    const jeton = await ouvrirSession(db, a.id);
+    return json(
+      { agent: { id: a.id, nom: a.nom, identifiant: a.identifiant, role: a.role, estResponsable: a.role === "responsable" } },
+      200,
+      { "Set-Cookie": enteteCookie(jeton) },
+    );
+  }
+
+  if (chemin === "/api/deconnexion" && methode === "POST") {
+    await fermerSession(db, jetonDuCookie(request));
+    return json({ ok: true }, 200, { "Set-Cookie": enteteCookie("", true) });
+  }
+
+  /* --- Tout le reste exige une session --------------------------- */
+
+  const agent = await agentConnecte(db, request);
+  if (!agent) return erreur("Connexion nécessaire.", 401);
+
+  if (chemin === "/api/moi" && methode === "GET") {
+    return json({
+      agent,
+      ia: { fournisseurs: fournisseursDisponibles(env) },
+    });
+  }
+
+  if (chemin === "/api/motdepasse" && methode === "POST") {
+    const ancien = String(corps.ancien ?? "");
+    const nouveau = String(corps.nouveau ?? "");
+    if (!motDePasseValide(nouveau)) return erreur("Le nouveau mot de passe doit faire 8 caractères au minimum.");
+    const a = await db.prepare("SELECT mdp_hash, mdp_salt FROM agents WHERE id = ?").bind(agent.id).first();
+    if (!(await verifierMotDePasse(ancien, a.mdp_hash, a.mdp_salt))) return erreur("Ancien mot de passe incorrect.", 403);
+    const { hash, sel } = await hacherMotDePasse(nouveau);
+    await db.prepare("UPDATE agents SET mdp_hash = ?, mdp_salt = ?, mdp_a_changer = 0 WHERE id = ?").bind(hash, sel, agent.id).run();
+    return json({ ok: true });
+  }
+
+  /* --- Agents ---------------------------------------------------- */
+
+  if (chemin === "/api/agents" && methode === "GET") {
+    const r = await db.prepare("SELECT id, nom, identifiant, role, actif FROM agents ORDER BY role DESC, nom").all();
+    return json({ agents: (r.results || []).map((a) => ({ ...a, actif: !!a.actif })) });
+  }
+
+  if (chemin === "/api/agents" && methode === "POST") {
+    if (!agent.estResponsable) return erreur("Réservé au responsable.", 403);
+    const nom = texte(corps.nom, 120);
+    const identifiant = texte(corps.identifiant, 60).toLowerCase().replace(/[^a-z0-9._-]/g, "");
+    if (!nom || !identifiant) return erreur("Nom et identifiant obligatoires.");
+    const role = corps.role === "responsable" ? "responsable" : "agent";
+    const existe = await db.prepare("SELECT 1 FROM agents WHERE identifiant = ?").bind(identifiant).first();
+    if (existe) return erreur("Cet identifiant est déjà pris.", 409);
+    const id = idNouveau();
+    await db
+      .prepare("INSERT INTO agents (id, nom, identifiant, role, actif, mdp_a_changer, cree_le) VALUES (?, ?, ?, ?, 1, 1, ?)")
+      .bind(id, nom, identifiant, role, maintenant())
+      .run();
+    return json({ agent: { id, nom, identifiant, role, actif: true } }, 201);
+  }
+
+  const majAgent = chemin.match(/^\/api\/agents\/([\w-]+)$/);
+  if (majAgent && methode === "PATCH") {
+    if (!agent.estResponsable) return erreur("Réservé au responsable.", 403);
+    const id = majAgent[1];
+    const champs = [];
+    const valeurs = [];
+    if (corps.nom !== undefined) (champs.push("nom = ?"), valeurs.push(texte(corps.nom, 120)));
+    if (corps.role !== undefined) (champs.push("role = ?"), valeurs.push(corps.role === "responsable" ? "responsable" : "agent"));
+    if (corps.actif !== undefined) (champs.push("actif = ?"), valeurs.push(corps.actif ? 1 : 0));
+    if (corps.reinitialiserMotDePasse) champs.push("mdp_hash = NULL, mdp_salt = NULL, mdp_a_changer = 1");
+    if (!champs.length) return erreur("Rien à modifier.");
+    // Au moins un responsable actif doit subsister.
+    if (corps.role === "agent" || corps.actif === false) {
+      const n = await db
+        .prepare("SELECT COUNT(*) AS n FROM agents WHERE role = 'responsable' AND actif = 1 AND id != ?")
+        .bind(id)
+        .first();
+      if (!n.n) return erreur("Gardez au moins un responsable actif.", 409);
+    }
+    valeurs.push(id);
+    await db.prepare(`UPDATE agents SET ${champs.join(", ")} WHERE id = ?`).bind(...valeurs).run();
+    return json({ ok: true });
+  }
+
+  /* --- Catégories ------------------------------------------------ */
+
+  if (chemin === "/api/categories" && methode === "GET") {
+    const r = await db.prepare("SELECT id, emoji, nom, couleur FROM categories ORDER BY rang, nom").all();
+    return json({ categories: r.results || [] });
+  }
+
+  if (chemin === "/api/categories" && methode === "POST") {
+    if (!agent.estResponsable) return erreur("Réservé au responsable.", 403);
+    const nom = texte(corps.nom, 120);
+    if (!nom) return erreur("Nom obligatoire.");
+    const id = texte(corps.id, 60) || idNouveau().slice(0, 8);
+    await db
+      .prepare("INSERT OR REPLACE INTO categories (id, emoji, nom, couleur, rang) VALUES (?, ?, ?, ?, ?)")
+      .bind(id, texte(corps.emoji, 8) || "📌", nom, texte(corps.couleur, 20) || "#0D5C4F", Number(corps.rang) || 99)
+      .run();
+    return json({ categorie: { id, emoji: texte(corps.emoji, 8) || "📌", nom, couleur: texte(corps.couleur, 20) || "#0D5C4F" } }, 201);
+  }
+
+  /* --- Interventions --------------------------------------------- */
+
+  if (chemin === "/api/interventions" && methode === "GET") {
+    const depuis = Number(url.searchParams.get("depuis")) || 0;
+    return json({ interventions: await listerInterventions(db, { depuis }), horloge: maintenant() });
+  }
+
+  if (chemin === "/api/interventions" && methode === "POST") {
+    const f = champsFiche(corps);
+    if (!f.titre) return erreur("Indiquez un titre.");
+    if (!f.date) return erreur("Indiquez une date (AAAA-MM-JJ).");
+    const t = maintenant();
+    const id = idNouveau();
+    await db
+      .prepare(
+        `INSERT INTO interventions
+           (id, titre, categorie_id, description, lieu, date, heure_debut, heure_fin, duree_min,
+            statut, priorite, materiel, observations, source, cree_par, cree_le, modifie_le)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      )
+      .bind(
+        id, f.titre, f.categorie_id ?? null, f.description ?? "", f.lieu ?? "", f.date,
+        f.heure_debut ?? "", f.heure_fin ?? "", f.duree_min ?? null, f.statut ?? "a_faire",
+        f.priorite ?? "normal", f.materiel ?? "", f.observations ?? "", f.source ?? "manuel",
+        agent.id, t, t,
+      )
+      .run();
+    // Sans agent précisé, la fiche revient à son auteur. Le responsable peut
+    // en affecter d'autres (« Donner du travail »).
+    const agents = Array.isArray(corps.agents) && corps.agents.length ? corps.agents : [agent.id];
+    const affectes = await remplacerAffectations(db, id, agents);
+    return json({ intervention: { id, ...corps, agents: affectes, creePar: agent.id, creeLe: t, modifieLe: t } }, 201);
+  }
+
+  const uneIv = chemin.match(/^\/api\/interventions\/([\w-]+)$/);
+  if (uneIv && (methode === "PATCH" || methode === "DELETE")) {
+    const id = uneIv[1];
+    const existe = await db.prepare("SELECT id FROM interventions WHERE id = ? AND supprime_le IS NULL").bind(id).first();
+    if (!existe) return erreur("Intervention introuvable.", 404);
+    if (!(await peutModifier(db, agent, id))) return erreur("Vous ne pouvez modifier que vos interventions.", 403);
+    const t = maintenant();
+
+    if (methode === "DELETE") {
+      await db.prepare("UPDATE interventions SET supprime_le = ?, modifie_le = ? WHERE id = ?").bind(t, t, id).run();
+      return json({ ok: true });
+    }
+
+    const f = champsFiche(corps);
+    const champs = Object.keys(f);
+    if (champs.length) {
+      await db
+        .prepare(`UPDATE interventions SET ${champs.map((c) => `${c} = ?`).join(", ")}, modifie_le = ? WHERE id = ?`)
+        .bind(...champs.map((c) => f[c]), t, id)
+        .run();
+    }
+    if (corps.agents !== undefined) {
+      if (!agent.estResponsable && !f.statut) {
+        // Un agent peut se retirer ou s'ajouter, mais pas réaffecter l'équipe.
+        const voulus = Array.isArray(corps.agents) ? corps.agents : [];
+        if (voulus.some((x) => x !== agent.id)) return erreur("Seul le responsable affecte les autres agents.", 403);
+      }
+      await remplacerAffectations(db, id, corps.agents);
+    }
+    return json({ ok: true, modifieLe: t });
+  }
+
+  /* --- Photos ---------------------------------------------------- */
+
+  if (chemin === "/api/photos" && methode === "POST") {
+    return erreur("Envoi des photos : prévu à l'étape 2 (stockage R2 déjà configuré).", 501);
+  }
+
+  const unePhoto = chemin.match(/^\/api\/photos\/([\w-]+)$/);
+  if (unePhoto && methode === "GET") {
+    const p = await db.prepare("SELECT cle_r2 FROM photos WHERE id = ?").bind(unePhoto[1]).first();
+    if (!p) return erreur("Photo introuvable.", 404);
+    const objet = await env.PHOTOS.get(p.cle_r2);
+    if (!objet) return erreur("Photo introuvable.", 404);
+    return new Response(objet.body, {
+      headers: { "Content-Type": objet.httpMetadata?.contentType || "image/jpeg", "Cache-Control": "private, max-age=3600" },
+    });
+  }
+
+  /* --- Analyse d'une dictée -------------------------------------- */
+
+  if (chemin === "/api/analyse" && methode === "POST") {
+    const dit = texte(corps.texte, 4000);
+    if (!dit) return erreur("Rien à analyser.");
+    const dispo = fournisseursDisponibles(env);
+    if (!dispo.length) {
+      return json({ erreur: "Aucune IA configurée sur ce serveur.", fiche: null, fournisseur: null }, 503);
+    }
+    const [cats, noms, lieux] = await Promise.all([
+      db.prepare("SELECT id, nom FROM categories ORDER BY rang").all(),
+      db.prepare("SELECT nom FROM agents").all(),
+      db.prepare("SELECT DISTINCT lieu FROM interventions WHERE lieu != '' ORDER BY lieu LIMIT 200").all(),
+    ]);
+    const listeNoms = (noms.results || []).map((a) => a.nom);
+    const { fiche, fournisseur, erreurs } = await analyser(env, {
+      // Les noms des agents ne sortent jamais du serveur.
+      texte: anonymiser(dit, listeNoms),
+      categories: cats.results || [],
+      lieux: (lieux.results || []).map((l) => l.lieu),
+      aujourdhui: new Date().toISOString().slice(0, 10),
+      fiche: corps.fiche || null,
+    });
+    if (!fiche) return json({ erreur: "Aucune IA n'a répondu.", details: erreurs, fiche: null }, 503);
+    return json({ fiche, fournisseur });
+  }
+
+  return erreur("Route inconnue.", 404);
+}
+
+export default {
+  async fetch(request, env, ctx) {
+    try {
+      const reponse = await routeur(request, env);
+      if (reponse) return reponse;
+      // Pages statiques (interface). Configuré par [assets] dans wrangler.toml.
+      return env.ASSETS ? env.ASSETS.fetch(request) : new Response("Interface absente", { status: 404 });
+    } catch (e) {
+      // Le détail reste dans les journaux du serveur, pas dans la réponse.
+      console.error("erreur serveur", e?.stack || e);
+      return erreur("Erreur du serveur. Réessayez.", 500);
+    }
+  },
+};

@@ -1,0 +1,141 @@
+# Services techniques — suivi des interventions
+
+Application de suivi des interventions d'un service technique communal :
+dictée vocale, fiches, agenda, statistiques, répartition du travail par le
+responsable.
+
+Cette version est **hébergée** : les sept agents se connectent avec leur
+identifiant et leur mot de passe, et voient **les mêmes données**.
+
+## Pourquoi cet hébergement
+
+| | |
+|---|---|
+| Serveur | Cloudflare Workers — offre gratuite : 100 000 requêtes/jour, **aucune mise en veille** |
+| Base de données | Cloudflare D1 (SQLite) — gratuit : 5 Go, 100 000 écritures/jour |
+| Photos | Cloudflare R2 — gratuit : 10 Go |
+| Coût | **0 €/mois** aux volumes d'un service de sept agents |
+
+Pour sept agents et une centaine d'interventions par mois, l'usage réel
+représente environ 1 % de ces quotas. Render a été écarté : son offre gratuite
+endort le service après 15 minutes et sa base expire au bout de 30 jours — pas
+tenable pour des agents sur le terrain.
+
+## Mise en service
+
+À faire une seule fois, après avoir créé un compte Cloudflare gratuit.
+
+```bash
+npm install
+npx wrangler login
+
+# 1. La base de données. Reporter le database_id affiché dans wrangler.toml
+npm run db:creer
+
+# 2. Le stockage des photos
+npm run r2:creer
+
+# 3. Le schéma et l'équipe (aucune donnée d'exemple)
+npm run db:migrer
+
+# 4. Le code d'inscription, à communiquer aux agents de vive voix
+npx wrangler secret put CODE_INSCRIPTION
+
+# 5. En ligne
+npm run deploy
+```
+
+Essais en local avant déploiement : `npm run db:migrer:local` puis `npm run dev`.
+
+## Première connexion des agents
+
+Les comptes existent (Jean-Claude responsable, Nicolas, Kevin, Marco, Loïc,
+Sophie, Arthur) mais **sans mot de passe** : personne n'en a choisi un à leur
+place, et aucun mot de passe par défaut ne circule.
+
+Chaque agent ouvre l'adresse, touche « Première connexion », saisit son
+identifiant (son prénom en minuscules), le mot de passe qu'il choisit, et le
+**code d'inscription** du service. Ce code empêche qu'un inconnu réclame le
+compte d'un agent avant lui : il se transmet de vive voix, jamais par SMS ni
+par courriel.
+
+Le responsable peut réinitialiser un mot de passe oublié (`reinitialiserMotDePasse`
+sur `/api/agents/:id`) : l'agent en choisit alors un nouveau à sa prochaine
+connexion.
+
+## Les IA, en cascade
+
+L'analyse d'une dictée (« ce matin j'ai tondu le stade, fini à 11 h 30 ») est
+tentée dans cet ordre, et la première qui répond gagne :
+
+1. **l'analyse locale**, sur le téléphone — gratuite, illimitée, sans réseau ;
+2. **Groq** — gratuit, environ 1 000 requêtes/jour, très rapide ;
+3. **Gemini** — gratuit, le plus fin des offres gratuites ;
+4. **Claude** — payant, quelques euros par mois, le plus fiable.
+
+Les clés sont facultatives : sans aucune clé, l'application fonctionne avec la
+seule analyse locale. On en pose une avec
+`npx wrangler secret put GROQ_API_KEY` (idem `GEMINI_API_KEY`,
+`ANTHROPIC_API_KEY`). L'ordre se change avec `IA_ORDRE` dans `wrangler.toml`.
+
+### Deux précautions, à lire avant d'activer une IA
+
+- **Le tier gratuit de Google réutilise les requêtes** pour améliorer ses
+  produits. Pour une collectivité, c'est une décision à prendre sciemment :
+  retirer `gemini` de `IA_ORDRE` si elle n'est pas acceptée.
+- **Les noms des agents ne sont jamais envoyés** : le serveur les remplace par
+  « un agent » avant tout appel (`anonymiser()` dans `src/ia.js`). L'affectation
+  des fiches se fait côté application, à partir de données qui ne sortent pas.
+
+## Sécurité
+
+- Mots de passe stockés en dérivé **PBKDF2-SHA256, 210 000 itérations**, sel
+  aléatoire par compte. Aucun mot de passe en clair, nulle part.
+- Jetons de session **stockés hachés** : une copie de la base ne permet pas de
+  se connecter. Cookie `HttpOnly`, `Secure`, `SameSite=Lax`, 30 jours.
+- Message d'échec identique que l'identifiant existe ou non.
+- Droits : un agent consulte tout, modifie ses fiches ; le responsable modifie
+  tout, gère les comptes, affecte le travail et accède aux statistiques.
+- Suppression **douce** (`supprime_le`) : rien n'est perdu, et la
+  synchronisation entre téléphones reste cohérente.
+- Aucun secret dans le dépôt : tout passe par `wrangler secret put`.
+
+## Structure
+
+```
+migrations/0001_init.sql   schéma, catégories métier, équipe
+src/index.js               routes de l'API et service des pages
+src/auth.js                mots de passe, sessions, droits
+src/ia.js                  cascade Groq → Gemini → Claude, anonymisation
+public/index.html          écran de connexion (interface complète : étape 2)
+wrangler.toml              configuration de l'hébergement
+```
+
+## État d'avancement
+
+**Étape 1 — faite.** Base de données, comptes et mots de passe, sessions, API
+des interventions (lecture, création, modification, suppression douce,
+affectations), gestion des agents et des catégories, cascade d'IA, écran de
+connexion, configuration de déploiement.
+
+**Étape 2 — à faire.** Porter l'interface complète (dictée vocale, fiches,
+photos, agenda, statistiques, exports PDF/Excel, mode terrain, grand soleil) sur
+cette API, et l'envoi des photos vers R2 (`POST /api/photos`, aujourd'hui 501).
+
+## API
+
+| Méthode | Route | Qui |
+|---|---|---|
+| POST | `/api/connexion` | tous |
+| POST | `/api/deconnexion` | connecté |
+| GET | `/api/moi` | connecté |
+| POST | `/api/motdepasse` | connecté |
+| GET | `/api/agents` | connecté |
+| POST | `/api/agents` · PATCH `/api/agents/:id` | responsable |
+| GET | `/api/categories` | connecté |
+| POST | `/api/categories` | responsable |
+| GET | `/api/interventions?depuis=<horodatage>` | connecté |
+| POST | `/api/interventions` | connecté |
+| PATCH · DELETE | `/api/interventions/:id` | auteur, agent affecté, responsable |
+| GET | `/api/photos/:id` | connecté |
+| POST | `/api/analyse` | connecté |
