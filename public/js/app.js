@@ -800,7 +800,72 @@ function ouvrirDetail(id) {
  * Écrans
  * ------------------------------------------------------------------ */
 
-const VUES = ["accueil", "historique", "agenda", "statistiques", "equipe", "plus", "categories", "agents"];
+const VUES = ["accueil", "historique", "agenda", "statistiques", "equipe", "plus", "categories", "agents", "courses"];
+
+/* --- La liste de courses ------------------------------------------ */
+
+// Commune à toute l'équipe : chacun ajoute ce qui manque, celui qui va au
+// magasin coche. Gardée sur le téléphone pour la consulter sans réseau.
+const Courses = {
+  articles: JSON.parse(localStorage.getItem("st_courses_v1") || "[]"),
+  ouvert: false,
+  async charger() {
+    const r = await appel("/api/achats").catch(() => null);
+    if (!r) return;
+    this.articles = r.achats || [];
+    localStorage.setItem("st_courses_v1", JSON.stringify(this.articles));
+  },
+  restants() {
+    return this.articles.filter((a) => !a.acheteLe);
+  },
+};
+
+function vueCourses() {
+  const restants = Courses.restants();
+  const achetes = Courses.articles.filter((a) => a.acheteLe).sort((a, b) => b.acheteLe - a.acheteLe).slice(0, 20);
+  const magasins = [...new Set(Courses.articles.map((a) => a.magasin).filter(Boolean))].sort((a, b) => a.localeCompare(b, "fr"));
+  // Rangé par magasin : celui qui fait les courses voit d'un coup ce qu'il prend où.
+  const groupes = new Map();
+  for (const a of [...restants].sort((x, y) => y.urgent - x.urgent || x.ajouteLe - y.ajouteLe)) {
+    const cle = a.magasin || "";
+    if (!groupes.has(cle)) groupes.set(cle, []);
+    groupes.get(cle).push(a);
+  }
+  const ordre = [...groupes.keys()].sort((a, b) => (!a) - (!b) || a.localeCompare(b, "fr"));
+  const article = (a) => `<li class="article${a.urgent && !a.acheteLe ? " urgent" : ""}${a.acheteLe ? " achete" : ""}">
+      <button class="coche-achat" data-action="achat-cocher" data-id="${esc(a.id)}" aria-pressed="${a.acheteLe ? "true" : "false"}"
+        aria-label="${a.acheteLe ? "Remettre dans la liste" : "Acheté"} : ${esc(a.libelle)}">${a.acheteLe ? icone("coche", 20) : ""}</button>
+      <span class="article-tx">
+        <span class="t">${esc(a.libelle)}${a.quantite ? ` <span class="qte">× ${esc(a.quantite)}</span>` : ""}</span>
+        <span class="m">${a.urgent && !a.acheteLe ? `<span class="pastille urgent">${icone("alerte", 14)}Urgent</span> ` : ""}${
+          a.acheteLe
+            ? `Acheté par ${esc(nomAgent(a.achetePar))}, ${esc(formaterDate(new Date(a.acheteLe * 1000).toISOString().slice(0, 10)))}`
+            : `Demandé par ${esc(nomAgent(a.ajoutePar))}`}</span>
+      </span>
+      <button class="icone-seule" data-action="achat-supprimer" data-id="${esc(a.id)}" aria-label="Retirer ${esc(a.libelle)}">${icone("poubelle", 18)}</button>
+    </li>`;
+  return `${retour("plus", "Plus")}<h2 class="titre-vue">À acheter</h2>
+    <form class="carte ajout-achat" id="formAchat" autocomplete="off">
+      <div class="champ"><label for="achatLibelle">Ce qu’il faut acheter</label>
+        <input id="achatLibelle" type="text" required maxlength="200" placeholder="Ex. : fil de débroussailleuse 3 mm"></div>
+      <div class="ligne-champs">
+        <div class="champ"><label for="achatQuantite">Quantité</label><input id="achatQuantite" type="text" maxlength="60" placeholder="Ex. : 2"></div>
+        <div class="champ"><label for="achatMagasin">Magasin</label><input id="achatMagasin" type="text" maxlength="80" list="listeMagasins" placeholder="Ex. : Brico">
+          <datalist id="listeMagasins">${magasins.map((m) => `<option value="${esc(m)}">`).join("")}</datalist></div>
+      </div>
+      <label class="bascule"><input type="checkbox" id="achatUrgent"><span>Urgent<small>Il en faut vite.</small></span></label>
+      <button class="btn primaire bloc" type="submit">${icone("ajout", 20)}Ajouter à la liste</button>
+    </form>
+    ${restants.length
+      ? ordre.map((m) => `<section class="rubrique"><div class="entete-section"><h3>${m ? esc(m) : "Magasin non précisé"}</h3>
+          <span class="note">${groupes.get(m).length}</span></div>
+          <ul class="liste-achats">${groupes.get(m).map(article).join("")}</ul></section>`).join("")
+      : `<p class="vide">Rien à acheter pour l’instant.</p>`}
+    ${achetes.length
+      ? `<section class="rubrique"><div class="entete-section"><h3>Déjà acheté</h3></div>
+          <ul class="liste-achats">${achetes.map(article).join("")}</ul></section>`
+      : ""}`;
+}
 
 /* --- L'assistant -------------------------------------------------- */
 
@@ -969,6 +1034,9 @@ function vueAccueil() {
     </div>
     ${premiersPas()}
     ${invitationNotifs()}
+    ${Courses.restants().length ? `<button class="raccourci-courses" data-action="aller" data-vue="courses">
+      ${icone("materiel", 20)}<span><strong>À acheter</strong> · ${Courses.restants().length} article${Courses.restants().length > 1 ? "s" : ""}${
+        Courses.restants().some((a) => a.urgent) ? ", dont urgent" : ""}</span>${icone("suite", 16)}</button>` : ""}
     ${liste.length || Assistant.rappels.length ? carteAssistant() : ""}
     <div class="compteurs" role="group" aria-label="Interventions par statut">
       ${["a_faire", "en_cours", "termine"].map((s) => `<button class="${s}" data-action="filtre-statut" data-s="${s}">
@@ -1328,6 +1396,10 @@ function vuePlus() {
       <div><h2>${esc(u.nom)}</h2><p class="note">${u.estResponsable ? "Responsable du service" : "Agent technique"}</p></div>
     </div>
 
+    <ul class="menu">
+      ${ligneMenu('data-action="aller" data-vue="courses"', "materiel", "À acheter", Courses.restants().length ? `${Courses.restants().length} article${Courses.restants().length > 1 ? "s" : ""} sur la liste` : "La liste de courses du service")}
+    </ul>
+
     ${estResponsable()
       ? `<h3 class="tete-groupe">Gestion du service</h3>
          <ul class="menu">
@@ -1526,12 +1598,12 @@ function dessiner() {
   const principal = $("#principal");
   principal.innerHTML = {
     accueil: vueAccueil, historique: vueHistorique, agenda: vueAgenda, statistiques: vueStatistiques,
-    equipe: vueEquipe, plus: vuePlus, categories: vueCategories, agents: vueAgents,
+    equipe: vueEquipe, plus: vuePlus, categories: vueCategories, agents: vueAgents, courses: vueCourses,
   }[vue]();
 
   $$(".nav a").forEach((a) => {
     const nv = a.dataset.nav;
-    const actif = nv === vue || (nv === "plus" && ["statistiques", "categories", "agents", "equipe"].includes(vue));
+    const actif = nv === vue || (nv === "plus" && ["statistiques", "categories", "agents", "equipe", "courses"].includes(vue));
     if (actif) a.setAttribute("aria-current", "page");
     else a.removeAttribute("aria-current");
   });
@@ -1942,6 +2014,37 @@ document.addEventListener("click", async (e) => {
       break;
     }
 
+    case "achat-cocher": {
+      const a = Courses.articles.find((x) => x.id === id);
+      if (!a) break;
+      const achete = !a.acheteLe;
+      a.acheteLe = achete ? Math.floor(Date.now() / 1000) : null;
+      a.achetePar = achete ? moi().id : null;
+      dessiner();
+      try {
+        await appel(`/api/achats/${id}`, { method: "PATCH", body: JSON.stringify({ achete }) });
+        await Courses.charger();
+      } catch (err) {
+        message(err.reseau ? "Pas de réseau : réessayez une fois connecté." : err.message);
+        await Courses.charger();
+      }
+      dessiner();
+      break;
+    }
+
+    case "achat-supprimer": {
+      const a = Courses.articles.find((x) => x.id === id);
+      if (!a || !(await demanderConfirmation(`Retirer « ${a.libelle} » de la liste ?`, "Retirer"))) break;
+      try {
+        await appel(`/api/achats/${id}`, { method: "DELETE" });
+        await Courses.charger();
+        dessiner();
+      } catch (err) {
+        message(err.reseau ? "Pas de réseau : réessayez une fois connecté." : err.message);
+      }
+      break;
+    }
+
     case "rappel-fait": {
       Assistant.rappels = Assistant.rappels.filter((r) => r.id !== id);
       dessiner();
@@ -2015,6 +2118,8 @@ addEventListener("hashchange", () => {
   }
   dessiner();
   window.scrollTo(0, 0);
+  // La liste a pu bouger depuis : un collègue a ajouté ou coché.
+  if (vueCourante() === "courses") Courses.charger().then(() => vueCourante() === "courses" && dessiner());
 });
 
 // Le service worker demande d'aller quelque part (on a touché une notification).
@@ -2141,6 +2246,28 @@ $("#listeProfils").addEventListener("click", (e) => {
 $("#changerProfil").addEventListener("click", retourProfils);
 $("#voirMdp").addEventListener("click", () => afficherMdp($("#motDePasse").type === "password"));
 
+document.addEventListener("submit", async (e) => {
+  if (e.target.id !== "formAchat") return;
+  e.preventDefault();
+  const libelle = $("#achatLibelle").value.trim();
+  if (!libelle) return;
+  const bouton = e.target.querySelector("button[type=submit]");
+  bouton.disabled = true;
+  try {
+    await appel("/api/achats", {
+      method: "POST",
+      body: JSON.stringify({ libelle, quantite: $("#achatQuantite").value, magasin: $("#achatMagasin").value, urgent: $("#achatUrgent").checked }),
+    });
+    await Courses.charger();
+    dessiner();
+    message("Ajouté à la liste.");
+    $("#achatLibelle")?.focus();
+  } catch (err) {
+    bouton.disabled = false;
+    message(err.reseau ? "Pas de réseau : l’article n’est pas ajouté." : err.message);
+  }
+});
+
 $("#formConnexion").addEventListener("submit", async (e) => {
   e.preventDefault();
   const p = Connexion.choisi;
@@ -2218,6 +2345,7 @@ async function preparerAssistant() {
   await enregistrerServiceWorker();
   Assistant.notifications = await etatNotifications();
   await Assistant.rafraichirRappels();
+  await Courses.charger();
   dessiner();
 }
 

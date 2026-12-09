@@ -400,6 +400,36 @@ await verif("le serveur renvoie vers l'analyse sur le téléphone", async () => 
   return code === 503 && corps.repli === "local" && corps.raison === "aucune_ia_configuree";
 });
 
+console.log("--- Liste de courses");
+let achatId = "";
+await verif("un agent ajoute un article", async () => {
+  const marco = telephone();
+  await marco("/api/connexion", { identifiant: "marco", motDePasse: "taille-de-haie" });
+  const { code, corps } = await marco("/api/achats", { libelle: "Fil débroussailleuse 3 mm", quantite: "2", magasin: "Brico", urgent: true });
+  achatId = corps.achat?.id || "";
+  return code === 201 && corps.achat.ajoutePar === "a4" && corps.achat.urgent === true;
+});
+await verif("un article sans nom est refusé", async () => (await envoyerJson("/api/achats", { libelle: "  " })).code === 400);
+await verif("toute l'équipe voit la liste", async () => {
+  const { corps } = await json("/api/achats");
+  const a = (corps.achats || []).find((x) => x.id === achatId);
+  return a && a.magasin === "Brico" && a.quantite === "2" && !a.acheteLe;
+});
+await verif("n'importe qui coche « acheté », et son nom est gardé", async () => {
+  const { code, corps } = await envoyerJson("/api/achats/" + achatId, { achete: true }, "PATCH");
+  return code === 200 && corps.achat.achetePar === "a1" && corps.achat.acheteLe > 0;
+});
+await verif("on peut le remettre dans la liste", async () => {
+  const { corps } = await envoyerJson("/api/achats/" + achatId, { achete: false }, "PATCH");
+  return corps.achat.acheteLe === null && corps.achat.achetePar === null;
+});
+await verif("on peut le retirer", async () => {
+  const { code } = await json("/api/achats/" + achatId, { method: "DELETE" });
+  const { corps } = await json("/api/achats");
+  return code === 200 && !(corps.achats || []).some((x) => x.id === achatId);
+});
+await verif("sans connexion, la liste ne sort pas", async () => (await telephone()("/api/achats")).code === 401);
+
 console.log("--- Aucune fuite de fichier");
 for (const piege of ["/%2e%2e/%2e%2e/src/index.js", "/..%2f..%2f.env", "/%2e%2e%2fmigrations/0001_init.sql"]) {
   await verif(`« ${piege} » ne sort pas du dossier public`, async () => {

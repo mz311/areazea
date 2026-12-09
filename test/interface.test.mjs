@@ -22,6 +22,7 @@ const categories = [
 ];
 let interventions = [];
 let rappels = [];
+let achats = [];
 let connecte = false;
 let derniereConnexion = null;
 
@@ -40,6 +41,20 @@ const serveur = http.createServer(async (req, res) => {
   };
 
   if (url.pathname.startsWith("/api/")) {
+    if (url.pathname === "/api/achats" && req.method === "GET") return envoyer(200, { achats });
+    if (url.pathname === "/api/achats" && req.method === "POST") {
+      const d = await corps(req);
+      const a = { id: "c" + (achats.length + 1), libelle: d.libelle, quantite: d.quantite || "", magasin: d.magasin || "", urgent: !!d.urgent, ajoutePar: "a1", ajouteLe: 1, achetePar: null, acheteLe: null };
+      achats.push(a);
+      return envoyer(201, { achat: a });
+    }
+    if (url.pathname.startsWith("/api/achats/") && req.method === "PATCH") {
+      const d = await corps(req);
+      const a = achats.find((x) => x.id === url.pathname.split("/").pop());
+      a.acheteLe = d.achete ? 2 : null;
+      a.achetePar = d.achete ? "a1" : null;
+      return envoyer(200, { achat: a });
+    }
     if (url.pathname === "/api/rappels" && req.method === "GET") return envoyer(200, { rappels });
     if (url.pathname === "/api/rappels" && req.method === "POST") {
       const d = await corps(req);
@@ -245,6 +260,27 @@ await page.waitForTimeout(300);
 await verif("« Donner du travail » pré-affecte l'agent", async () => await page.locator("#ag_a1").isChecked());
 await verif("statut pré-réglé sur À faire", async () => await page.locator("#st_a_faire").isChecked());
 await page.click('[data-action="fermer-feuille"]');
+
+console.log("\n--- À acheter");
+await page.evaluate(() => (location.hash = "courses"));
+await page.waitForTimeout(400);
+await verif("la liste de courses s'ouvre, vide", async () => /Rien à acheter/.test(await page.locator("#principal").textContent()));
+await page.fill("#achatLibelle", "Sacs poubelle 100 L");
+await page.fill("#achatQuantite", "3 rouleaux");
+await page.fill("#achatMagasin", "Brico");
+await page.check("#achatUrgent");
+await page.click("#formAchat button[type=submit]");
+await page.waitForTimeout(500);
+await verif("l'article ajouté apparaît, rangé sous son magasin", async () => {
+  const t = await page.locator("#principal").textContent();
+  return /Brico/.test(t) && /Sacs poubelle 100 L/.test(t) && /3 rouleaux/.test(t) && /Urgent/.test(t);
+});
+await page.click('[data-action="achat-cocher"]');
+await page.waitForTimeout(500);
+await verif("coché : il passe dans « Déjà acheté »", async () => {
+  const t = await page.locator("#principal").textContent();
+  return /Déjà acheté/.test(t) && /Acheté par/.test(t);
+});
 
 console.log("\n--- Réglages d'affichage");
 await page.goto("http://127.0.0.1:8788/#plus");

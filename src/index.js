@@ -520,6 +520,60 @@ async function routeur(request, env) {
 
   /* --- Rappels « rappelle-moi de … » ------------------------------- */
 
+  /* --- Liste de courses : commune à toute l'équipe --------------- */
+
+  const achatJSON = (x) => ({
+    id: x.id, libelle: x.libelle, quantite: x.quantite, magasin: x.magasin, urgent: !!x.urgent,
+    ajoutePar: x.ajoute_par, ajouteLe: x.ajoute_le, achetePar: x.achete_par || null, acheteLe: x.achete_le || null,
+  });
+
+  if (chemin === "/api/achats" && methode === "GET") {
+    // Ce qui reste à acheter, et ce qui a été acheté ces 60 derniers jours.
+    const r = await db
+      .prepare("SELECT * FROM achats WHERE achete_le IS NULL OR achete_le > ? ORDER BY urgent DESC, ajoute_le")
+      .bind(maintenant() - 60 * 86400)
+      .all();
+    return json({ achats: (r.results || []).map(achatJSON) });
+  }
+
+  if (chemin === "/api/achats" && methode === "POST") {
+    const libelle = texte(corps.libelle, 200);
+    if (!libelle) return erreur("Dites ce qu'il faut acheter.");
+    const ligne = {
+      id: idNouveau(), libelle, quantite: texte(corps.quantite, 60), magasin: texte(corps.magasin, 80),
+      urgent: corps.urgent ? 1 : 0, ajoute_par: agent.id, ajoute_le: maintenant(),
+    };
+    await db
+      .prepare("INSERT INTO achats (id, libelle, quantite, magasin, urgent, ajoute_par, ajoute_le) VALUES (?, ?, ?, ?, ?, ?, ?)")
+      .bind(ligne.id, ligne.libelle, ligne.quantite, ligne.magasin, ligne.urgent, ligne.ajoute_par, ligne.ajoute_le)
+      .run();
+    return json({ achat: achatJSON(ligne) }, 201);
+  }
+
+  const unAchat = chemin.match(/^\/api\/achats\/([\w-]+)$/);
+  if (unAchat && methode === "PATCH") {
+    const x = await db.prepare("SELECT * FROM achats WHERE id = ?").bind(unAchat[1]).first();
+    if (!x) return erreur("Article introuvable.", 404);
+    if (corps.achete !== undefined) {
+      x.achete_par = corps.achete ? agent.id : null;
+      x.achete_le = corps.achete ? maintenant() : null;
+    }
+    if (corps.libelle !== undefined) x.libelle = texte(corps.libelle, 200) || x.libelle;
+    if (corps.quantite !== undefined) x.quantite = texte(corps.quantite, 60);
+    if (corps.magasin !== undefined) x.magasin = texte(corps.magasin, 80);
+    if (corps.urgent !== undefined) x.urgent = corps.urgent ? 1 : 0;
+    await db
+      .prepare("UPDATE achats SET libelle = ?, quantite = ?, magasin = ?, urgent = ?, achete_par = ?, achete_le = ? WHERE id = ?")
+      .bind(x.libelle, x.quantite, x.magasin, x.urgent, x.achete_par, x.achete_le, x.id)
+      .run();
+    return json({ achat: achatJSON(x) });
+  }
+
+  if (unAchat && methode === "DELETE") {
+    await db.prepare("DELETE FROM achats WHERE id = ?").bind(unAchat[1]).run();
+    return json({ ok: true });
+  }
+
   if (chemin === "/api/rappels" && methode === "GET") {
     const r = await db
       .prepare("SELECT id, texte, date, heure, fait_le FROM rappels WHERE agent_id = ? AND fait_le IS NULL ORDER BY date")
