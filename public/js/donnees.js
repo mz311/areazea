@@ -161,8 +161,11 @@ const envoyer = (chemin, methode, corps) =>
 
 /* --- Connexion ---------------------------------------------------- */
 
-export async function connexion({ identifiant, motDePasse, codeInscription }) {
-  await envoyer("/api/connexion", "POST", { identifiant, motDePasse, codeInscription });
+/** Les prénoms de l'équipe, pour l'écran de connexion. */
+export const listerProfils = () => appel("/api/profils");
+
+export async function connexion({ identifiant, motDePasse, codeInscription, resterConnecte = true }) {
+  await envoyer("/api/connexion", "POST", { identifiant, motDePasse, codeInscription, resterConnecte });
   await synchroniser({ complet: true });
   return Etat.moi;
 }

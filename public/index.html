@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- L’écran de connexion montre les prénoms de l’équipe : pas dans les moteurs de recherche. -->
+<meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#24404C" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#131A1E" media="(prefers-color-scheme: dark)">
 <title>Interventions — Services techniques de Montberon</title>
@@ -25,23 +27,49 @@
   </header>
 
   <main class="connexion-corps">
-    <form id="formConnexion" class="carte" novalidate>
-      <div class="champ">
-        <label for="identifiant">Identifiant</label>
-        <input id="identifiant" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="votre prénom, en minuscules" required>
+    <!-- 1. Qui êtes-vous ? Chacun touche son prénom. -->
+    <section id="choixProfil" class="carte" aria-labelledby="titreProfils">
+      <h2 id="titreProfils" class="titre-connexion">Qui êtes-vous ?</h2>
+      <div id="listeProfils" class="profils"></div>
+      <p id="profilsEtat" class="note centre" role="status"></p>
+    </section>
+
+    <!-- 2. Son mot de passe ; à la première connexion, on le choisit. -->
+    <form id="formConnexion" class="carte cache" novalidate>
+      <div class="profil-choisi">
+        <span class="avatar" id="avatarChoisi" aria-hidden="true"></span>
+        <div class="profil-choisi-tx">
+          <h2 id="nomChoisi"></h2>
+          <p id="sousTitreConnexion"></p>
+        </div>
+        <button type="button" class="lien" id="changerProfil">Changer</button>
       </div>
-      <div class="champ">
-        <label for="motDePasse">Mot de passe</label>
-        <input id="motDePasse" type="password" autocomplete="current-password" required>
-      </div>
+      <!-- Le nom du profil, pour que le téléphone enregistre le mot de passe au bon nom. -->
+      <input id="identifiant" name="username" type="text" autocomplete="username" hidden readonly>
       <div class="champ cache" id="blocCode">
-        <label for="codeInscription">Code d’inscription du service</label>
-        <input id="codeInscription" type="text" autocomplete="off">
-        <span class="aide">Donné par le responsable. Il ne sert qu’une fois, pour choisir votre mot de passe.</span>
+        <label for="codeInscription">Code d’inscription</label>
+        <input id="codeInscription" type="text" autocomplete="off" autocapitalize="none" spellcheck="false">
+        <span class="aide" id="aideCode">Donné par le responsable. Il ne sert qu’une fois.</span>
       </div>
+      <div class="champ">
+        <div class="libelle-mdp">
+          <label for="motDePasse" id="libelleMdp">Mot de passe</label>
+          <button type="button" class="lien" id="voirMdp" aria-pressed="false">Afficher</button>
+        </div>
+        <input id="motDePasse" name="password" type="password" autocomplete="current-password" required aria-describedby="aideMdp">
+        <span class="aide cache" id="aideMdp">8 caractères au minimum. Le téléphone pourra l’enregistrer pour vous.</span>
+      </div>
+      <div class="champ cache" id="blocConfirmation">
+        <label for="confirmation">Le même, une deuxième fois</label>
+        <input id="confirmation" type="password" autocomplete="new-password">
+      </div>
+      <label class="bascule">
+        <input type="checkbox" id="resterConnecte" checked>
+        <span>Rester connecté sur ce téléphone<small>Vous n’aurez plus à taper votre mot de passe.</small></span>
+      </label>
       <div class="bandeau erreur cache" id="erreurConnexion" role="alert"></div>
       <button type="submit" class="btn primaire bloc" id="validerConnexion">Se connecter</button>
-      <button type="button" class="lien centre" id="basculePremiere">Première connexion ? Choisir mon mot de passe</button>
+      <p class="note centre" id="aideConnexion"></p>
     </form>
     <p class="note centre">Réservé aux agents du service technique.</p>
   </main>

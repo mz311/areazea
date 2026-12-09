@@ -9,8 +9,8 @@
 import {
   Etat, Reglages, analyserParServeur, appel, chargerCache, changerMotDePasse, compresser, connexion,
   creerAgent, creerIntervention, deconnexion, enAttente, enregistrerCategorie, envoyerPhoto, etatIA,
-  modifierAgent, modifierIntervention, supprimerIntervention, supprimerPhoto, surveillerReseau,
-  synchroniser, viderFile,
+  listerProfils, modifierAgent, modifierIntervention, supprimerIntervention, supprimerPhoto, surveillerReseau,
+  synchroniser, viderCache, viderFile,
 } from "./donnees.js";
 import {
   JOURS, MOIS, PRIORITES, STATUTS, ajouterJours, analyserLocalement, aujourdhui, ecartMinutes,
@@ -2058,30 +2058,132 @@ function erreurConnexion(texte) {
   b.classList.toggle("cache", !texte);
 }
 
-$("#basculePremiere").addEventListener("click", () => {
-  const bloc = $("#blocCode");
-  const premiere = bloc.classList.toggle("cache") === false;
-  $("#motDePasse").setAttribute("autocomplete", premiere ? "new-password" : "current-password");
-  $("#validerConnexion").textContent = premiere ? "Choisir mon mot de passe" : "Se connecter";
-  $("#basculePremiere").textContent = premiere ? "J’ai déjà un mot de passe" : "Première connexion ? Choisir mon mot de passe";
+/* ------------------------------------------------------------------ *
+ * Connexion : chacun touche son prénom, puis tape son mot de passe — ou le
+ * choisit, la première fois. Le profil est retenu sur le téléphone.
+ * ------------------------------------------------------------------ */
+
+const Connexion = { profils: [], choisi: null, cacheDe: null };
+const PROFIL_RETENU = "st_profil_v1";
+
+async function montrerConnexion() {
+  $("#ecranConnexion").classList.remove("cache");
+  $("#application").classList.add("cache");
+  $("#profilsEtat").textContent = "Chargement…";
+  try {
+    Connexion.profils = (await listerProfils()).profils || [];
+    $("#profilsEtat").textContent = Connexion.profils.length ? "" : "Aucun profil pour l’instant.";
+  } catch (err) {
+    Connexion.profils = [];
+    $("#profilsEtat").textContent = err.reseau ? "Pas de connexion. Vérifiez le réseau, puis rouvrez l’application." : err.message;
+  }
+  dessinerProfils();
+  const retenu = localStorage.getItem(PROFIL_RETENU);
+  if (retenu && Connexion.profils.some((p) => p.identifiant === retenu)) choisirProfil(retenu);
+  else retourProfils();
+}
+
+function dessinerProfils() {
+  $("#listeProfils").innerHTML = Connexion.profils
+    .map((p) => {
+      const detail = [p.responsable ? "Responsable" : "", p.active ? "" : "Première connexion"].filter(Boolean).join(" · ");
+      return `<button type="button" class="profil-tuile${p.active ? "" : " nouveau"}" data-profil="${esc(p.identifiant)}">
+        <span class="avatar" aria-hidden="true">${esc(initiales(p.nom))}</span>
+        <span class="nom">${esc(p.nom)}</span>${detail ? `<span class="detail">${detail}</span>` : ""}</button>`;
+    })
+    .join("");
+}
+
+function retourProfils() {
+  Connexion.choisi = null;
+  $("#formConnexion").classList.add("cache");
+  $("#choixProfil").classList.remove("cache");
   erreurConnexion("");
+}
+
+function choisirProfil(identifiant) {
+  const p = Connexion.profils.find((x) => x.identifiant === identifiant);
+  if (!p) return;
+  Connexion.choisi = p;
+  const premiere = !p.active;
+  const chef = Connexion.profils.find((x) => x.responsable && x.identifiant !== p.identifiant);
+  $("#choixProfil").classList.add("cache");
+  $("#formConnexion").classList.remove("cache");
+  $("#identifiant").value = p.identifiant;
+  $("#avatarChoisi").textContent = initiales(p.nom);
+  $("#nomChoisi").textContent = p.nom;
+  $("#sousTitreConnexion").textContent = premiere ? "Première connexion" : "Tapez votre mot de passe.";
+  $("#blocCode").classList.toggle("cache", !premiere);
+  $("#blocConfirmation").classList.toggle("cache", !premiere);
+  $("#aideMdp").classList.toggle("cache", !premiere);
+  for (const champ of ["#codeInscription", "#motDePasse", "#confirmation"]) $(champ).value = "";
+  $("#motDePasse").setAttribute("autocomplete", premiere ? "new-password" : "current-password");
+  $("#libelleMdp").textContent = premiere ? "Choisissez votre mot de passe" : "Mot de passe";
+  $("#aideCode").textContent = `Donné par ${chef ? chef.nom : "le responsable"}. Il ne sert qu’une fois : ensuite, ce profil est à vous seul.`;
+  $("#validerConnexion").textContent = premiere ? "Créer mon mot de passe" : "Se connecter";
+  $("#aideConnexion").textContent = !premiere && chef ? `Mot de passe oublié ? ${chef.nom} peut le réinitialiser.` : "";
+  afficherMdp(false);
+  erreurConnexion("");
+}
+
+function afficherMdp(oui) {
+  for (const champ of ["#motDePasse", "#confirmation"]) $(champ).type = oui ? "text" : "password";
+  $("#voirMdp").textContent = oui ? "Masquer" : "Afficher";
+  $("#voirMdp").setAttribute("aria-pressed", String(oui));
+}
+
+$("#listeProfils").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-profil]");
+  if (!b) return;
+  choisirProfil(b.dataset.profil);
+  (Connexion.choisi?.active ? $("#motDePasse") : $("#codeInscription")).focus();
 });
+$("#changerProfil").addEventListener("click", retourProfils);
+$("#voirMdp").addEventListener("click", () => afficherMdp($("#motDePasse").type === "password"));
 
 $("#formConnexion").addEventListener("submit", async (e) => {
   e.preventDefault();
+  const p = Connexion.choisi;
+  if (!p) return;
+  const premiere = !p.active;
+  const motDePasse = $("#motDePasse").value;
+  const code = $("#codeInscription").value.trim();
+  if (premiere && !code) return erreurConnexion("Tapez le code d’inscription donné par le responsable.");
+  if (premiere && motDePasse.length < 8) return erreurConnexion("Choisissez un mot de passe de 8 caractères au minimum.");
+  if (premiere && motDePasse !== $("#confirmation").value) return erreurConnexion("Les deux mots de passe ne sont pas identiques.");
+  if (!motDePasse) return erreurConnexion("Tapez votre mot de passe.");
+
   const bouton = $("#validerConnexion");
   bouton.disabled = true;
   erreurConnexion("");
   try {
-    await connexion({
-      identifiant: $("#identifiant").value.trim().toLowerCase(),
-      motDePasse: $("#motDePasse").value,
-      codeInscription: $("#blocCode").classList.contains("cache") ? undefined : $("#codeInscription").value,
-    });
+    // Ce téléphone gardait les données de quelqu'un d'autre : on les oublie
+    // avant d'ouvrir ce profil (ses fiches en attente ne partiront pas au nom d'un autre).
+    if (Connexion.cacheDe && Connexion.cacheDe !== p.identifiant) viderCache();
+    await connexion({ identifiant: p.identifiant, motDePasse, codeInscription: premiere ? code : undefined, resterConnecte: $("#resterConnecte").checked });
+    localStorage.setItem(PROFIL_RETENU, p.identifiant);
+    Connexion.cacheDe = p.identifiant;
     montrerApplication();
     ouvrirFicheDemandee();
+    preparerAssistant().catch(() => {});
   } catch (err) {
-    erreurConnexion(err.reseau ? "Pas de connexion. Vérifiez le réseau." : err.message);
+    if (err.reseau) return erreurConnexion("Pas de connexion. Vérifiez le réseau.");
+    erreurConnexion(err.statut === 401 ? "Mot de passe incorrect." : err.message);
+    // Le profil a pu changer entre-temps : mot de passe réinitialisé par le
+    // responsable, ou déjà choisi sur un autre téléphone.
+    try {
+      Connexion.profils = (await listerProfils()).profils || Connexion.profils;
+      dessinerProfils();
+      const maj = Connexion.profils.find((x) => x.identifiant === p.identifiant);
+      if (maj && maj.active !== p.active) {
+        choisirProfil(maj.identifiant);
+        erreurConnexion(maj.active
+          ? "Ce profil a déjà un mot de passe : tapez-le."
+          : "Votre mot de passe a été réinitialisé : choisissez-en un nouveau avec le code d’inscription.");
+      }
+    } catch {
+      /* on garde le message d'erreur */
+    }
   } finally {
     bouton.disabled = false;
   }
@@ -2109,6 +2211,16 @@ addEventListener("beforeprint", () => {
 // Les icônes de la barre de navigation et de l'en-tête, dessinées une fois.
 $$("[data-icone]").forEach((el) => (el.innerHTML = icone(el.dataset.icone, el.classList.contains("disque") ? 28 : 24)));
 
+/** Une fois connecté : l'état des IA, les rappels, et les notifications de ce téléphone. */
+async function preparerAssistant() {
+  const etat = await etatIA().catch(() => null);
+  if (etat) Etat.ia = etat.fournisseurs || Etat.ia;
+  await enregistrerServiceWorker();
+  Assistant.notifications = await etatNotifications();
+  await Assistant.rafraichirRappels();
+  dessiner();
+}
+
 (async function demarrer() {
   Reglages.charger();
   reglagesParDefautSelonAppareil();
@@ -2119,27 +2231,23 @@ $$("[data-icone]").forEach((el) => (el.innerHTML = icone(el.dataset.icone, el.cl
   // On affiche d'abord ce qui est en cache : l'application s'ouvre même sans
   // réseau, puis se met à jour en arrière-plan.
   const avaitSession = chargerCache();
+  Connexion.cacheDe = Etat.moi?.identifiant || null;
   if (avaitSession) montrerApplication();
   try {
     await synchroniser({ complet: true });
     montrerApplication();
     ouvrirFicheDemandee();
-    const etat = await etatIA();
-    Etat.ia = etat.fournisseurs || Etat.ia;
-    // L'assistant : ses rappels, et l'état des notifications sur ce téléphone.
-    await enregistrerServiceWorker();
-    Assistant.notifications = await etatNotifications();
-    await Assistant.rafraichirRappels();
-    dessiner();
+    await preparerAssistant();
   } catch (err) {
     if (err.reseau && avaitSession) {
       ouvrirFicheDemandee();
       afficherReseau();
       message("Hors ligne : affichage des dernières données connues.", 4000);
       viderFile().then(afficherReseau);
-    } else if (!avaitSession) {
-      $("#ecranConnexion").classList.remove("cache");
-      $("#application").classList.add("cache");
+    } else if (!avaitSession || err.statut === 401) {
+      // Pas encore connecté, ou session terminée (mot de passe réinitialisé,
+      // six mois sans ouvrir l'application) : on choisit son profil.
+      montrerConnexion();
     }
   }
 })();

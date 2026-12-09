@@ -39,21 +39,23 @@ notifications qu'à ce moment-là (iOS 16.4 ou plus récent). Dès que Jean-Clau
 confie une mission, le téléphone de l'agent sonne dans les secondes qui suivent ;
 entre 20 h et 7 h, rien ne part : la notification attend 7 h.
 
-| Prénom | Identifiant |
-|---|---|
-| Jean-Claude (responsable) | `jeanclaude` |
-| Nicola | `nicola` |
-| Kevin | `kevin` |
-| Marco | `marco` |
-| Loïc | `loic` |
-| Sophie | `sophie` |
-| Arthur | `arthur` |
+**Première connexion** : chacun touche **son prénom**, tape le **code
+d'inscription**, puis choisit son mot de passe (deux fois). À partir de là, le
+profil est à lui seul : sans son mot de passe, personne d'autre n'y entre, même
+avec le code.
 
-Première connexion : identifiant + le **code d'inscription** + le mot de passe
-qu'il choisit. Ensuite, juste identifiant et mot de passe.
+**Ensuite** : le téléphone se souvient du prénom et propose d'enregistrer le mot
+de passe. Avec « Rester connecté » (coché d'office), l'application s'ouvre
+directement, sans rien taper, pendant six mois, et les six mois repartent à
+chaque utilisation. Sur un téléphone prêté, décocher la case : la connexion
+s'arrête à la fermeture du navigateur.
 
-Si quelqu'un oublie son mot de passe : Jean-Claude va dans **Plus → Agents**,
-« réinitialiser », et la personne refait sa première connexion avec le code.
+Cinq mauvais mots de passe sur un profil : il faut attendre un quart d'heure.
+
+Si quelqu'un oublie son mot de passe : Jean-Claude va dans **Plus → Agents et
+comptes**, ouvre sa fiche, « Réinitialiser le mot de passe », et la personne
+refait sa première connexion avec le code. Ses téléphones encore connectés sont
+déconnectés au passage.
 
 ## En cas de pépin
 
@@ -61,6 +63,8 @@ Si quelqu'un oublie son mot de passe : Jean-Claude va dans **Plus → Agents**,
 journalctl -u service-technique -n 50     # ce que dit le serveur
 systemctl restart service-technique       # redémarrer
 sudo certbot --nginx -d st-montberon.duckdns.org   # si le HTTPS a raté
+# Jean-Claude a oublié son mot de passe : il refait sa première connexion
+sudo -u service-technique node --experimental-sqlite /opt/service-technique/deploiement/reinitialiser-mot-de-passe.mjs jeanclaude
 ```
 
 Colle-moi la sortie, je corrige.

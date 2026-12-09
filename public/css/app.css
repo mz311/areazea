@@ -130,6 +130,25 @@ img{max-width:100%}
 .connexion-corps .carte{padding:22px 20px 16px;border:0;box-shadow:var(--ombre-2)}
 .connexion-corps .btn.primaire{margin-top:6px}
 .connexion-corps>.note{margin-top:18px}
+[hidden]{display:none!important}
+.titre-connexion{margin:2px 0 16px;font-size:20px;font-weight:800;text-align:center}
+.profils{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
+.profil-tuile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:112px;padding:12px 6px;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);font-size:16px;font-weight:700;text-align:center;transition:background-color .15s,border-color .15s}
+.profil-tuile:hover{background:var(--surface-2);border-color:var(--line-strong)}
+.profil-tuile:active{transform:translateY(1px)}
+.profil-tuile .avatar{width:50px;height:50px;font-size:18px}
+.profil-tuile .nom{line-height:1.15;overflow-wrap:anywhere}
+.profil-tuile .detail{font-size:12.5px;font-weight:600;line-height:1.2;color:var(--muted)}
+.profil-tuile.nouveau{border-style:dashed;border-color:var(--line-strong)}
+.profil-choisi{display:flex;align-items:center;gap:12px;margin-bottom:18px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.profil-choisi .avatar{width:52px;height:52px;font-size:19px}
+.profil-choisi-tx{flex:1;min-width:0}
+.profil-choisi-tx h2{font-size:21px;font-weight:800}
+.profil-choisi-tx p{margin:2px 0 0;font-size:14.5px;color:var(--muted)}
+.libelle-mdp{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.libelle-mdp label{font-size:15px;font-weight:700;color:var(--ink-2)}
+.libelle-mdp .lien{min-height:32px;font-size:14.5px}
+#formConnexion .bascule{min-height:0;padding:4px 0 14px}
 
 /* Logo de la commune : bleu ardoise sur fond clair, version claire sur fond sombre. */
 .logo-commune{display:block;width:156px;aspect-ratio:480/391;margin:0 auto 20px;background:url("../images/logo-montberon.png") center/contain no-repeat}
@@ -648,6 +667,7 @@ legend{padding:0;margin-bottom:8px}
 [data-contrast="sun"] .jetons label,[data-contrast="sun"] .assistant,[data-contrast="sun"] .relecture,[data-contrast="sun"] .dl,
 [data-contrast="sun"] .statut-rapide button,[data-contrast="sun"] .guide li,[data-contrast="sun"] .choix-icone label,
 [data-contrast="sun"] .btn-icone.cadre{border-width:2px;border-color:#000}
+[data-contrast="sun"] .profil-tuile{border:2px solid #000}
 [data-contrast="sun"] input[type=text],[data-contrast="sun"] input[type=password],[data-contrast="sun"] input[type=date],
 [data-contrast="sun"] input[type=time],[data-contrast="sun"] input[type=number],[data-contrast="sun"] input[type=search],
 [data-contrast="sun"] select,[data-contrast="sun"] textarea{border:2px solid #000}

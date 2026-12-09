@@ -10,12 +10,17 @@ import {
   definirPremierMotDePasse,
   enteteCookie,
   fermerSession,
+  hacherJeton,
   hacherMotDePasse,
   jetonDuCookie,
   maintenant,
   memeChaine,
   motDePasseValide,
+  noterEssaiRate,
+  oublierEssais,
   ouvrirSession,
+  prolongerSession,
+  tropDEssais,
   verifierMotDePasse,
 } from "./auth.js";
 import { analyser, anonymiser, etatCascade, fournisseursConfigures } from "./ia.js";
@@ -168,9 +173,31 @@ async function routeur(request, env) {
 
   /* --- Connexion ------------------------------------------------- */
 
+  // L'écran de connexion montre les prénoms de l'équipe : chacun touche le sien.
+  // « active » dit si la personne a déjà choisi son mot de passe. Rien d'autre
+  // ne sort d'ici (ni rôle détaillé, ni date, ni empreinte de mot de passe).
+  if (chemin === "/api/profils" && methode === "GET") {
+    const r = await db
+      .prepare(
+        `SELECT identifiant, nom, role, mdp_hash IS NOT NULL AS active FROM agents
+          WHERE actif = 1 ORDER BY CASE role WHEN 'responsable' THEN 0 ELSE 1 END, nom`,
+      )
+      .all();
+    return json({
+      profils: (r.results || []).map((a) => ({
+        identifiant: a.identifiant,
+        nom: a.nom,
+        responsable: a.role === "responsable",
+        active: !!a.active,
+      })),
+    });
+  }
+
   if (chemin === "/api/connexion" && methode === "POST") {
     const identifiant = texte(corps.identifiant, 60).toLowerCase();
     const motDePasse = String(corps.motDePasse ?? "");
+    // Coché par défaut sur l'écran : on garde le téléphone connecté.
+    const longue = corps.resterConnecte !== false;
     if (!identifiant || !motDePasse) return erreur("Identifiant et mot de passe obligatoires.");
 
     const a = await db
@@ -182,23 +209,32 @@ async function routeur(request, env) {
     const refus = () => erreur("Identifiant ou mot de passe incorrect.", 401);
     if (!a) return refus();
 
+    if (await tropDEssais(db, identifiant)) {
+      return erreur("Trop d'essais ratés sur ce profil. Réessayez dans un quart d'heure.", 429);
+    }
+
     if (!a.mdp_hash) {
       // Première connexion : l'agent choisit son mot de passe, protégé par le
-      // code d'inscription du service.
+      // code d'inscription du service. Ensuite, le profil est à lui seul.
       const code = String(corps.codeInscription ?? "");
       if (!env.CODE_INSCRIPTION) return erreur("Le code d'inscription n'est pas configuré sur le serveur.", 503);
-      if (!memeChaine(code, env.CODE_INSCRIPTION)) return erreur("Code d'inscription incorrect.", 403);
+      if (!memeChaine(code, env.CODE_INSCRIPTION)) {
+        await noterEssaiRate(db, identifiant);
+        return erreur("Code d'inscription incorrect.", 403);
+      }
       if (!motDePasseValide(motDePasse)) return erreur("Choisissez un mot de passe de 8 caractères au minimum.");
       await definirPremierMotDePasse(db, { id: a.id }, motDePasse);
     } else if (!(await verifierMotDePasse(motDePasse, a.mdp_hash, a.mdp_salt))) {
+      await noterEssaiRate(db, identifiant);
       return refus();
     }
 
-    const jeton = await ouvrirSession(db, a.id);
+    await oublierEssais(db, identifiant);
+    const jeton = await ouvrirSession(db, a.id, longue);
     return json(
       { agent: { id: a.id, nom: a.nom, identifiant: a.identifiant, role: a.role, estResponsable: a.role === "responsable" } },
       200,
-      { "Set-Cookie": enteteCookie(jeton, false, env.SANS_HTTPS !== "1") },
+      { "Set-Cookie": enteteCookie(jeton, false, env.SANS_HTTPS !== "1", longue) },
     );
   }
 
@@ -213,7 +249,15 @@ async function routeur(request, env) {
   if (!agent) return erreur("Connexion nécessaire.", 401);
 
   if (chemin === "/api/moi" && methode === "GET") {
-    return json({ agent, ia: { fournisseurs: await etatCascade(env, db) } });
+    // L'application appelle /api/moi à chaque ouverture : c'est là que
+    // « rester connecté » repart pour six mois.
+    const jeton = jetonDuCookie(request);
+    const prolongee = await prolongerSession(db, jeton);
+    return json(
+      { agent, ia: { fournisseurs: await etatCascade(env, db) } },
+      200,
+      prolongee ? { "Set-Cookie": enteteCookie(jeton, false, env.SANS_HTTPS !== "1") } : {},
+    );
   }
 
   // État de la cascade : qui est disponible, qui est au quota, et jusqu'à quand.
@@ -229,6 +273,11 @@ async function routeur(request, env) {
     if (!(await verifierMotDePasse(ancien, a.mdp_hash, a.mdp_salt))) return erreur("Ancien mot de passe incorrect.", 403);
     const { hash, sel } = await hacherMotDePasse(nouveau);
     await db.prepare("UPDATE agents SET mdp_hash = ?, mdp_salt = ?, mdp_a_changer = 0 WHERE id = ?").bind(hash, sel, agent.id).run();
+    // Les autres téléphones connectés avec l'ancien mot de passe sont déconnectés.
+    await db
+      .prepare("DELETE FROM sessions WHERE agent_id = ? AND token_hash != ?")
+      .bind(agent.id, await hacherJeton(jetonDuCookie(request) || ""))
+      .run();
     return json({ ok: true });
   }
 
@@ -276,6 +325,15 @@ async function routeur(request, env) {
     }
     valeurs.push(id);
     await db.prepare(`UPDATE agents SET ${champs.join(", ")} WHERE id = ?`).bind(...valeurs).run();
+    // Mot de passe réinitialisé (téléphone perdu, oubli) : ses téléphones encore
+    // connectés sont déconnectés, et il refait sa première connexion.
+    // Le compteur d'essais ratés repart à zéro : il a sans doute insisté avant
+    // d'appeler, il ne doit pas attendre un quart d'heure de plus.
+    if (corps.reinitialiserMotDePasse) {
+      const cible = await db.prepare("SELECT identifiant FROM agents WHERE id = ?").bind(id).first();
+      await db.prepare("DELETE FROM sessions WHERE agent_id = ?").bind(id).run();
+      if (cible) await oublierEssais(db, cible.identifiant);
+    }
     return json({ ok: true });
   }
 

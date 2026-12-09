@@ -23,6 +23,7 @@ const categories = [
 let interventions = [];
 let rappels = [];
 let connecte = false;
+let derniereConnexion = null;
 
 const corps = (req) =>
   new Promise((res) => {
@@ -52,8 +53,13 @@ const serveur = http.createServer(async (req, res) => {
     }
     if (url.pathname === "/api/push/cle") return envoyer(200, { cle: null, actif: false });
     if (url.pathname === "/api/push/reglages") return envoyer(200, { ok: true });
+    if (url.pathname === "/api/profils") {
+      // Kevin n'a pas encore choisi son mot de passe.
+      return envoyer(200, { profils: agents.map((a) => ({ identifiant: a.identifiant, nom: a.nom, responsable: a.role === "responsable", active: a.identifiant !== "kevin" })) });
+    }
     const d = await corps(req);
     if (url.pathname === "/api/connexion") {
+      derniereConnexion = d;
       const a = agents.find((x) => x.identifiant === d.identifiant);
       if (!a || d.motDePasse !== "tondeuse2026") return envoyer(401, { erreur: "Identifiant ou mot de passe incorrect." });
       connecte = true;
@@ -118,8 +124,25 @@ await page.goto("http://127.0.0.1:8788/");
 await page.waitForTimeout(400);
 
 console.log("--- Connexion");
-await verif("écran de connexion affiché", () => visible("#formConnexion"));
-await page.fill("#identifiant", "jeanclaude");
+await verif("écran de connexion : on touche son prénom", () => visible("#choixProfil"));
+await verif("les prénoms de l'équipe sont proposés", async () => (await page.locator(".profil-tuile").count()) === 3);
+await verif("un profil jamais utilisé est signalé", async () => /Première connexion/.test(await texte('[data-profil="kevin"]')));
+await page.click('[data-profil="kevin"]');
+await verif("première connexion : code d'inscription et mot de passe à taper deux fois", async () =>
+  (await visible("#codeInscription")) && (await visible("#confirmation")) && /Créer mon mot de passe/.test(await texte("#validerConnexion")));
+await page.fill("#codeInscription", "code");
+await page.fill("#motDePasse", "motdepasse1");
+await page.fill("#confirmation", "motdepasse2");
+await page.click("#validerConnexion");
+await verif("deux mots de passe différents : refusé avant d'envoyer", async () => /identiques/.test(await texte("#erreurConnexion")) && !derniereConnexion);
+await page.click("#voirMdp");
+await verif("« Afficher » montre le mot de passe tapé", async () => (await page.getAttribute("#motDePasse", "type")) === "text");
+await page.click("#changerProfil");
+await verif("« Changer » revient aux prénoms", () => visible("#choixProfil"));
+await page.click('[data-profil="jeanclaude"]');
+await verif("profil déjà activé : juste son mot de passe", async () =>
+  !(await visible("#codeInscription")) && (await texte("#nomChoisi")) === "Jean-Claude" && (await page.getAttribute("#motDePasse", "type")) === "password");
+await verif("« Rester connecté » est coché d'office", () => page.isChecked("#resterConnecte"));
 await page.fill("#motDePasse", "mauvais");
 await page.click("#validerConnexion");
 await page.waitForTimeout(300);
@@ -128,6 +151,8 @@ await page.fill("#motDePasse", "tondeuse2026");
 await page.click("#validerConnexion");
 await page.waitForSelector("#application:not(.cache)", { timeout: 5000 });
 await verif("application ouverte après connexion", () => visible("#principal"));
+await verif("« rester connecté » est demandé au serveur", () => derniereConnexion?.resterConnecte === true);
+await verif("le profil est retenu sur ce téléphone", async () => (await page.evaluate(() => localStorage.getItem("st_profil_v1"))) === "jeanclaude");
 await verif("le responsable est reconnu", async () => /Responsable/.test(await texte("#boutonQui")));
 await verif("bloc « Premiers pas » quand c'est vide", async () => /Premiers pas/.test(await texte("#principal")));
 await page.screenshot({ path: "/tmp/claude-0/s/140800570716/scratchpad/01-accueil-vide.png" });

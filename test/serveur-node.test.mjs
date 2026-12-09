@@ -1,9 +1,12 @@
 // Vérifie le serveur pour VPS (SQLite + photos sur disque) de bout en bout :
 // migrations, première connexion protégée par le code d'inscription, refus
-// d'un mauvais mot de passe, fiches, photos, et aucune fuite de fichier.
+// d'un mauvais mot de passe, écran des prénoms, « rester connecté », blocage
+// après 5 essais ratés, fiches, photos, et aucune fuite de fichier.
+import { createHash } from "node:crypto";
 import { mkdtemp, rm, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { DatabaseSync } from "node:sqlite";
 
 const dossier = await mkdtemp(join(tmpdir(), "st-essai-"));
 const PORT = 8899 + Math.floor(Math.random() * 300);
@@ -102,6 +105,173 @@ await verif("identifiant inconnu : le même message", async () => {
 await verif("le code d'inscription ne marche plus une fois le mot de passe choisi", async () => {
   const { code } = await envoyerJson("/api/connexion", { identifiant: "jeanclaude", motDePasse: "autre-mdp", codeInscription: CODE });
   return code === 401;
+});
+
+// Un autre téléphone : ses propres cookies, sans toucher à la session du test.
+const telephone = () => {
+  let c = "";
+  return async (chemin, donnees, methode = donnees ? "POST" : "GET") => {
+    const r = await fetch(base + chemin, {
+      method: methode,
+      headers: { ...(donnees ? { "Content-Type": "application/json" } : {}), ...(c ? { Cookie: c } : {}) },
+      body: donnees ? JSON.stringify(donnees) : undefined,
+    });
+    const pose = (r.headers.getSetCookie?.() || []).find((x) => x.startsWith("st_session=")) || "";
+    if (pose) c = pose.split(";")[0];
+    return { code: r.status, corps: await r.json().catch(() => ({})), pose };
+  };
+};
+// La base, ouverte à côté du serveur, pour avancer l'horloge des sessions.
+const base_sql = new DatabaseSync(join(dossier, "service-technique.sqlite"));
+base_sql.exec("PRAGMA busy_timeout = 5000");
+const empreinte = (pose) => createHash("sha256").update(pose.split(";")[0].slice("st_session=".length)).digest("hex");
+const enBase = (pose) => base_sql.prepare("SELECT expire_le, longue FROM sessions WHERE token_hash = ?").get(empreinte(pose));
+const recaler = (pose, expire) => base_sql.prepare("UPDATE sessions SET expire_le = ? WHERE token_hash = ?").run(expire, empreinte(pose));
+const dans = (secondes) => Math.floor(Date.now() / 1000) + secondes;
+const proche = (a, b) => Math.abs(a - b) < 60;
+const SIX_MOIS = 180 * 86400;
+
+console.log("--- Écran des prénoms");
+await verif("les 7 prénoms sont proposés, le responsable en tête", async () => {
+  const { code, corps } = await telephone()("/api/profils");
+  const p = corps.profils || [];
+  return code === 200 && p.length === 7 && p[0].nom === "Jean-Claude" && p[0].responsable && p.slice(1).every((x) => !x.responsable);
+});
+await verif("rien d'autre ne sort : ni empreinte de mot de passe, ni date", async () => {
+  const { corps } = await telephone()("/api/profils");
+  return corps.profils.every((x) => Object.keys(x).sort().join() === "active,identifiant,nom,responsable");
+});
+await verif("on voit qui a déjà choisi son mot de passe", async () => {
+  const { corps } = await telephone()("/api/profils");
+  return corps.profils.filter((x) => x.active).map((x) => x.identifiant).join() === "jeanclaude";
+});
+
+console.log("--- Rester connecté");
+await verif("coché : six mois, et le téléphone garde le cookie", async () => {
+  const { code, pose } = await telephone()("/api/connexion", { identifiant: "jeanclaude", motDePasse: "tondeuse2026" });
+  const s = enBase(pose);
+  return code === 200 && /Max-Age=15552000/.test(pose) && /HttpOnly/.test(pose) && s.longue === 1 && proche(s.expire_le, dans(SIX_MOIS));
+});
+await verif("décoché : 12 heures, et le cookie s'efface à la fermeture du navigateur", async () => {
+  const t = telephone();
+  const { code, pose } = await t("/api/connexion", { identifiant: "jeanclaude", motDePasse: "tondeuse2026", resterConnecte: false });
+  const s = enBase(pose);
+  return code === 200 && !/Max-Age/.test(pose) && s.longue === 0 && proche(s.expire_le, dans(12 * 3600)) && (await t("/api/moi")).code === 200;
+});
+await verif("à chaque ouverture de l'application, les six mois repartent", async () => {
+  const t = telephone();
+  const { pose } = await t("/api/connexion", { identifiant: "jeanclaude", motDePasse: "tondeuse2026" });
+  recaler(pose, dans(20 * 86400));
+  const moi = await t("/api/moi");
+  return moi.code === 200 && /Max-Age=15552000/.test(moi.pose) && proche(enBase(pose).expire_le, dans(SIX_MOIS));
+});
+await verif("le cookie n'est pas renvoyé à chaque appel (une fois par jour au plus)", async () => {
+  const t = telephone();
+  await t("/api/connexion", { identifiant: "jeanclaude", motDePasse: "tondeuse2026" });
+  const moi = await t("/api/moi");
+  return moi.code === 200 && !moi.pose;
+});
+await verif("une session de 12 heures n'est jamais prolongée", async () => {
+  const t = telephone();
+  const { pose } = await t("/api/connexion", { identifiant: "jeanclaude", motDePasse: "tondeuse2026", resterConnecte: false });
+  recaler(pose, dans(3600));
+  const moi = await t("/api/moi");
+  return moi.code === 200 && !moi.pose && proche(enBase(pose).expire_le, dans(3600));
+});
+await verif("une session expirée ne vaut plus rien, et disparaît", async () => {
+  const t = telephone();
+  const { pose } = await t("/api/connexion", { identifiant: "jeanclaude", motDePasse: "tondeuse2026" });
+  recaler(pose, dans(-10));
+  return (await t("/api/moi")).code === 401 && !enBase(pose);
+});
+
+console.log("--- Essais ratés");
+const rater = async (t, combien, donnees) => {
+  for (let i = 0; i < combien; i++) {
+    const { code } = await t("/api/connexion", { ...donnees(i) });
+    if (code !== 401 && code !== 403) return false;
+  }
+  return true;
+};
+await verif("Marco choisit son mot de passe", async () => {
+  const { code } = await telephone()("/api/connexion", { identifiant: "marco", motDePasse: "debroussailleuse", codeInscription: CODE });
+  return code === 200;
+});
+await verif("4 erreurs puis le bon mot de passe : ça passe, et le compteur repart à zéro", async () => {
+  const t = telephone();
+  const ok = await rater(t, 4, (i) => ({ identifiant: "marco", motDePasse: "au-hasard-" + i }));
+  const bon = await t("/api/connexion", { identifiant: "marco", motDePasse: "debroussailleuse" });
+  const reste = base_sql.prepare("SELECT COUNT(*) AS n FROM essais_connexion WHERE identifiant = 'marco'").get().n;
+  return ok && bon.code === 200 && reste === 0;
+});
+await verif("5 erreurs : le profil attend un quart d'heure, même avec le bon mot de passe", async () => {
+  const t = telephone();
+  const ok = await rater(t, 5, (i) => ({ identifiant: "marco", motDePasse: "au-hasard-" + i }));
+  const bon = await t("/api/connexion", { identifiant: "marco", motDePasse: "debroussailleuse" });
+  return ok && bon.code === 429 && /quart d'heure/.test(bon.corps.erreur || "");
+});
+await verif("les autres profils ne sont pas bloqués pour autant", async () => {
+  const { code } = await telephone()("/api/connexion", { identifiant: "jeanclaude", motDePasse: "tondeuse2026" });
+  return code === 200;
+});
+await verif("un quart d'heure plus tard, ça repasse", async () => {
+  base_sql.prepare("UPDATE essais_connexion SET essaye_le = essaye_le - 901 WHERE identifiant = 'marco'").run();
+  const { code } = await telephone()("/api/connexion", { identifiant: "marco", motDePasse: "debroussailleuse" });
+  return code === 200;
+});
+await verif("le code d'inscription ne se devine pas non plus", async () => {
+  const t = telephone();
+  const ok = await rater(t, 5, (i) => ({ identifiant: "arthur", motDePasse: "tracteur-2026", codeInscription: "essai-" + i }));
+  const bon = await t("/api/connexion", { identifiant: "arthur", motDePasse: "tracteur-2026", codeInscription: CODE });
+  return ok && bon.code === 429;
+});
+await verif("le responsable réinitialise Arthur : plus besoin d'attendre", async () => {
+  const { code } = await envoyerJson("/api/agents/a7", { reinitialiserMotDePasse: true }, "PATCH");
+  const r = await telephone()("/api/connexion", { identifiant: "arthur", motDePasse: "tracteur-2026", codeInscription: CODE });
+  return code === 200 && r.code === 200;
+});
+
+console.log("--- Chacun son profil");
+await verif("mot de passe réinitialisé : ses téléphones sont déconnectés", async () => {
+  const t = telephone();
+  await t("/api/connexion", { identifiant: "marco", motDePasse: "debroussailleuse" });
+  const avant = (await t("/api/moi")).code;
+  const { code } = await envoyerJson("/api/agents/a4", { reinitialiserMotDePasse: true }, "PATCH");
+  return code === 200 && avant === 200 && (await t("/api/moi")).code === 401;
+});
+await verif("…et il refait sa première connexion, avec le code d'inscription", async () => {
+  const sans = await telephone()("/api/connexion", { identifiant: "marco", motDePasse: "nouveau-depart" });
+  const avec = await telephone()("/api/connexion", { identifiant: "marco", motDePasse: "nouveau-depart", codeInscription: CODE });
+  return sans.code === 403 && avec.code === 200;
+});
+await verif("changer son mot de passe déconnecte ses autres téléphones, pas celui-ci", async () => {
+  const ici = telephone();
+  const ailleurs = telephone();
+  await ici("/api/connexion", { identifiant: "marco", motDePasse: "nouveau-depart" });
+  await ailleurs("/api/connexion", { identifiant: "marco", motDePasse: "nouveau-depart" });
+  const { code } = await ici("/api/motdepasse", { ancien: "nouveau-depart", nouveau: "taille-de-haie" });
+  return code === 200 && (await ici("/api/moi")).code === 200 && (await ailleurs("/api/moi")).code === 401;
+});
+await verif("l'ancien mot de passe ne marche plus", async () => {
+  const { code } = await telephone()("/api/connexion", { identifiant: "marco", motDePasse: "nouveau-depart" });
+  return code === 401;
+});
+await verif("un agent ne peut pas réinitialiser le mot de passe d'un autre", async () => {
+  const t = telephone();
+  await t("/api/connexion", { identifiant: "marco", motDePasse: "taille-de-haie" });
+  const { code } = await t("/api/agents/a1", { reinitialiserMotDePasse: true }, "PATCH");
+  return code === 403;
+});
+await verif("un agent ne touche pas aux fiches des autres", async () => {
+  const chef = telephone();
+  await chef("/api/connexion", { identifiant: "jeanclaude", motDePasse: "tondeuse2026" });
+  const { corps } = await chef("/api/interventions", { titre: "Élagage du platane", date: "2026-12-09", agents: ["a5"] });
+  const marco = telephone();
+  await marco("/api/connexion", { identifiant: "marco", motDePasse: "taille-de-haie" });
+  const id = corps.intervention.id;
+  const modif = await marco("/api/interventions/" + id, { statut: "termine" }, "PATCH");
+  const suppr = await marco("/api/interventions/" + id, undefined, "DELETE");
+  return modif.code === 403 && suppr.code === 403;
 });
 
 console.log("--- Équipe et catégories");
@@ -253,6 +423,7 @@ await verif("les données survivent à l'arrêt du serveur", async () => {
   return avant >= 2 && taille > 0;
 });
 
+base_sql.close();
 await rm(dossier, { recursive: true, force: true });
 console.log(ko ? `\n${ko} échec(s)` : "\nTout passe");
 process.exit(ko ? 1 : 0);

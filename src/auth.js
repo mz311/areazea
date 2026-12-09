@@ -9,7 +9,12 @@
 
 const ITERATIONS = 210_000;
 const COOKIE = "st_session";
-const DUREE_SESSION = 30 * 24 * 3600; // 30 jours
+// « Rester connecté » : six mois, prolongés à chaque usage. Sinon : 12 heures.
+const DUREE_SESSION = 180 * 24 * 3600;
+const DUREE_COURTE = 12 * 3600;
+// Au bout de 5 essais ratés en un quart d'heure sur un profil, on attend.
+const ESSAIS_MAX = 5;
+const ATTENTE_ESSAIS = 15 * 60;
 
 const enc = new TextEncoder();
 const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
@@ -54,14 +59,52 @@ export function motDePasseValide(mdp) {
   return typeof mdp === "string" && mdp.length >= 8 && mdp.length <= 200;
 }
 
-export async function ouvrirSession(db, agentId) {
+export async function ouvrirSession(db, agentId, longue = true) {
   const jeton = hex(octetsAleatoires(32));
   const t = maintenant();
   await db
-    .prepare("INSERT INTO sessions (token_hash, agent_id, cree_le, expire_le) VALUES (?, ?, ?, ?)")
-    .bind(await hacherJeton(jeton), agentId, t, t + DUREE_SESSION)
+    .prepare("INSERT INTO sessions (token_hash, agent_id, cree_le, expire_le, longue) VALUES (?, ?, ?, ?, ?)")
+    .bind(await hacherJeton(jeton), agentId, t, t + (longue ? DUREE_SESSION : DUREE_COURTE), longue ? 1 : 0)
     .run();
   return jeton;
+}
+
+/**
+ * « Rester connecté » : à chaque ouverture de l'application, la session repart
+ * pour six mois (une fois par jour au plus). Renvoie vrai si elle a été
+ * prolongée : il faut alors renvoyer le cookie au téléphone.
+ */
+export async function prolongerSession(db, jeton) {
+  if (!jeton) return false;
+  const h = await hacherJeton(jeton);
+  const s = await db.prepare("SELECT expire_le, longue FROM sessions WHERE token_hash = ?").bind(h).first();
+  const t = maintenant();
+  if (!s || !s.longue || s.expire_le < t) return false;
+  if (s.expire_le - t > DUREE_SESSION - 24 * 3600) return false;
+  await db.prepare("UPDATE sessions SET expire_le = ? WHERE token_hash = ?").bind(t + DUREE_SESSION, h).run();
+  return true;
+}
+
+/* --- Essais ratés ---------------------------------------------------- */
+
+export async function tropDEssais(db, identifiant) {
+  const r = await db
+    .prepare("SELECT COUNT(*) AS n FROM essais_connexion WHERE identifiant = ? AND essaye_le > ?")
+    .bind(identifiant, maintenant() - ATTENTE_ESSAIS)
+    .first();
+  return (r?.n || 0) >= ESSAIS_MAX;
+}
+
+export async function noterEssaiRate(db, identifiant) {
+  const t = maintenant();
+  await db.batch([
+    db.prepare("INSERT INTO essais_connexion (identifiant, essaye_le) VALUES (?, ?)").bind(identifiant, t),
+    db.prepare("DELETE FROM essais_connexion WHERE essaye_le < ?").bind(t - 86400),
+  ]);
+}
+
+export async function oublierEssais(db, identifiant) {
+  await db.prepare("DELETE FROM essais_connexion WHERE identifiant = ?").bind(identifiant).run();
 }
 
 export async function fermerSession(db, jeton) {
@@ -78,12 +121,15 @@ export function jetonDuCookie(request) {
   return null;
 }
 
-export function enteteCookie(jeton, supprimer = false, securise = true) {
+export function enteteCookie(jeton, supprimer = false, securise = true, longue = true) {
   // « Secure » par défaut : le cookie ne part qu'en HTTPS. On ne le retire que
   // pour un essai en clair sur le réseau local (SANS_HTTPS=1), jamais en
   // service réel : sans lui, le jeton de session passe en clair.
   const base = `${COOKIE}=${supprimer ? "" : jeton}; Path=/; HttpOnly;${securise ? " Secure;" : ""} SameSite=Lax`;
-  return supprimer ? `${base}; Max-Age=0` : `${base}; Max-Age=${DUREE_SESSION}`;
+  if (supprimer) return `${base}; Max-Age=0`;
+  // Sans « rester connecté », pas de durée : le cookie s'efface à la fermeture
+  // du navigateur (et la session, côté serveur, au bout de 12 heures).
+  return longue ? `${base}; Max-Age=${DUREE_SESSION}` : base;
 }
 
 /** L'agent connecté, ou null. Nettoie au passage les sessions expirées. */
@@ -130,4 +176,4 @@ export async function definirPremierMotDePasse(db, agent, motDePasse) {
     .run();
 }
 
-export { COOKIE, DUREE_SESSION, memeChaine };
+export { COOKIE, DUREE_COURTE, DUREE_SESSION, ESSAIS_MAX, memeChaine };
