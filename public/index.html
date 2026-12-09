@@ -3,45 +3,47 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0D5C4F">
+<meta name="theme-color" content="#24404C" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#131A1E" media="(prefers-color-scheme: dark)">
 <title>Interventions — Services techniques de Montberon</title>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icone-192.png">
-<link rel="apple-touch-icon" href="/icone-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Interventions">
+<link rel="preload" href="/polices/atkinson-next.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/css/app.css">
 </head>
 <body>
 
 <!-- Écran de connexion ------------------------------------------------ -->
-<div id="ecranConnexion">
-  <main style="max-width:460px">
-    <div class="crest" style="width:56px;height:56px;border-radius:14px;font-size:22px;margin-bottom:14px" aria-hidden="true">ST</div>
-    <h1 style="font-size:24px;margin-bottom:4px">Services techniques</h1>
-      <p style="margin:0 0 18px;opacity:.75">Mairie de Montberon</p>
-    <p class="note" style="margin:0 0 22px">Suivi des interventions — réservé aux agents du service.</p>
+<div id="ecranConnexion" class="connexion">
+  <header class="connexion-tete">
+    <span class="logo-commune" role="img" aria-label="Commune de Montberon"></span>
+    <h1>Services techniques</h1>
+    <p class="accroche">Le carnet d’interventions de l’équipe : ce qui est fait, ce qui reste, qui s’en occupe.</p>
+  </header>
 
-    <section class="carte">
-      <form id="formConnexion" novalidate>
-        <div class="champ">
-          <label for="identifiant">Identifiant</label>
-          <input id="identifiant" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="votre prénom, en minuscules" required>
-        </div>
-        <div class="champ">
-          <label for="motDePasse">Mot de passe</label>
-          <input id="motDePasse" type="password" autocomplete="current-password" required>
-        </div>
-        <div class="champ cache" id="blocCode">
-          <label for="codeInscription">Code d’inscription du service</label>
-          <input id="codeInscription" autocomplete="off">
-          <span class="aide">À demander au responsable. Il n’est demandé qu’une fois, pour choisir votre mot de passe.</span>
-        </div>
-        <button type="submit" class="btn primaire bloc" id="validerConnexion">Se connecter</button>
-        <p style="text-align:center;margin:10px 0 0"><button type="button" class="lien" id="basculePremiere">Première connexion ? Choisir mon mot de passe</button></p>
-        <div class="bandeau erreur cache" id="erreurConnexion" role="alert"></div>
-      </form>
-    </section>
+  <main class="connexion-corps">
+    <form id="formConnexion" class="carte" novalidate>
+      <div class="champ">
+        <label for="identifiant">Identifiant</label>
+        <input id="identifiant" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="votre prénom, en minuscules" required>
+      </div>
+      <div class="champ">
+        <label for="motDePasse">Mot de passe</label>
+        <input id="motDePasse" type="password" autocomplete="current-password" required>
+      </div>
+      <div class="champ cache" id="blocCode">
+        <label for="codeInscription">Code d’inscription du service</label>
+        <input id="codeInscription" type="text" autocomplete="off">
+        <span class="aide">Donné par le responsable. Il ne sert qu’une fois, pour choisir votre mot de passe.</span>
+      </div>
+      <div class="bandeau erreur cache" id="erreurConnexion" role="alert"></div>
+      <button type="submit" class="btn primaire bloc" id="validerConnexion">Se connecter</button>
+      <button type="button" class="lien centre" id="basculePremiere">Première connexion ? Choisir mon mot de passe</button>
+    </form>
+    <p class="note centre">Réservé aux agents du service technique.</p>
   </main>
 </div>
 
@@ -49,24 +51,30 @@
 <div id="application" class="cache">
   <header class="topbar">
     <div class="topbar-in">
-      <div class="crest" aria-hidden="true">ST</div>
-      <div>
-        <h1>Services techniques</h1>
-        <div class="sub">Suivi des interventions</div>
+      <span class="marque" role="img" aria-label="Commune de Montberon"></span>
+      <div class="topbar-titre">
+        <span class="commune">Commune de Montberon</span>
+        <span class="service">Services techniques</span>
       </div>
-      <button class="qui" id="boutonQui" data-action="aller" data-vue="plus" aria-label="Mon compte"></button>
+      <button class="qui" id="boutonQui" data-action="aller" data-vue="plus" aria-label="Mon compte et réglages"></button>
     </div>
   </header>
+
+  <!-- En-tête des rapports imprimés (historique, statistiques) -->
+  <div class="entete-impression" aria-hidden="true">
+    <img src="/images/logo-montberon.png" alt="" width="96" height="78">
+    <div><strong>Services techniques</strong><span id="dateImpression"></span></div>
+  </div>
 
   <main id="principal" tabindex="-1"></main>
 
   <nav class="nav" aria-label="Navigation principale">
     <div class="nav-in">
-      <a href="#accueil" data-nav="accueil"><span class="i" aria-hidden="true">🏠</span>Accueil</a>
-      <a href="#historique" data-nav="historique"><span class="i" aria-hidden="true">📚</span>Historique</a>
-      <button class="micro" data-action="voix" aria-label="Ajouter une intervention avec la voix"><span class="disque" aria-hidden="true">🎤</span>Voix</button>
-      <a href="#agenda" data-nav="agenda"><span class="i" aria-hidden="true">📅</span>Agenda</a>
-      <a href="#plus" data-nav="plus"><span class="i" aria-hidden="true">☰</span>Plus</a>
+      <a href="#accueil" data-nav="accueil"><span class="i" data-icone="accueil"></span><span class="l">Accueil</span></a>
+      <a href="#historique" data-nav="historique"><span class="i" data-icone="historique"></span><span class="l">Historique</span></a>
+      <button class="micro" data-action="voix" aria-label="Raconter une intervention à la voix"><span class="disque" data-icone="micro"></span><span class="l">Raconter</span></button>
+      <a href="#agenda" data-nav="agenda"><span class="i" data-icone="agenda"></span><span class="l">Agenda</span></a>
+      <a href="#plus" data-nav="plus"><span class="i" data-icone="plus"></span><span class="l">Plus</span></a>
     </div>
   </nav>
 </div>

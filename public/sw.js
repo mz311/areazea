@@ -16,7 +16,7 @@ self.addEventListener("push", (evt) => {
     self.registration.showNotification(d.titre, {
       body: d.texte,
       icon: "/icone-192.png",
-      badge: "/icone-192.png",
+      badge: "/badge-96.png",
       tag: d.id || "assistant",
       renotify: d.urgence === "haute",
       requireInteraction: d.urgence === "haute",

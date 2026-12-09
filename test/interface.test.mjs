@@ -208,7 +208,7 @@ await verif("« Plus tard » fait disparaître le message", async () => {
 
 await page.goto("http://127.0.0.1:8788/#statistiques");
 await page.waitForTimeout(500);
-await verif("statistiques affichées", async () => /interventions/.test(await texte(".kpis")));
+await verif("statistiques affichées", async () => /interventions/i.test(await texte(".kpis")));
 await verif("graphique par mois", () => visible(".graphe svg"));
 await page.goto("http://127.0.0.1:8788/#equipe");
 await page.waitForTimeout(500);

@@ -18,6 +18,7 @@ import {
   isoAujourdhui, majuscule, nettoyerFicheIA, normaliser, pad, parseISO,
 } from "./analyse-locale.js";
 import { messages as messagesAssistant, lireRappel } from "./assistant.js";
+import { CHOIX_ICONES_CATEGORIE, codeIconeCategorie, icone, iconeCategorie } from "./icones.js";
 import {
   activerNotifications, desactiverNotifications, enregistrerServiceWorker, etatNotifications,
 } from "./notifications-client.js";
@@ -33,7 +34,10 @@ const esc = (s) =>
 
 function message(texte, ms = 2600) {
   const r = $("#messages");
-  r.innerHTML = `<div class="message">${esc(texte)}</div>`;
+  // « ✓ » dans un message veut dire « c'est fait » : il devient une coche dessinée.
+  const reussi = texte.includes("✓");
+  const propre = texte.replace(/\s*✓\s*$/, "").replace(/\s*✓\s+/g, ". ");
+  r.innerHTML = `<div class="message${reussi ? " reussi" : ""}">${reussi ? icone("coche", 18) : ""}<span>${esc(propre)}</span></div>`;
   clearTimeout(message.minuteur);
   message.minuteur = setTimeout(() => (r.innerHTML = ""), ms);
 }
@@ -61,8 +65,7 @@ function demanderTexte(question, exemple = "") {
     const r = $("#dialogues");
     r.innerHTML = `<div class="dialogue-fond" role="dialog" aria-modal="true"><div class="dialogue">
       <p>${esc(question)}</p>
-      <textarea id="saisieTexte" rows="3" placeholder="${esc(exemple)}"
-        style="width:100%;font-size:16px;padding:10px;border-radius:10px;border:1px solid var(--bord)"></textarea>
+      <textarea id="saisieTexte" rows="3" placeholder="${esc(exemple)}"></textarea>
       <div class="actes"><button class="btn" data-d="non">Annuler</button>
       <button class="btn primaire" data-d="oui">Noter</button></div></div></div>`;
     const fini = (v) => {
@@ -85,8 +88,8 @@ function demanderTexte(question, exemple = "") {
 function informer(titre, html) {
   const r = $("#dialogues");
   r.innerHTML = `<div class="dialogue-fond" role="dialog" aria-modal="true"><div class="dialogue">
-    <h3 style="font-size:19px;margin-bottom:10px">${esc(titre)}</h3>
-    <div style="font-size:16px;margin-bottom:16px">${html}</div>
+    <h3>${esc(titre)}</h3>
+    <div class="dialogue-texte">${html}</div>
     <div class="actes"><button class="btn primaire" data-d="ok">J’ai compris</button></div></div></div>`;
   $("[data-d=ok]", r).onclick = () => (r.innerHTML = "");
   $("[data-d=ok]", r).focus();
@@ -101,7 +104,13 @@ const fermerFeuille = () => ($("#feuilles").innerHTML = "");
 const moi = () => Etat.moi || { id: null, nom: "?", role: "agent", estResponsable: false };
 const estResponsable = () => !!moi().estResponsable;
 const categorie = (id) =>
-  Etat.categories.find((c) => c.id === id) || { id: "?", emoji: "❔", nom: "Sans catégorie", couleur: "#888" };
+  Etat.categories.find((c) => c.id === id) || { id: "?", emoji: "", nom: "Sans catégorie", couleur: "#7A8580" };
+/** La catégorie en petite tuile colorée, avec son icône de métier. */
+const tuileCat = (c, taille = 40) =>
+  `<span class="tuile-cat" style="--c:${esc(c.couleur || "#7A8580")};--t:${taille}px" aria-hidden="true">${icone(iconeCategorie(c), Math.round(taille * 0.56))}</span>`;
+/** Lien de retour en tête d'un écran secondaire. */
+const retour = (vue, libelle) =>
+  `<button class="retour-vue" data-action="aller" data-vue="${vue}">${icone("retour", 20)}${libelle}</button>`;
 const nomAgent = (id) => (Etat.agents.find((a) => a.id === id) || {}).nom || "Agent retiré";
 const lieuxConnus = () =>
   [...new Set(Etat.interventions.map((i) => (i.lieu || "").trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, "fr"));
@@ -284,7 +293,7 @@ function demanderMicro() {
         else dessiner();
         message("Micro autorisé ✓ Touchez le micro jaune pour parler.", 4000);
       } else {
-        informer("Micro autorisé", "<p style='margin:0'>Le micro fonctionne, mais ce navigateur ne sait pas transformer la voix en texte. Utilisez <b>Chrome</b> (Android) ou <b>Safari</b> (iPhone), ou la touche 🎤 de votre clavier.</p>");
+        informer("Micro autorisé", "<p style='margin:0'>Le micro fonctionne, mais ce navigateur ne sait pas transformer la voix en texte. Utilisez <b>Chrome</b> (Android) ou <b>Safari</b> (iPhone), ou la touche micro de votre clavier.</p>");
       }
     })
     .catch((e) => {
@@ -299,7 +308,7 @@ function aideMicroBloque() {
     `<p style="margin:0 0 10px"><b>Si vous avez touché « Refuser » :</b><br>
      iPhone : Réglages › Safari › Microphone › Autoriser.<br>
      Android : dans Chrome, touchez l’icône à gauche de l’adresse › Autorisations › Micro.</p>
-     <p style="margin:0">En attendant, la touche 🎤 de votre clavier fonctionne toujours.</p>`,
+     <p style="margin:0">En attendant, la touche ${icone("micro", 16, "en-ligne")} de votre clavier fonctionne toujours.</p>`,
   );
 }
 
@@ -406,15 +415,15 @@ function noteMoteur() {
 
 function bandeauMode() {
   const ia = !Reglages.valeurs.sansIA && Etat.enLigne && Etat.ia.some((f) => f.disponible);
-  return `<div class="bandeau ${ia ? "info" : ""}">
-    <span aria-hidden="true">${ia ? "✨" : "📴"}</span>
+  return `<div class="bandeau discret ${ia ? "info" : ""}">
+    ${icone(ia ? "ia" : "telephone", 20)}
     <span>${ia
       ? "<b>Analyse sur l’appareil.</b> L’IA n’est appelée qu’en renfort, si la fiche reste incomplète."
       : "<b>Analyse sur l’appareil.</b> Gratuite, illimitée, même sans réseau."}</span></div>`;
 }
 
 const boutonMicro = (grand, cible, suite) =>
-  `<button class="${grand ? "micro-grand" : "micro-petit"}" data-micro data-action="micro" data-cible="${cible}" data-suite="${suite}" aria-label="Parler">🎤</button>`;
+  `<button class="${grand ? "micro-grand" : "micro-petit"}" data-micro data-action="micro" data-cible="${cible}" data-suite="${suite}" aria-label="Parler">${icone("micro", grand ? 54 : 24)}</button>`;
 
 function ligneRelecture(cle, libelle, controle, manquant) {
   const deduit = Voix.deduits.includes(cle);
@@ -433,16 +442,16 @@ function dessinerVoix() {
   } else if (!f && modeClavier()) {
     corps = `<ol class="guide">
         <li><span class="num">1</span>Touchez la zone verte ci-dessous</li>
-        <li><span class="num">2</span>Touchez la touche 🎤 de votre clavier et racontez votre intervention</li>
+        <li><span class="num">2</span>Touchez la touche ${icone("micro", 18, "en-ligne")} de votre clavier et racontez votre intervention</li>
         <li><span class="num">3</span>Touchez « Préparer la fiche »</li>
       </ol>
       <label class="sr" for="zoneVoix">Ce que vous avez fait</label>
       <textarea id="zoneVoix" class="zone-dictee" placeholder="Ex. Aujourd’hui j’ai tondu le stade de 8 h à 11 h 30, c’est terminé.">${esc(Voix.saisie)}</textarea>
-      <p class="note">iPhone : la touche 🎤 est en bas à droite du clavier (sinon Réglages › Général › Clavier › Dictée). Android : 🎤 en haut à droite.</p>
+      <p class="note">iPhone : la touche ${icone("micro", 15, "en-ligne")} est en bas à droite du clavier (sinon Réglages › Général › Clavier › Dictée). Android : en haut à droite.</p>
       <button class="btn primaire bloc" data-action="analyser">Préparer la fiche</button>
       <div class="exemple" style="margin-top:14px">Dites quoi, où, quand, combien de temps, et si c’est terminé. Vous vérifiez tout avant d’enregistrer.</div>
       <p class="moteur">${esc(noteMoteur())}</p>
-      <button class="btn signal bloc" data-action="autoriser-micro" style="margin-top:6px">🎙️ Autoriser le micro du téléphone</button>`;
+      <button class="btn bloc" data-action="autoriser-micro" style="margin-top:6px">${icone("micro", 20)}Autoriser le micro du téléphone</button>`;
   } else if (!f) {
     corps = `<div class="scene-micro">
         ${boutonMicro(true, "zoneVoix", "analyser")}
@@ -454,11 +463,11 @@ function dessinerVoix() {
         <textarea id="zoneVoix" placeholder="Le texte apparaît ici. Vous pouvez aussi l’écrire.">${esc(Voix.saisie)}</textarea></div>
       <button class="btn primaire bloc" data-action="analyser">Préparer la fiche</button>
       <p class="moteur">${esc(noteMoteur())}</p>
-      <p style="text-align:center"><button class="lien" data-action="clavier-oui">Le micro ne marche pas ? Utiliser le micro du clavier</button>${estApple ? '<br><span class="note">Sur iPhone : touchez la zone de texte, puis le 🎤 en bas à droite de votre clavier.</span>' : ""}</p>`;
+      <p style="text-align:center"><button class="lien" data-action="clavier-oui">Le micro ne marche pas ? Utiliser le micro du clavier</button>${estApple ? '<br><span class="note">Sur iPhone : touchez la zone de texte, puis le micro en bas à droite de votre clavier.</span>' : ""}</p>`;
   } else {
     const optCats =
       `<option value="">— choisir —</option>` +
-      Etat.categories.map((c) => `<option value="${esc(c.id)}" ${f.categorieId === c.id ? "selected" : ""}>${esc(c.emoji)} ${esc(c.nom)}</option>`).join("");
+      Etat.categories.map((c) => `<option value="${esc(c.id)}" ${f.categorieId === c.id ? "selected" : ""}>${esc(c.nom)}</option>`).join("");
     const optStatuts =
       `<option value="">— choisir —</option>` +
       Object.entries(STATUTS).map(([k, v]) => `<option value="${k}" ${f.statut === k ? "selected" : ""}>${v}</option>`).join("");
@@ -472,19 +481,19 @@ function dessinerVoix() {
     corps = `
       ${Voix.question
         ? `<div class="question"><div class="rond" aria-hidden="true">?</div><p>${esc(Voix.question)}</p>
-           <button class="btn-icone" data-action="dire-question" aria-label="Lire la question">🔊</button></div>`
-        : `<div class="question"><div class="rond" aria-hidden="true">✓</div><p>Vérifiez la fiche puis enregistrez.</p></div>`}
+           <button class="btn-icone" data-action="dire-question" aria-label="Lire la question">${icone("ecouter", 22)}</button></div>`
+        : `<div class="question ok"><div class="rond" aria-hidden="true">${icone("coche", 20)}</div><p>Vérifiez la fiche, puis enregistrez.</p></div>`}
       <div class="reponse">
         ${modeClavier() ? "" : boutonMicro(false, "zoneVoix", "analyser")}
         <textarea id="zoneVoix" placeholder="Répondez ou corrigez : « Non, c’était à la mairie »">${esc(Voix.saisie)}</textarea>
         <button class="btn primaire petit" data-action="analyser">Envoyer</button>
       </div>
       ${modeClavier()
-        ? `<p class="note" style="margin-bottom:12px">Touchez la zone de texte puis 🎤 sur votre clavier pour répondre.</p>`
+        ? `<p class="note" style="margin-bottom:12px">Touchez la zone de texte, puis le micro de votre clavier pour répondre.</p>`
         : `<p class="etat-micro note" id="etatMicro" style="margin-bottom:12px">Touchez le micro pour répondre ou corriger</p>`}
       <div class="entete-section" style="align-items:center">
         <h3 style="font-size:17px">Fiche détectée</h3>
-        <button class="btn petit" data-action="dire-fiche">🔊 Relire la fiche</button>
+        <button class="btn petit" data-action="dire-fiche">${icone("ecouter", 18)}Relire</button>
       </div>
       <div class="relecture" id="formRelecture">
         ${ligneRelecture("titre", "Titre", `<input type="text" name="titre" value="${esc(f.titre || "")}">`, !f.titre)}
@@ -512,8 +521,8 @@ function dessinerVoix() {
   const enregistrable = f && f.titre && f.categorieId && f.date && f.statut;
   $("#feuilles").innerHTML = `<div class="feuille-fond"><div class="feuille" role="dialog" aria-modal="true" aria-labelledby="titreVoix">
     <div class="feuille-tete">
-      <button class="btn-icone" data-action="fermer-voix" aria-label="Fermer">✕</button>
-      <h2 id="titreVoix">Ajouter avec la voix</h2>
+      <button class="btn-icone" data-action="fermer-voix" aria-label="Fermer">${icone("fermer", 22)}</button>
+      <h2 id="titreVoix">Raconter une intervention</h2>
       ${f ? `<button class="btn petit" data-action="voix-recommencer">Recommencer</button>` : ""}
     </div>
     <div class="feuille-corps">${Voix.occupe ? "" : bandeauMode()}${corps}</div>
@@ -592,9 +601,9 @@ function blocPhotos(moment, libelle) {
   const attente = Formulaire.photosEnAttente[moment];
   return `<fieldset><legend>${libelle}</legend><div class="photos">
     ${posees.map((p) => `<div class="photo"><img src="${esc(p.url)}" alt="${libelle}" data-action="agrandir" data-src="${esc(p.url)}">
-      ${Formulaire.nouvelle ? "" : `<button type="button" data-action="photo-supprimer" data-id="${esc(p.id)}" aria-label="Retirer la photo">✕</button>`}</div>`).join("")}
+      ${Formulaire.nouvelle ? "" : `<button type="button" data-action="photo-supprimer" data-id="${esc(p.id)}" aria-label="Retirer la photo">${icone("fermer", 16)}</button>`}</div>`).join("")}
     ${attente.map((_, i) => `<div class="photo" style="display:grid;place-items:center"><span class="note">en attente ${i + 1}</span></div>`).join("")}
-    <label class="photo-ajout">📷<br>Ajouter<input type="file" accept="image/*" capture="environment" multiple data-photo="${moment}"></label>
+    <label class="photo-ajout">${icone("photo", 26)}<span>Ajouter</span><input type="file" accept="image/*" capture="environment" multiple data-photo="${moment}"></label>
   </div>${Formulaire.nouvelle ? '<p class="note">Les photos seront envoyées après l’enregistrement.</p>' : ""}</fieldset>`;
 }
 
@@ -603,14 +612,14 @@ function dessinerFormulaire() {
   const h = iv.dureeMin ? Math.floor(iv.dureeMin / 60) : "";
   const m = iv.dureeMin ? iv.dureeMin % 60 : "";
   $("#feuilles").innerHTML = `<div class="feuille-fond"><div class="feuille" role="dialog" aria-modal="true" aria-labelledby="titreForm">
-    <div class="feuille-tete"><button class="btn-icone" data-action="fermer-feuille" aria-label="Fermer">✕</button>
+    <div class="feuille-tete"><button class="btn-icone" data-action="fermer-feuille" aria-label="Fermer">${icone("fermer", 22)}</button>
       <h2 id="titreForm">${Formulaire.nouvelle ? "Nouvelle intervention" : "Modifier l’intervention"}</h2></div>
     <form class="feuille-corps" id="formIntervention" novalidate>
       <div class="champ"><label for="c_titre">Titre *</label>
         <input type="text" id="c_titre" name="titre" value="${esc(iv.titre)}" placeholder="Ex. Réparation de la porte de la classe 2" required></div>
       <fieldset><legend>Catégorie *</legend><div class="seg choix-cat">
         ${Etat.categories.map((c) => `<input type="radio" name="categorieId" id="cat_${esc(c.id)}" value="${esc(c.id)}" ${iv.categorieId === c.id ? "checked" : ""}>
-          <label for="cat_${esc(c.id)}">${esc(c.emoji)} ${esc(c.nom)}</label>`).join("")}
+          <label for="cat_${esc(c.id)}">${tuileCat(c, 30)}<span>${esc(c.nom)}</span></label>`).join("")}
       </div></fieldset>
       <div class="champ"><label for="c_lieu">Lieu ou bâtiment</label>
         <input type="text" id="c_lieu" name="lieu" list="listeLieux2" value="${esc(iv.lieu)}" placeholder="Ex. École Jean-Moulin">
@@ -630,7 +639,7 @@ function dessinerFormulaire() {
       </div></fieldset>
       <fieldset><legend>Priorité</legend><div class="seg">
         ${Object.entries(PRIORITES).map(([k, v]) => `<input type="radio" name="priorite" id="pr_${k}" value="${k}" ${iv.priorite === k ? "checked" : ""}>
-          <label for="pr_${k}">${k === "urgent" ? "🔴 " : ""}${v}</label>`).join("")}
+          <label for="pr_${k}">${v}</label>`).join("")}
       </div></fieldset>
       <fieldset><legend>Agents</legend><div class="jetons">
         ${Etat.agents.filter((a) => a.actif || iv.agents?.includes(a.id)).map((a) => `
@@ -749,16 +758,15 @@ function ouvrirDetail(id) {
   const ligne = (k, v) => (v ? `<div><dt>${k}</dt><dd>${v}</dd></div>` : "");
   const photos = (moment) => (iv.photos || []).filter((p) => p.moment === moment);
   $("#feuilles").innerHTML = `<div class="feuille-fond"><div class="feuille" role="dialog" aria-modal="true" aria-labelledby="titreDetail">
-    <div class="feuille-tete"><button class="btn-icone" data-action="fermer-feuille" aria-label="Fermer">✕</button><h2 id="titreDetail">Intervention</h2></div>
+    <div class="feuille-tete"><button class="btn-icone" data-action="fermer-feuille" aria-label="Fermer">${icone("fermer", 22)}</button><h2 id="titreDetail">Intervention</h2></div>
     <div class="feuille-corps">
       <div class="tete-detail">
-        <div class="badge-cat" style="background:${esc(c.couleur)}22">${esc(c.emoji)}</div>
-        <div><h3>${esc(iv.titre)}</h3><div class="note">${esc(c.nom)}</div>
-          <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">
-            <span class="pastille ${iv.statut}">${STATUTS[iv.statut]}</span>
-            ${iv.priorite === "urgent" ? '<span class="pastille urgent">Urgent</span>' : ""}
-            ${iv.source === "voix" ? '<span class="pastille neutre">🎤 Voix</span>' : ""}
-            ${iv.enAttente ? '<span class="pastille neutre">⏳ à envoyer</span>' : ""}
+        ${tuileCat(c, 52)}
+        <div><p class="sur-titre">${esc(c.nom)}</p><h3>${esc(iv.titre)}</h3>
+          <div class="etiquettes">${modifiable ? "" : `<span class="pastille ${iv.statut}">${STATUTS[iv.statut]}</span>`}
+            ${iv.priorite === "urgent" ? `<span class="pastille urgent">${icone("alerte", 14)}Urgent</span>` : ""}
+            ${iv.source === "voix" ? `<span class="pastille neutre">${icone("micro", 14)}Dictée</span>` : ""}
+            ${iv.enAttente ? `<span class="pastille neutre">${icone("attente", 14)}À envoyer</span>` : ""}
           </div></div></div>
       ${modifiable
         ? `<div class="statut-rapide" role="group" aria-label="Changer le statut">
@@ -827,117 +835,129 @@ const Assistant = {
   },
 };
 
+/** Le ton de chaque message de l'assistant donne son icône ; la couleur vient de la feuille de style. */
 const TONS = {
-  urgent: { fond: "#B3261E", emoji: "🔴" },
-  nouveau: { fond: "var(--primary)", emoji: "📬" },
-  attention: { fond: "#B26A00", emoji: "⏰" },
-  rappel: { fond: "#5B4B8A", emoji: "🔔" },
-  info: { fond: "var(--primary)", emoji: "📋" },
-  bilan: { fond: "#3A6B5F", emoji: "✅" },
-  calme: { fond: "#6B7B78", emoji: "🌿" },
+  urgent: "alerte",
+  nouveau: "courrier",
+  attention: "horloge",
+  rappel: "cloche",
+  info: "agenda",
+  bilan: "bilan",
+  calme: "feuille",
 };
+const tonDe = (m) => (TONS[m.ton] ? m.ton : "info");
+const cibleMessage = (m) =>
+  m.fiches?.length
+    ? `data-action="assistant-voir" data-id="${esc(m.fiches[0])}"`
+    : `data-action="aller" data-vue="${esc((m.aller || "#accueil").replace("#", ""))}"`;
 
+/** L'assistant sur l'accueil : le point le plus important en grand, les trois suivants en liste. */
 function carteAssistant() {
   const liste = Assistant.messages();
   const m = liste[0];
-  const ton = TONS[m.ton] || TONS.info;
-  const autres = liste.length - 1;
-  return `<div class="carte assistant" style="border-left:5px solid ${ton.fond}">
-    <div style="display:flex;gap:10px;align-items:flex-start">
-      <span style="font-size:22px;line-height:1.2" aria-hidden="true">${ton.emoji}</span>
-      <div style="flex:1;min-width:0">
-        <h3 style="margin:0 0 4px">${esc(m.titre)}</h3>
-        <p style="margin:0 0 10px">${esc(m.texte)}</p>
-        <div class="outils" style="margin:0">
-          ${m.fiches?.length ? `<button class="btn petit" data-action="assistant-voir" data-id="${esc(m.fiches[0])}">Voir</button>` : ""}
-          ${m.aller ? `<button class="btn petit" data-action="aller" data-vue="${esc(m.aller.replace("#", ""))}">Ouvrir</button>` : ""}
-          ${m.rappel ? `<button class="btn petit" data-action="rappel-fait" data-id="${esc(m.rappel)}">C’est fait</button>` : ""}
-          ${m.ton === "calme" ? "" : `<button class="btn petit discret" data-action="assistant-ecarter" data-id="${esc(m.id)}">Plus tard</button>`}
-        </div>
-        ${autres > 0 ? `<p class="note" style="margin:10px 0 0">${autres} autre${autres > 1 ? "s" : ""} point${autres > 1 ? "s" : ""} à voir plus bas.</p>` : ""}
-      </div>
+  if (!m) return "";
+  const actions = [
+    m.fiches?.length ? `<button class="btn petit primaire" data-action="assistant-voir" data-id="${esc(m.fiches[0])}">Voir</button>` : "",
+    m.aller ? `<button class="btn petit primaire" data-action="aller" data-vue="${esc(m.aller.replace("#", ""))}">Ouvrir</button>` : "",
+    m.rappel ? `<button class="btn petit primaire" data-action="rappel-fait" data-id="${esc(m.rappel)}">${icone("coche", 18)}C’est fait</button>` : "",
+    m.ton === "calme" ? "" : `<button class="btn petit discret" data-action="assistant-ecarter" data-id="${esc(m.id)}">Plus tard</button>`,
+  ].join("");
+  const suite = liste.slice(1, 4);
+  return `<section class="assistant ton-${tonDe(m)}" aria-label="L’assistant">
+    <div class="assistant-tete">
+      <span class="pictogramme" aria-hidden="true">${icone(TONS[tonDe(m)], 22)}</span>
+      <div class="assistant-texte"><h3>${esc(m.titre)}</h3><p>${esc(m.texte)}</p></div>
     </div>
-    ${autres > 0 ? `<ul class="menu" style="margin-top:12px">${liste.slice(1, 4).map((x) => `
-      <li><button data-action="${x.fiches?.length ? "assistant-voir" : "aller"}" ${x.fiches?.length ? `data-id="${esc(x.fiches[0])}"` : `data-vue="${esc((x.aller || "#accueil").replace("#", ""))}"`}>
-        <span class="ico">${(TONS[x.ton] || TONS.info).emoji}</span>
-        <span class="tx">${esc(x.titre)}<small>${esc(x.texte)}</small></span><span class="chev">›</span></button></li>`).join("")}</ul>` : ""}
-  </div>`;
+    ${actions ? `<div class="assistant-actions">${actions}</div>` : ""}
+    ${suite.length ? `<ul class="assistant-suite">${suite.map((x) => `
+      <li><button class="ton-${tonDe(x)}" ${cibleMessage(x)}>
+        <span class="pictogramme" aria-hidden="true">${icone(TONS[tonDe(x)], 18)}</span>
+        <span class="tx"><span class="t">${esc(x.titre)}</span><span class="m">${esc(x.texte)}</span></span>
+        ${icone("suite", 18, "chev")}</button></li>`).join("")}</ul>` : ""}
+  </section>`;
 }
 const vueCourante = () => {
   const h = location.hash.replace("#", "");
   return VUES.includes(h) ? h : "accueil";
 };
 
+/** Une intervention dans une liste : sa catégorie, son titre, quand, où, son statut. */
 function ficheHTML(iv) {
   const c = categorie(iv.categorieId);
-  return `<li><button class="fiche ${iv.priorite === "urgent" && iv.statut !== "termine" ? "urgent" : ""}" data-action="detail" data-id="${esc(iv.id)}">
-    <span class="badge-cat" style="background:${esc(c.couleur)}22" aria-hidden="true">${esc(c.emoji)}</span>
-    <span style="flex:1;min-width:0">
+  const urgent = iv.priorite === "urgent" && iv.statut !== "termine";
+  const quand = [formaterDate(iv.date), iv.heureDebut].filter(Boolean).join(" · ");
+  return `<li><button class="fiche${urgent ? " urgent" : ""}" data-action="detail" data-id="${esc(iv.id)}">
+    ${tuileCat(c, 44)}
+    <span class="fiche-corps">
       <span class="t">${esc(iv.titre)}</span>
-      <span class="m"><span>${esc(formaterDate(iv.date))}${iv.heureDebut ? " · " + esc(iv.heureDebut) : ""}</span>
-        ${iv.lieu ? `<span>📍 ${esc(iv.lieu)}</span>` : ""}${iv.dureeMin ? `<span>⏱ ${esc(formaterDuree(iv.dureeMin))}</span>` : ""}</span>
-      <span class="m" style="margin-top:6px"><span class="pastille ${iv.statut}">${STATUTS[iv.statut]}</span>
-        ${iv.priorite === "urgent" ? '<span class="pastille urgent">Urgent</span>' : ""}
-        ${iv.source === "voix" ? '<span class="pastille neutre">🎤</span>' : ""}
-        ${iv.enAttente ? '<span class="pastille neutre">⏳</span>' : ""}</span>
-    </span></button></li>`;
+      <span class="m">${esc(quand)}${iv.lieu ? ` · ${esc(iv.lieu)}` : ""}</span>
+      <span class="etiquettes">
+        <span class="pastille ${iv.statut}">${STATUTS[iv.statut]}</span>
+        ${urgent ? `<span class="pastille urgent">${icone("alerte", 14)}Urgent</span>` : ""}
+        ${iv.dureeMin ? `<span class="info">${icone("horloge", 15)}${esc(formaterDuree(iv.dureeMin))}</span>` : ""}
+        ${iv.source === "voix" ? `<span class="info" title="Dictée à la voix">${icone("micro", 15)}<span class="sr">Dictée à la voix</span></span>` : ""}
+        ${iv.enAttente ? `<span class="info attente">${icone("attente", 15)}À envoyer</span>` : ""}
+      </span>
+    </span>
+    ${icone("suite", 18, "chev")}
+  </button></li>`;
 }
 
 function premiersPas() {
   if (vivantes().length) return "";
-  return `<div class="carte" style="background:var(--primary-soft);border-color:var(--primary)">
+  return `<section class="carte premiers-pas">
     <h3>Premiers pas</h3>
-    <p class="note" style="margin-top:0">L’application est vide : aucune intervention d’exemple. Tout ce que vous saisirez sera le travail réel du service.</p>
-    <ol style="margin:0 0 12px;padding-left:22px;font-size:15px">
-      <li>Adaptez les catégories à votre commune dans <b>Plus › Catégories</b>.</li>
-      <li>Enregistrez votre première intervention à la voix ou au clavier.</li>
+    <p>L’application est vide : aucune intervention d’exemple. Ce que vous saisirez sera le travail réel du service.</p>
+    <ol class="etapes">
+      ${estResponsable() ? "<li>Adaptez les catégories à la commune dans <b>Plus › Catégories</b>.</li>" : ""}
+      <li>Racontez votre première intervention avec le bouton jaune.</li>
       ${estResponsable() ? "<li>Répartissez le travail depuis <b>Plus › Équipe</b>.</li>" : ""}
-    </ol></div>`;
+    </ol></section>`;
 }
 
 function vueAccueil() {
   const liste = vivantes();
   const compte = (s) => liste.filter((i) => i.statut === s).length;
-  const mesFiches = liste
-    .filter((i) => i.agents?.includes(moi().id) && i.statut !== "termine")
-    .sort((a, b) => (b.priorite === "urgent") - (a.priorite === "urgent") || a.date.localeCompare(b.date));
-  const prevues = liste
-    .filter((i) => i.statut !== "termine")
-    .sort((a, b) => (b.priorite === "urgent") - (a.priorite === "urgent") || a.date.localeCompare(b.date))
-    .slice(0, 6);
+  const urgentesDabord = (a, b) => (b.priorite === "urgent") - (a.priorite === "urgent") || a.date.localeCompare(b.date);
+  const mesFiches = liste.filter((i) => i.agents?.includes(moi().id) && i.statut !== "termine").sort(urgentesDabord);
+  const ouvertes = liste.filter((i) => i.statut !== "termine").sort(urgentesDabord).slice(0, 6);
   const recentes = liste
     .filter((i) => i.statut === "termine")
     .sort((a, b) => b.date.localeCompare(a.date) || (b.modifieLe || 0) - (a.modifieLe || 0))
     .slice(0, 6);
   const heure = new Date().getHours();
+  const bloc = (titre, lien, contenu) => `<section class="rubrique">
+    <div class="entete-section"><h3>${titre}</h3>${lien}</div>${contenu}</section>`;
+  const lienVers = (vue, libelle) => `<button class="lien" data-action="aller" data-vue="${vue}">${libelle}${icone("suite", 16)}</button>`;
+  const listeOuVide = (fiches, vide) => (fiches.length ? `<ul class="liste">${fiches.map(ficheHTML).join("")}</ul>` : `<p class="vide">${vide}</p>`);
 
-  return `${premiersPas()}
-    ${carteAssistant()}
-    <div class="bonjour"><div class="date">${esc(majuscule(formaterDateLongue(isoAujourdhui())))}</div>
-      <h2>${heure < 18 ? "Bonjour" : "Bonsoir"} ${esc(moi().nom.split(" ")[0])}</h2></div>
-    <button class="voix-hero" data-action="voix"><span class="disque" aria-hidden="true">🎤</span>
-      <span><strong>Ajouter avec la voix</strong><span>Racontez ce que vous avez fait, la fiche se remplit toute seule.</span></span></button>
-    <div class="actions-ligne"><button class="btn primaire" data-action="nouvelle">＋ Nouvelle intervention</button></div>
+  return `<div class="bonjour">
+      <p class="date">${esc(majuscule(formaterDateLongue(isoAujourdhui())))}</p>
+      <h2>${heure < 18 ? "Bonjour" : "Bonsoir"} ${esc(moi().nom.split(" ")[0])}</h2>
+    </div>
+    <div class="action-principale">
+      <button class="voix-hero" data-action="voix">
+        <span class="disque" aria-hidden="true">${icone("micro", 30)}</span>
+        <span class="tx"><strong>Raconter une intervention</strong>
+          <span>Parlez comme à un collègue : la fiche se remplit toute seule.</span></span>
+      </button>
+      <button class="btn bloc" data-action="nouvelle">${icone("clavier", 20)}Remplir une fiche au clavier</button>
+    </div>
+    ${premiersPas()}
+    ${liste.length || Assistant.rappels.length ? carteAssistant() : ""}
     <div class="compteurs" role="group" aria-label="Interventions par statut">
-      ${["a_faire", "en_cours", "termine"].map((s) => `<button data-action="filtre-statut" data-s="${s}">
-        <span class="n">${compte(s)}</span><span class="l"><span class="point ${s}"></span>${STATUTS[s]}</span></button>`).join("")}
+      ${["a_faire", "en_cours", "termine"].map((s) => `<button class="${s}" data-action="filtre-statut" data-s="${s}">
+        <span class="n">${compte(s)}</span><span class="l"><span class="point ${s}" aria-hidden="true"></span>${STATUTS[s]}</span></button>`).join("")}
     </div>
     ${mesFiches.length
-      ? `<section style="margin-bottom:22px"><div class="entete-section"><h3>Mon travail · ${mesFiches.length}</h3>
-         ${estResponsable() ? '<button class="lien" data-action="aller" data-vue="equipe">Équipe</button>' : ""}</div>
-         <ul class="liste">${mesFiches.slice(0, 6).map(ficheHTML).join("")}</ul>
-         ${mesFiches.length > 6 ? `<button class="lien" data-action="mon-travail">Voir mes ${mesFiches.length} interventions ›</button>` : ""}</section>`
-      : vivantes().length
-        ? `<div class="vide" style="margin-bottom:22px">Rien ne vous est assigné pour le moment.</div>`
-        : ""}
+      ? bloc(`Mon travail <span class="nb">${mesFiches.length}</span>`, estResponsable() ? lienVers("equipe", "Équipe") : "",
+          `<ul class="liste">${mesFiches.slice(0, 6).map(ficheHTML).join("")}</ul>
+           ${mesFiches.length > 6 ? `<button class="lien" data-action="mon-travail">Voir mes ${mesFiches.length} interventions${icone("suite", 16)}</button>` : ""}`)
+      : liste.length ? bloc("Mon travail", "", `<p class="vide">Rien ne vous est assigné pour le moment.</p>`) : ""}
     <div class="duo">
-      <section><div class="entete-section"><h3>Prévues et en cours${estResponsable() ? " · équipe" : ""}</h3>
-        <button class="lien" data-action="aller" data-vue="agenda">Agenda</button></div>
-        ${prevues.length ? `<ul class="liste">${prevues.map(ficheHTML).join("")}</ul>` : '<div class="vide">Rien de prévu pour le moment.</div>'}</section>
-      <section><div class="entete-section"><h3>Terminées récemment</h3>
-        <button class="lien" data-action="aller" data-vue="historique">Tout voir</button></div>
-        ${recentes.length ? `<ul class="liste">${recentes.map(ficheHTML).join("")}</ul>`
-          : '<div class="vide">Aucune intervention terminée.<br><button class="btn signal" data-action="voix" style="margin-top:10px">🎤 Enregistrer la première</button></div>'}</section>
+      ${bloc(`À faire et en cours${estResponsable() ? ' <span class="sous">toute l’équipe</span>' : ""}`, lienVers("agenda", "Agenda"),
+        listeOuVide(ouvertes, "Rien de prévu pour le moment."))}
+      ${bloc("Terminées récemment", lienVers("historique", "Historique"), listeOuVide(recentes, "Aucune intervention terminée pour l’instant."))}
     </div>`;
 }
 
@@ -970,10 +990,10 @@ function filtrees() {
 
 function jetonsActifs() {
   const j = [];
-  if (Filtres.du || Filtres.au) j.push(["periode", `📅 ${Filtres.du ? formaterDate(Filtres.du) : "…"} → ${Filtres.au ? formaterDate(Filtres.au) : "…"}`]);
-  if (Filtres.cat) j.push(["cat", `${categorie(Filtres.cat).emoji} ${categorie(Filtres.cat).nom}`]);
-  if (Filtres.lieu) j.push(["lieu", `📍 ${Filtres.lieu}`]);
-  if (Filtres.agent) j.push(["agent", `👷 ${nomAgent(Filtres.agent)}`]);
+  if (Filtres.du || Filtres.au) j.push(["periode", `${Filtres.du ? formaterDate(Filtres.du) : "…"} → ${Filtres.au ? formaterDate(Filtres.au) : "…"}`]);
+  if (Filtres.cat) j.push(["cat", categorie(Filtres.cat).nom]);
+  if (Filtres.lieu) j.push(["lieu", Filtres.lieu]);
+  if (Filtres.agent) j.push(["agent", nomAgent(Filtres.agent)]);
   if (Filtres.statut) j.push(["statut", STATUTS[Filtres.statut]]);
   if (Filtres.prio) j.push(["prio", `Priorité ${PRIORITES[Filtres.prio].toLowerCase()}`]);
   if (Filtres.q) j.push(["q", `« ${Filtres.q} »`]);
@@ -993,31 +1013,36 @@ function vueHistorique() {
     ${options.map(([v, l]) => `<option value="${esc(v)}" ${valeur === v ? "selected" : ""}>${esc(l)}</option>`).join("")}</select></div>`;
   const total = liste.reduce((s, i) => s + (+i.dureeMin || 0), 0);
 
+  const nbFiltres = jetons.filter(([k]) => k !== "q").length;
+
   return `<h2 class="titre-vue">Historique</h2>
-    <div class="recherche"><input type="search" id="rechercheTexte" value="${esc(Filtres.q)}" placeholder="Rechercher : école, fuite, tonte…" aria-label="Rechercher">
-      <button class="btn-icone" data-action="bascule-filtres" aria-expanded="${Filtres.ouverts}" aria-label="Filtres">⚙️</button></div>
-    <div class="filtres ${Filtres.ouverts ? "" : "cache"}">
+    <div class="recherche">
+      <label class="champ-recherche">${icone("recherche", 20)}<span class="sr">Rechercher</span>
+        <input type="search" id="rechercheTexte" value="${esc(Filtres.q)}" placeholder="École, fuite, tonte…" enterkeyhint="search"></label>
+      <button class="btn-icone cadre${Filtres.ouverts || nbFiltres ? " actif" : ""}" data-action="bascule-filtres" aria-expanded="${Filtres.ouverts}" aria-label="Filtres">${icone("filtre", 22)}${nbFiltres ? `<span class="badge">${nbFiltres}</span>` : ""}</button>
+    </div>
+    <div class="filtres carte ${Filtres.ouverts ? "" : "cache"}">
       <div class="deux">
         <div class="champ"><label for="f_du">Du</label><input type="date" id="f_du" data-filtre="du" value="${esc(Filtres.du)}"></div>
         <div class="champ"><label for="f_au">Au</label><input type="date" id="f_au" data-filtre="au" value="${esc(Filtres.au)}"></div></div>
-      <div class="deux">${choix("cat", Etat.categories.map((c) => [c.id, c.emoji + " " + c.nom]), Filtres.cat, "Catégorie")}
+      <div class="deux">${choix("cat", Etat.categories.map((c) => [c.id, c.nom]), Filtres.cat, "Catégorie")}
         ${choix("lieu", lieuxConnus().map((l) => [l, l]), Filtres.lieu, "Lieu")}</div>
       <div class="trois">${choix("agent", Etat.agents.map((a) => [a.id, a.nom]), Filtres.agent, "Agent")}
         ${choix("statut", Object.entries(STATUTS), Filtres.statut, "Statut")}
         ${choix("prio", Object.entries(PRIORITES), Filtres.prio, "Priorité")}</div>
     </div>
     ${jetons.length
-      ? `<div class="filtres-actifs">${jetons.map(([k, l]) => `<button data-action="retirer-filtre" data-k="${k}" aria-label="Retirer le filtre ${esc(l)}">${esc(l)} ✕</button>`).join("")}
+      ? `<div class="filtres-actifs">${jetons.map(([k, l]) => `<button data-action="retirer-filtre" data-k="${k}" aria-label="Retirer le filtre ${esc(l)}"><span>${esc(l)}</span>${icone("fermer", 14)}</button>`).join("")}
          <button class="lien" data-action="vider-filtres">Tout effacer</button></div>`
       : ""}
-    <div class="compte-resultats">${liste.length} intervention${liste.length > 1 ? "s" : ""} · ${esc(formaterDuree(total))} au total</div>
+    <p class="compte-resultats">${liste.length} intervention${liste.length > 1 ? "s" : ""} · ${esc(formaterDuree(total))} au total</p>
     ${liste.length
-      ? Object.entries(groupes).map(([k, arr]) => `<div class="tete-mois">${esc(majuscule(MOIS[+k.slice(5) - 1]))} ${esc(k.slice(0, 4))}</div>
+      ? Object.entries(groupes).map(([k, arr]) => `<h3 class="tete-mois">${esc(majuscule(MOIS[+k.slice(5) - 1]))} ${esc(k.slice(0, 4))} <span class="nb">${arr.length}</span></h3>
          <ul class="liste">${arr.map(ficheHTML).join("")}</ul>`).join("")
-      : '<div class="vide">Aucune intervention ne correspond. Essayez d’enlever un filtre.</div>'}
+      : '<p class="vide">Aucune intervention ne correspond. Essayez d’enlever un filtre.</p>'}
     ${liste.length
-      ? `<div class="outils"><button class="btn petit" data-action="export-csv">⬇️ Tableur (CSV)</button>
-         <button class="btn petit" data-action="imprimer">🖨️ Imprimer / PDF</button></div>`
+      ? `<div class="outils"><button class="btn petit" data-action="export-csv">${icone("telecharger", 18)}Tableur (CSV)</button>
+         <button class="btn petit" data-action="imprimer">${icone("imprimer", 18)}Imprimer / PDF</button></div>`
       : ""}`;
 }
 
@@ -1025,7 +1050,9 @@ function vueHistorique() {
 
 const Cal = { mode: "mois", ref: aujourdhui() };
 const duJour = (dateISO) => vivantes().filter((i) => i.date === dateISO).sort((a, b) => (a.heureDebut || "99").localeCompare(b.heureDebut || "99"));
-const classeBarre = (i) => (i.priorite === "urgent" && i.statut !== "termine" ? "urg" : i.categorieId === "evt" ? "evt" : i.statut);
+// Une barre par intervention, de la couleur de son statut. L'urgence se lit à
+// une icône près du numéro du jour : une couleur de plus se confondrait.
+const urgenteOuverte = (i) => i.priorite === "urgent" && i.statut !== "termine";
 
 function vueAgenda() {
   const r = Cal.ref;
@@ -1042,9 +1069,9 @@ function vueAgenda() {
       const ds = iso(d);
       const items = duJour(ds);
       cases += `<button class="jour ${d.getMonth() !== r.getMonth() ? "hors" : ""} ${ds === isoAujourdhui() ? "aujourdhui" : ""}"
-        data-action="cal-jour" data-d="${ds}" aria-label="${esc(formaterDateLongue(ds))} : ${items.length} intervention${items.length > 1 ? "s" : ""}">
-        <span class="num">${d.getDate()}</span>
-        ${items.slice(0, 3).map((i) => `<span class="barre ${classeBarre(i)}"></span>`).join("")}
+        data-action="cal-jour" data-d="${ds}" aria-label="${esc(formaterDateLongue(ds))} : ${items.length} intervention${items.length > 1 ? "s" : ""}${items.some(urgenteOuverte) ? ", dont de l’urgent" : ""}">
+        <span class="tete-jour"><span class="num">${d.getDate()}</span>${items.some(urgenteOuverte) ? `<span class="urg-jour">${icone("alerte", 13)}</span>` : ""}</span>
+        ${items.slice(0, 3).map((i) => `<span class="barre ${i.statut}"></span>`).join("")}
         ${items.length > 3 ? `<span class="plus">+${items.length - 3}</span>` : ""}</button>`;
       if (k === 34 && ajouterJours(debut, 35).getMonth() !== r.getMonth()) break;
     }
@@ -1058,7 +1085,7 @@ function vueAgenda() {
       const ds = iso(d);
       const items = duJour(ds);
       corps += `<div class="jour-sem"><h4 class="${ds === isoAujourdhui() ? "aujourdhui" : ""}">${esc(majuscule(formaterDateLongue(ds)))}</h4>
-        ${items.length ? `<ul class="liste">${items.map(ficheHTML).join("")}</ul>` : '<div class="note">—</div>'}</div>`;
+        ${items.length ? `<ul class="liste">${items.map(ficheHTML).join("")}</ul>` : '<p class="note rien">Rien de prévu</p>'}</div>`;
     }
   } else {
     const ds = iso(r);
@@ -1066,21 +1093,21 @@ function vueAgenda() {
     titre = formaterDateLongue(ds);
     corps = items.length
       ? `<ul class="liste">${items.map(ficheHTML).join("")}</ul>`
-      : `<div class="vide">Aucune intervention ce jour-là.<br><button class="btn primaire" data-action="nouvelle-le" data-d="${ds}" style="margin-top:10px">＋ Programmer une intervention</button></div>`;
+      : `<div class="vide">Aucune intervention ce jour-là.<br><button class="btn primaire" data-action="nouvelle-le" data-d="${ds}">${icone("ajout", 20)}Programmer une intervention</button></div>`;
   }
 
   return `<h2 class="titre-vue">Agenda</h2>
     <div class="modes" role="group" aria-label="Vue">
       ${[["jour", "Jour"], ["semaine", "Semaine"], ["mois", "Mois"]].map(([k, l]) => `<button aria-pressed="${Cal.mode === k}" data-action="cal-mode" data-m="${k}">${l}</button>`).join("")}</div>
-    <div class="barre-cal"><button class="btn-icone" data-action="cal-nav" data-n="-1" aria-label="Précédent">‹</button>
+    <div class="barre-cal">
+      <button class="btn-icone" data-action="cal-nav" data-n="-1" aria-label="Précédent">${icone("retour", 22)}</button>
       <h3>${esc(majuscule(titre))}</h3>
-      <button class="btn petit" data-action="cal-aujourdhui">Aujourd’hui</button>
-      <button class="btn-icone" data-action="cal-nav" data-n="1" aria-label="Suivant">›</button></div>
+      <button class="btn-icone" data-action="cal-nav" data-n="1" aria-label="Suivant">${icone("suite", 22)}</button>
+      <button class="btn petit" data-action="cal-aujourdhui">Aujourd’hui</button></div>
     ${corps}
-    <div class="legende"><span><span class="point a_faire"></span>Programmé</span><span><span class="point en_cours"></span>En cours</span>
-      <span><span class="point termine"></span>Terminé</span>
-      <span><span class="point" style="background:var(--event)"></span>Événement</span>
-      <span><span class="point" style="background:var(--urgent)"></span>Urgent</span></div>`;
+    <div class="legende"><span><span class="point a_faire"></span>À faire</span><span><span class="point en_cours"></span>En cours</span>
+      <span><span class="point termine pale"></span>Terminé</span>
+      <span class="urg-legende">${icone("alerte", 15)}Urgent</span></div>`;
 }
 
 /* --- Statistiques -------------------------------------------------- */
@@ -1095,13 +1122,16 @@ function listeStats() {
   return vivantes().filter((i) => !du || i.date >= du);
 }
 
+/** Barres horizontales classées : une seule couleur, la valeur au bout de la barre. */
 function barresH(lignes, format = (v) => v) {
+  if (!lignes.length) return '<p class="vide">Rien sur cette période.</p>';
   const max = Math.max(1, ...lignes.map((l) => l[1]));
-  return lignes
-    .map(([l, v, c]) => `<div class="barre-h"><span class="lab" title="${esc(l)}">${esc(l)}</span>
-      <span class="piste"><span class="remplissage" style="width:${(v / max) * 100}%${c ? ";background:" + esc(c) : ""}"></span></span>
-      <span class="val">${esc(format(v))}</span></div>`)
-    .join("");
+  return `<div class="barres">${lignes
+    .map(([libelle, v, devant]) => `<div class="barre-h">
+      <span class="lab">${devant || ""}<span class="nom" title="${esc(libelle)}">${esc(libelle)}</span></span>
+      <span class="zone"><span class="remplissage" style="--p:${(v / max).toFixed(4)}"></span><span class="val">${esc(format(v))}</span></span>
+    </div>`)
+    .join("")}</div>`;
 }
 
 function agregats(liste) {
@@ -1129,7 +1159,7 @@ function agregats(liste) {
   for (let k = 11; k >= 0; k--) {
     const d = new Date(t.getFullYear(), t.getMonth() - k, 1);
     const cle = iso(d).slice(0, 7);
-    mois.push({ cle, libelle: MOIS[d.getMonth()].slice(0, 3), n: vivantes().filter((i) => i.date.startsWith(cle)).length });
+    mois.push({ cle, mois: d.getMonth(), nomLong: `${MOIS[d.getMonth()]} ${d.getFullYear()}`, n: vivantes().filter((i) => i.date.startsWith(cle)).length });
   }
   return { parCat, parLieu: Object.entries(parLieu).sort((a, b) => b[1].n - a[1].n), parAgent, mois };
 }
@@ -1139,58 +1169,84 @@ function vueStatistiques() {
   const liste = listeStats();
   const A = agregats(liste);
   const totalMin = liste.reduce((s, i) => s + (+i.dureeMin || 0), 0);
-  const L = 560;
-  const H = 190;
-  const largeur = L / 12;
-  const maxMois = Math.max(1, ...A.mois.map((m) => m.n));
-  const svg = `<svg viewBox="0 0 ${L} ${H + 26}" role="img" aria-label="Interventions par mois sur 12 mois">
-    ${A.mois.map((m, k) => {
-      const h = (m.n / maxMois) * (H - 24);
-      return `<rect x="${k * largeur + 8}" y="${H - h}" width="${largeur - 16}" height="${h}" rx="5" fill="var(--primary)"></rect>
-        <text x="${k * largeur + largeur / 2}" y="${H - h - 6}" text-anchor="middle" font-size="16" font-weight="700" fill="var(--ink)">${m.n || ""}</text>
-        <text x="${k * largeur + largeur / 2}" y="${H + 18}" text-anchor="middle" font-size="15" fill="var(--muted)">${m.libelle}</text>`;
-    }).join("")}
-    <line x1="0" y1="${H}" x2="${L}" y2="${H}" stroke="var(--line)"></line></svg>`;
   const parStatut = (s) => liste.filter((i) => i.statut === s).length;
+  const lectureMois = (m) => `${majuscule(m.nomLong)} : ${m.n} intervention${m.n > 1 ? "s" : ""}`;
 
   return `<h2 class="titre-vue">Statistiques</h2>
     <div class="modes" role="group" aria-label="Période">
       ${[["12m", "12 mois"], ["annee", "Cette année"], ["tout", "Tout"]].map(([k, l]) => `<button aria-pressed="${Stats.periode === k}" data-action="stats-periode" data-p="${k}">${l}</button>`).join("")}</div>
     <div class="kpis">
-      <div class="kpi"><div class="n">${liste.length}</div><div class="l">interventions</div></div>
-      <div class="kpi"><div class="n">${esc(formaterDuree(totalMin))}</div><div class="l">heures travaillées</div></div>
-      <div class="kpi"><div class="n">${parStatut("termine")}</div><div class="l">terminées</div></div>
-      <div class="kpi"><div class="n">${parStatut("a_faire") + parStatut("en_cours")}</div><div class="l">en attente ou en cours</div></div>
+      <div class="kpi"><div class="l">Interventions</div><div class="n">${liste.length}</div></div>
+      <div class="kpi"><div class="l">Heures travaillées</div><div class="n">${esc(formaterDuree(totalMin))}</div></div>
+      <div class="kpi"><div class="l">Terminées</div><div class="n">${parStatut("termine")}</div></div>
+      <div class="kpi"><div class="l">À faire ou en cours</div><div class="n">${parStatut("a_faire") + parStatut("en_cours")}</div></div>
     </div>
-    <div class="carte"><h3>Interventions par mois</h3><div class="graphe">${svg}</div></div>
+    <section class="carte"><h3>Interventions par mois</h3>
+      <div class="graphe">
+        <p class="lecture" aria-live="polite">${esc(lectureMois(A.mois[11]))}</p>
+        ${grapheMois(A.mois, lectureMois)}
+        <details class="tableau-vue"><summary>Voir les chiffres</summary>
+          <table class="tableau">${A.mois.map((m) => `<tr><td>${esc(majuscule(m.nomLong))}</td><td>${m.n}</td></tr>`).join("")}</table></details>
+      </div></section>
     <div class="duo">
-      <div class="carte"><h3>Répartition par catégorie</h3>${barresH(A.parCat.slice().sort((a, b) => b.n - a.n).map((x) => [x.c.emoji + " " + x.c.nom, x.n, x.c.couleur]))}</div>
-      <div class="carte"><h3>Heures par type d’intervention</h3>${barresH(A.parCat.slice().sort((a, b) => b.min - a.min).map((x) => [x.c.emoji + " " + x.c.nom, x.min, x.c.couleur]), formaterDuree)}</div>
-      <div class="carte"><h3>Interventions par lieu</h3>${barresH(A.parLieu.slice(0, 10).map(([l, v]) => [l, v.n]))}</div>
-      <div class="carte"><h3>Heures par agent</h3>${barresH(A.parAgent.slice().sort((a, b) => b.min - a.min).map((x) => [x.a.nom, x.min]), formaterDuree)}</div>
+      <section class="carte"><h3>Interventions par catégorie</h3>${barresH(A.parCat.slice().sort((a, b) => b.n - a.n).map((x) => [x.c.nom, x.n, tuileCat(x.c, 28)]))}</section>
+      <section class="carte"><h3>Heures par catégorie</h3>${barresH(A.parCat.slice().sort((a, b) => b.min - a.min).map((x) => [x.c.nom, x.min, tuileCat(x.c, 28)]), formaterDuree)}</section>
+      <section class="carte"><h3>Interventions par lieu</h3>${barresH(A.parLieu.slice(0, 10).map(([l, v]) => [l, v.n]))}</section>
+      <section class="carte"><h3>Heures par agent</h3>${barresH(A.parAgent.slice().sort((a, b) => b.min - a.min).map((x) => [x.a.nom, x.min, `<span class="avatar petit" aria-hidden="true">${esc(initiales(x.a.nom))}</span>`]), formaterDuree)}</section>
     </div>
-    <div class="carte"><h3>Exporter</h3>
-      <p class="note" style="margin-top:0">Le fichier CSV s’ouvre dans Excel ou LibreOffice. « Imprimer » produit un PDF depuis le navigateur, sans rien installer.</p>
-      <div class="outils" style="margin:0"><button class="btn" data-action="export-csv-stats">📊 Tableur (CSV)</button>
-        <button class="btn" data-action="imprimer">🖨️ Imprimer / PDF</button></div></div>`;
+    <section class="carte"><h3>Exporter</h3>
+      <p class="note">Le fichier CSV s’ouvre dans Excel ou LibreOffice. « Imprimer » produit un PDF depuis le navigateur, sans rien installer.</p>
+      <div class="outils"><button class="btn" data-action="export-csv-stats">${icone("telecharger", 20)}Tableur (CSV)</button>
+        <button class="btn" data-action="imprimer">${icone("imprimer", 20)}Imprimer / PDF</button></div></section>`;
+}
+
+/**
+ * Colonnes des douze derniers mois, dessinées à la largeur réelle de l'écran
+ * pour que les textes gardent leur taille. Toucher une colonne affiche son
+ * chiffre au-dessus du graphique ; le tableau en dessous les donne tous.
+ */
+const ABREGES = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
+function grapheMois(mois, lecture) {
+  const largeur = Math.max(280, Math.min(($("#principal")?.clientWidth || 360) - 64, 680));
+  const H = 168;
+  const BAS = 26;
+  const pas = largeur / 12;
+  const epaisseur = Math.min(24, Math.round(pas - 10));
+  const max = Math.max(1, ...mois.map((m) => m.n));
+  const iMax = mois.reduce((k, m, i) => (m.n > mois[k].n ? i : k), 0);
+  const colonne = (m, k) => {
+    const h = m.n ? Math.max(4, (m.n / max) * (H - 30)) : 0;
+    const x = +(k * pas + (pas - epaisseur) / 2).toFixed(1);
+    const y = +(H - h).toFixed(1);
+    const r = Math.min(4, h / 2);
+    const forme = h
+      ? `<path class="col" d="M${x},${H}V${y + r}A${r},${r} 0 0 1 ${x + r},${y}H${x + epaisseur - r}A${r},${r} 0 0 1 ${x + epaisseur},${y + r}V${H}Z"></path>`
+      : "";
+    const valeur = m.n && (k === iMax || k === 11) ? `<text class="val" x="${x + epaisseur / 2}" y="${y - 8}" text-anchor="middle">${m.n}</text>` : "";
+    return `<g class="mois-col${k === 11 ? " actif" : ""}" tabindex="0" role="img" aria-label="${esc(lecture(m))}" data-lecture="${esc(lecture(m))}">
+      <rect class="cible" x="${(k * pas).toFixed(1)}" y="0" width="${pas.toFixed(1)}" height="${H + BAS}"></rect>${forme}${valeur}
+      <text class="axe" x="${(k * pas + pas / 2).toFixed(1)}" y="${H + 19}" text-anchor="middle">${pas >= 46 ? ABREGES[m.mois] : "JFMAMJJASOND"[m.mois]}</text></g>`;
+  };
+  return `<svg viewBox="0 0 ${largeur} ${H + BAS}" width="${largeur}" height="${H + BAS}" role="group" aria-label="Interventions par mois sur 12 mois">
+    <line class="base" x1="0" y1="${H + 0.5}" x2="${largeur}" y2="${H + 0.5}"></line>
+    ${mois.map(colonne).join("")}</svg>`;
 }
 
 /* --- Équipe et répartition ----------------------------------------- */
 
 function vueEquipe() {
   if (!estResponsable())
-    return `<button class="lien" data-action="aller" data-vue="accueil">‹ Accueil</button>
-      <div class="vide">La répartition du travail est réservée au responsable.</div>`;
+    return `${retour("accueil", "Accueil")}<p class="vide">La répartition du travail est réservée au responsable.</p>`;
   const mois = isoAujourdhui().slice(0, 7);
   const actifs = Etat.agents.filter((a) => a.actif);
   const sansAgent = vivantes().filter((i) => i.statut !== "termine" && !i.agents?.length);
 
-  return `<button class="lien" data-action="aller" data-vue="plus">‹ Plus</button>
+  return `${retour("plus", "Plus")}
     <h2 class="titre-vue">Équipe et répartition</h2>
-    <p class="note" style="margin-top:0">Vous voyez toutes les fiches de l’équipe. « Donner du travail » crée une intervention à faire, déjà affectée à l’agent : elle apparaît aussitôt dans son « Mon travail ».</p>
+    <p class="intro">Toutes les fiches de l’équipe. « Donner du travail » crée une intervention à faire, déjà confiée à l’agent : elle apparaît aussitôt dans son « Mon travail ».</p>
     ${sansAgent.length
-      ? `<div class="carte" style="border-color:var(--todo)"><h3>⚠️ ${sansAgent.length} intervention${sansAgent.length > 1 ? "s" : ""} sans agent</h3>
-         <ul class="liste">${sansAgent.slice(0, 5).map(ficheHTML).join("")}</ul></div>`
+      ? `<section class="carte a-repartir"><h3>${icone("alerte", 20)}${sansAgent.length} intervention${sansAgent.length > 1 ? "s" : ""} sans agent</h3>
+         <ul class="liste">${sansAgent.slice(0, 5).map(ficheHTML).join("")}</ul></section>`
       : ""}
     ${actifs.map((a) => {
       const siennes = vivantes().filter((i) => i.agents?.includes(a.id));
@@ -1200,145 +1256,185 @@ function vueEquipe() {
       const urgentes = aFaire.concat(enCours).filter((i) => i.priorite === "urgent").length;
       const minutesMois = siennes.filter((i) => i.date.startsWith(mois)).reduce((s, i) => s + (+i.dureeMin || 0), 0);
       const ouvertes = [...enCours, ...aFaire].sort((x, y) => x.date.localeCompare(y.date)).slice(0, 5);
-      return `<div class="carte">
-        <div class="entete-section" style="align-items:center"><h3>${esc(a.nom)}${a.role === "responsable" ? " · responsable" : ""}</h3>
-          <button class="btn petit primaire" data-action="donner-travail" data-a="${esc(a.id)}">＋ Donner du travail</button></div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
+      return `<section class="carte agent-carte">
+        <div class="agent-tete">
+          <span class="avatar" aria-hidden="true">${esc(initiales(a.nom))}</span>
+          <div class="agent-nom"><h3>${esc(a.nom)}</h3>
+            <p class="note">${a.role === "responsable" ? "Responsable" : "Agent technique"} · ${esc(formaterDuree(minutesMois))} ce mois</p></div>
+          <button class="btn petit doux" data-action="donner-travail" data-a="${esc(a.id)}">${icone("ajout", 18)}Donner du travail</button>
+        </div>
+        <div class="etiquettes">
           <span class="pastille a_faire">${aFaire.length} à faire</span>
           <span class="pastille en_cours">${enCours.length} en cours</span>
           <span class="pastille termine">${terminees.length} terminée${terminees.length > 1 ? "s" : ""}</span>
-          ${urgentes ? `<span class="pastille urgent">${urgentes} urgente${urgentes > 1 ? "s" : ""}</span>` : ""}
-          <span class="note">⏱ ${esc(formaterDuree(minutesMois))} ce mois</span></div>
-        ${ouvertes.length ? `<ul class="liste">${ouvertes.map(ficheHTML).join("")}</ul>` : '<div class="vide">Rien d’assigné pour le moment.</div>'}
-        ${siennes.length ? `<button class="lien" data-action="historique-agent" data-a="${esc(a.id)}">Voir les ${siennes.length} fiche${siennes.length > 1 ? "s" : ""} de ${esc(a.nom.split(" ")[0])} ›</button>` : ""}
-      </div>`;
+          ${urgentes ? `<span class="pastille urgent">${icone("alerte", 14)}${urgentes} urgente${urgentes > 1 ? "s" : ""}</span>` : ""}</div>
+        ${ouvertes.length ? `<ul class="liste">${ouvertes.map(ficheHTML).join("")}</ul>` : '<p class="vide">Rien d’assigné pour le moment.</p>'}
+        ${siennes.length ? `<button class="lien" data-action="historique-agent" data-a="${esc(a.id)}">Voir les ${siennes.length} fiche${siennes.length > 1 ? "s" : ""} de ${esc(a.nom.split(" ")[0])}${icone("suite", 16)}</button>` : ""}
+      </section>`;
     }).join("")}
-    <button class="btn bloc" data-action="aller" data-vue="agents">👷 Gérer les agents et les rôles</button>`;
+    <button class="btn bloc" data-action="aller" data-vue="agents">${icone("personne", 20)}Gérer les agents et les rôles</button>`;
 }
 
 /* --- Plus, agents, catégories -------------------------------------- */
 
 function vuePlus() {
   const v = Reglages.valeurs;
+  const u = moi();
+  const ligneMenu = (attributs, ico, titre, detail) => `<li><button ${attributs}>
+      <span class="ico" aria-hidden="true">${icone(ico, 22)}</span>
+      <span class="tx">${titre}${detail ? `<small>${detail}</small>` : ""}</span>${icone("suite", 18, "chev")}</button></li>`;
+  const bascule = (cle, titre, detail) => `<label class="bascule"><input type="checkbox" data-reglage="${cle}" ${v[cle] ? "checked" : ""}>
+      <span>${titre}${detail ? `<small>${detail}</small>` : ""}</span></label>`;
   const ligneIA = Etat.ia.length
     ? Etat.ia.map((f) => `<tr><td>${esc(f.fournisseur)}${f.cles > 1 ? ` (${f.cles} clés)` : ""}</td>
         <td class="${f.disponible ? "ok" : "attente"}">${f.disponible ? "disponible" : "au quota" + (f.repriseLe ? " jusqu’à " + new Date(f.repriseLe * 1000).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) : "")}
         ${f.plafondJour ? `<br><span class="note">${f.appelsAujourdhui}/${f.plafondJour} aujourd’hui</span>` : ""}</td></tr>`).join("")
     : `<tr><td>Aucune IA configurée</td><td class="plus-tard">analyse sur l’appareil</td></tr>`;
+  const notifications = {
+    actif: `<p class="etat-notifs ok">${icone("cloche", 20)}Les rappels arrivent sur ce téléphone.</p>
+      <button class="btn petit" data-action="notifs-couper">Ne plus recevoir sur ce téléphone</button>`,
+    refuse: `<p class="etat-notifs attente">${icone("alerte", 20)}Les notifications sont bloquées dans les réglages du téléphone. Autorisez-les pour cette application, puis revenez ici.</p>`,
+    impossible: `<p class="note">Ce navigateur ne sait pas recevoir de notifications. Sur iPhone, ajoutez d’abord l’application à l’écran d’accueil (bouton Partager › Sur l’écran d’accueil), puis rouvrez-la depuis l’icône.</p>`,
+  }[Assistant.notifications] || `<button class="btn primaire" data-action="notifs-activer">${icone("cloche", 20)}Recevoir les rappels sur ce téléphone</button>`;
 
   return `<h2 class="titre-vue">Plus</h2>
-    <ul class="menu">
-      ${estResponsable()
-        ? `<li><button data-action="aller" data-vue="equipe"><span class="ico">👥</span><span class="tx">Équipe et répartition<small>Toutes les fiches, donner du travail</small></span><span class="chev">›</span></button></li>
-           <li><button data-action="aller" data-vue="statistiques"><span class="ico">📊</span><span class="tx">Statistiques et rapports<small>Graphiques, export, impression</small></span><span class="chev">›</span></button></li>
-           <li><button data-action="aller" data-vue="categories"><span class="ico">🏷️</span><span class="tx">Catégories<small>${Etat.categories.length} catégories</small></span><span class="chev">›</span></button></li>
-           <li><button data-action="aller" data-vue="agents"><span class="ico">👷</span><span class="tx">Agents et comptes<small>${Etat.agents.length} agents</small></span><span class="chev">›</span></button></li>`
-        : ""}
-      <li><button data-action="nouvelle"><span class="ico">＋</span><span class="tx">Nouvelle intervention<small>Saisie au clavier</small></span><span class="chev">›</span></button></li>
-      <li><button data-action="changer-mdp"><span class="ico">🔑</span><span class="tx">Changer mon mot de passe<small>${esc(moi().nom)} · ${moi().estResponsable ? "responsable" : "agent technique"}</small></span><span class="chev">›</span></button></li>
-      <li><button data-action="deconnexion"><span class="ico">🚪</span><span class="tx">Se déconnecter<small>Les données restent sur le serveur</small></span><span class="chev">›</span></button></li>
-    </ul>
+    <div class="profil">
+      <span class="avatar grand" aria-hidden="true">${esc(initiales(u.nom))}</span>
+      <div><h2>${esc(u.nom)}</h2><p class="note">${u.estResponsable ? "Responsable du service" : "Agent technique"}</p></div>
+    </div>
 
-    <div class="carte"><h3>Affichage</h3>
-      <div class="seg">${[["auto", "Automatique"], ["light", "Clair"], ["dark", "Sombre"]].map(([k, l]) => `
-        <input type="radio" name="theme" id="th_${k}" value="${k}" ${v.theme === k ? "checked" : ""} data-reglage="theme">
-        <label for="th_${k}">${l}</label>`).join("")}</div>
-      <label class="bascule"><input type="checkbox" data-reglage="terrain" ${v.terrain ? "checked" : ""}>
-        <span>Mode terrain<small class="note" style="display:block">Textes et boutons agrandis, utilisable avec des gants</small></span></label>
-      <label class="bascule"><input type="checkbox" data-reglage="soleil" ${v.soleil ? "checked" : ""}>
-        <span>Grand soleil<small class="note" style="display:block">Contraste maximal, lisible en plein jour</small></span></label>
-      <label class="bascule"><input type="checkbox" data-reglage="lireQuestions" ${v.lireQuestions ? "checked" : ""}>
-        <span>Lire à voix haute les questions</span></label>
-      <label class="bascule"><input type="checkbox" data-reglage="dicteeClavier" ${v.dicteeClavier ? "checked" : ""}>
-        <span>Dicter avec le micro du clavier</span></label>
-      <button class="btn petit" data-action="autoriser-micro" style="margin-top:10px">🎙️ Autoriser le micro du téléphone</button></div>
+    ${estResponsable()
+      ? `<h3 class="tete-groupe">Gestion du service</h3>
+         <ul class="menu">
+           ${ligneMenu('data-action="aller" data-vue="equipe"', "equipe", "Équipe et répartition", "Toutes les fiches, donner du travail")}
+           ${ligneMenu('data-action="aller" data-vue="statistiques"', "stats", "Statistiques et rapports", "Graphiques, export, impression")}
+           ${ligneMenu('data-action="aller" data-vue="categories"', "etiquette", "Catégories", `${Etat.categories.length} catégories`)}
+           ${ligneMenu('data-action="aller" data-vue="agents"', "personne", "Agents et comptes", `${Etat.agents.length} agents`)}
+         </ul>`
+      : ""}
 
-    <div class="carte"><h3>Analyse des dictées</h3>
-      <p class="note" style="margin-top:0">L’analyse tourne d’abord <b>sur l’appareil</b> : gratuite, illimitée, sans réseau. L’IA n’est appelée qu’en renfort, si la fiche reste incomplète. Quand une IA atteint son quota, le serveur bascule automatiquement sur la suivante.</p>
-      <label class="bascule"><input type="checkbox" data-reglage="sansIA" ${v.sansIA ? "checked" : ""}>
-        <span>Ne jamais utiliser l’IA<small class="note" style="display:block">Tout reste sur l’appareil : aucun quota, aucune donnée envoyée.</small></span></label>
-      <table class="tableau" style="margin-top:10px">${ligneIA}</table></div>
-
-    <div class="carte"><h3>L’assistant</h3>
-      <p class="note" style="margin-top:0">Il vous prévient tout seul : un travail que le responsable vient de vous confier, une intervention en retard ou restée en cours, une urgence, le bilan de votre journée — et les rappels que vous lui demandez.</p>
-      ${Assistant.notifications === "actif"
-        ? `<p class="ok" style="margin:0 0 10px">🔔 Notifications activées sur ce téléphone.</p>
-           <button class="btn petit" data-action="notifs-couper">Ne plus recevoir sur ce téléphone</button>`
-        : Assistant.notifications === "refuse"
-          ? `<p class="attente" style="margin:0 0 10px">Les notifications sont bloquées dans les réglages du téléphone. Autorisez-les pour cette application, puis revenez ici.</p>`
-          : Assistant.notifications === "impossible"
-            ? `<p class="note" style="margin:0 0 10px">Ce navigateur ne sait pas recevoir de notifications. Sur iPhone, ajoutez d’abord l’application à l’écran d’accueil (bouton Partager › Sur l’écran d’accueil), puis rouvrez-la depuis l’icône.</p>`
-            : `<button class="btn" data-action="notifs-activer">🔔 Recevoir les rappels sur ce téléphone</button>`}
-      <label style="display:block;margin-top:12px">Bilan de la journée à
-        <input type="time" data-reglage-serveur="heureBilan" value="${esc(moi().heureBilan || "17:00")}" style="margin-left:6px"></label>
+    <h3 class="tete-groupe">L’assistant</h3>
+    <section class="carte">
+      <p class="intro">Il vous prévient tout seul : un travail que le responsable vient de vous confier, une intervention en retard ou restée en cours, une urgence, le bilan de votre journée — et les rappels que vous lui demandez.</p>
+      ${notifications}
+      <div class="ligne-reglage"><label for="heureBilan">Bilan de la journée à</label>
+        <input type="time" id="heureBilan" data-reglage-serveur="heureBilan" value="${esc(u.heureBilan || "17:00")}"></div>
       <p class="note">Rien n’est envoyé avant 7 h ni après 20 h.</p>
       ${Assistant.rappels.length
-        ? `<h3 style="margin-top:16px">Vos rappels</h3><ul class="menu">${Assistant.rappels.map((r) => `
-            <li><button data-action="rappel-fait" data-id="${esc(r.id)}"><span class="ico">🔔</span>
-              <span class="tx">${esc(r.texte)}<small>${esc(formaterDate(r.date))}</small></span><span class="chev">✓</span></button></li>`).join("")}</ul>`
+        ? `<h4 class="sous-titre">Vos rappels</h4><ul class="menu">${Assistant.rappels.map((r) => `
+            <li><button data-action="rappel-fait" data-id="${esc(r.id)}" aria-label="Marquer comme fait : ${esc(r.texte)}"><span class="ico" aria-hidden="true">${icone("cloche", 20)}</span>
+              <span class="tx">${esc(r.texte)}<small>${esc(formaterDate(r.date))}</small></span>${icone("coche", 20, "chev")}</button></li>`).join("")}</ul>`
         : ""}
-      <button class="btn petit" data-action="rappel-nouveau" style="margin-top:10px">＋ Me rappeler quelque chose</button></div>
+      <button class="btn petit" data-action="rappel-nouveau">${icone("ajout", 18)}Me rappeler quelque chose</button>
+    </section>
 
-    <div class="carte"><h3>Données et synchronisation</h3>
+    <h3 class="tete-groupe">Affichage</h3>
+    <section class="carte">
+      <div class="seg seg-plein" role="radiogroup" aria-label="Thème">${[["auto", "Automatique"], ["light", "Clair"], ["dark", "Sombre"]].map(([k, l]) => `
+        <input type="radio" name="theme" id="th_${k}" value="${k}" ${v.theme === k ? "checked" : ""} data-reglage="theme">
+        <label for="th_${k}">${l}</label>`).join("")}</div>
+      ${bascule("terrain", "Mode terrain", "Textes et boutons agrandis, utilisable avec des gants")}
+      ${bascule("soleil", "Grand soleil", "Contraste maximal, lisible en plein jour")}
+    </section>
+
+    <h3 class="tete-groupe">Dictée</h3>
+    <section class="carte">
+      ${bascule("dicteeClavier", "Dicter avec le micro du clavier", "Conseillé sur iPhone : on parle avec la touche micro du clavier")}
+      ${bascule("lireQuestions", "Lire les questions à voix haute", "")}
+      ${bascule("sansIA", "Ne jamais utiliser l’IA", "Tout reste sur l’appareil : aucun quota, aucune donnée envoyée")}
+      <button class="btn petit" data-action="autoriser-micro">${icone("micro", 18)}Autoriser le micro du téléphone</button>
+      <details class="replie"><summary>Comment les dictées sont analysées</summary>
+        <p class="note">L’analyse tourne d’abord <b>sur l’appareil</b> : gratuite, illimitée, sans réseau. L’IA n’est appelée qu’en renfort, si la fiche reste incomplète. Quand une IA atteint son quota, le serveur passe tout seul à la suivante.</p>
+        <table class="tableau">${ligneIA}</table></details>
+    </section>
+
+    <h3 class="tete-groupe">Données</h3>
+    <section class="carte">
       <table class="tableau">
         <tr><td>Interventions</td><td>${vivantes().length}</td></tr>
         <tr><td>Connexion</td><td class="${Etat.enLigne ? "ok" : "attente"}">${Etat.enLigne ? "en ligne" : "hors ligne"}</td></tr>
         <tr><td>En attente d’envoi</td><td class="${enAttente() ? "attente" : "ok"}">${enAttente() || "rien"}</td></tr>
         <tr><td>Dernière synchronisation</td><td>${Etat.synchroniseLe ? esc(new Date(Etat.synchroniseLe * 1000).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" })) : "—"}</td></tr>
       </table>
-      <div class="outils" style="margin-bottom:0"><button class="btn petit" data-action="synchroniser">🔄 Synchroniser</button>
-        <button class="btn petit" data-action="export-csv">⬇️ Exporter en CSV</button></div>
-      <p class="note">Les fiches saisies hors réseau sont gardées sur l’appareil et envoyées dès que la connexion revient.</p></div>`;
+      <div class="outils"><button class="btn petit" data-action="synchroniser">${icone("synchro", 18)}Synchroniser</button>
+        <button class="btn petit" data-action="export-csv">${icone("telecharger", 18)}Exporter en CSV</button></div>
+      <p class="note">Les fiches saisies hors réseau sont gardées sur l’appareil et envoyées dès que la connexion revient.</p>
+    </section>
+
+    <h3 class="tete-groupe">Mon compte</h3>
+    <ul class="menu">
+      ${ligneMenu('data-action="changer-mdp"', "cle", "Changer mon mot de passe", "")}
+      ${ligneMenu('class="sortie" data-action="deconnexion"', "sortir", "Se déconnecter", "Les données restent sur le serveur")}
+    </ul>`;
 }
 
 function vueCategories() {
-  if (!estResponsable()) return '<div class="vide">Réservé au responsable.</div>';
-  return `<button class="lien" data-action="aller" data-vue="plus">‹ Plus</button><h2 class="titre-vue">Catégories</h2>
+  if (!estResponsable()) return '<p class="vide">Réservé au responsable.</p>';
+  return `${retour("plus", "Plus")}<h2 class="titre-vue">Catégories</h2>
+    <p class="intro">Chaque intervention est rangée dans une catégorie. Touchez-en une pour changer son nom, son icône ou sa couleur.</p>
     <ul class="menu">${Etat.categories.map((c) => {
       const n = vivantes().filter((i) => i.categorieId === c.id).length;
-      return `<li><button data-action="modifier-categorie" data-id="${esc(c.id)}"><span class="ico">${esc(c.emoji)}</span>
-        <span class="tx">${esc(c.nom)}<small>${n} intervention${n > 1 ? "s" : ""}</small></span>
-        <span class="point" style="background:${esc(c.couleur)};width:14px;height:14px"></span><span class="chev">›</span></button></li>`;
+      return `<li><button data-action="modifier-categorie" data-id="${esc(c.id)}">${tuileCat(c, 38)}
+        <span class="tx">${esc(c.nom)}<small>${n} intervention${n > 1 ? "s" : ""}</small></span>${icone("suite", 18, "chev")}</button></li>`;
     }).join("")}</ul>
-    <button class="btn primaire bloc" data-action="modifier-categorie">＋ Ajouter une catégorie</button>`;
+    <button class="btn primaire bloc" data-action="modifier-categorie">${icone("ajout", 20)}Ajouter une catégorie</button>`;
 }
 
 function vueAgents() {
-  if (!estResponsable()) return '<div class="vide">Réservé au responsable.</div>';
-  return `<button class="lien" data-action="aller" data-vue="plus">‹ Plus</button><h2 class="titre-vue">Agents et comptes</h2>
+  if (!estResponsable()) return '<p class="vide">Réservé au responsable.</p>';
+  return `${retour("plus", "Plus")}<h2 class="titre-vue">Agents et comptes</h2>
     <ul class="menu">${Etat.agents.map((a) => `<li><button data-action="modifier-agent" data-id="${esc(a.id)}">
-      <span class="avatar">${esc(initiales(a.nom))}</span>
+      <span class="avatar${a.actif ? "" : " inactif"}" aria-hidden="true">${esc(initiales(a.nom))}</span>
       <span class="tx">${esc(a.nom)}<small>${a.role === "responsable" ? "Responsable" : "Agent technique"}${a.actif ? "" : " · désactivé"} · identifiant : ${esc(a.identifiant)}</small></span>
-      <span class="chev">›</span></button></li>`).join("")}</ul>
-    <button class="btn primaire bloc" data-action="modifier-agent">＋ Ajouter un agent</button>
-    <div class="carte" style="margin-top:14px"><h3>Droits par rôle</h3>
-      <p class="note" style="margin:0"><b>Agent technique</b> : consulte les interventions, en ajoute, modifie les siennes, ajoute des photos, utilise la voix.<br>
-      <b>Responsable</b> : tout voir et modifier, gérer les agents et les catégories, répartir le travail, statistiques et rapports.</p></div>
-    <div class="carte"><h3>Mot de passe oublié</h3>
-      <p class="note" style="margin:0">Ouvrez la fiche de l’agent et touchez « Réinitialiser le mot de passe » : il en choisira un nouveau à sa prochaine connexion, avec le code d’inscription du service.</p></div>`;
+      ${icone("suite", 18, "chev")}</button></li>`).join("")}</ul>
+    <button class="btn primaire bloc" data-action="modifier-agent">${icone("ajout", 20)}Ajouter un agent</button>
+    <h3 class="tete-groupe">Droits par rôle</h3>
+    <section class="carte"><dl class="dl">
+      <div><dt>Agent technique</dt><dd>Consulte les interventions, en ajoute, modifie les siennes, ajoute des photos, utilise la voix.</dd></div>
+      <div><dt>Responsable</dt><dd>Voit et modifie tout, gère les agents et les catégories, répartit le travail, statistiques et rapports.</dd></div>
+    </dl></section>
+    <h3 class="tete-groupe">Mot de passe oublié</h3>
+    <section class="carte"><p class="note">Ouvrez la fiche de l’agent et touchez « Réinitialiser le mot de passe » : il en choisira un nouveau à sa prochaine connexion, avec le code d’inscription du service.</p></section>`;
 }
 
 /* --- Feuilles de réglage ------------------------------------------- */
 
+/** Les icônes proposées pour une catégorie, et leur nom pour les lecteurs d'écran. */
+const NOMS_ICONES = {
+  esp: "Arbre", bat: "Mairie", voi: "Cône de chantier", ecl: "Ampoule", eau: "Goutte d’eau", evt: "Chapiteau",
+  mat: "Clé à molette", pro: "Balai", man: "Carton", veh: "Tracteur", eco: "École", cim: "Stèle", div: "Planchette", eti: "Étiquette",
+};
+const TEINTES = ["#2E7D32", "#5B6B8C", "#C77700", "#7B4FA0", "#6D5D4B", "#00838F", "#B08900", "#1F5FA8", "#8D5A3B", "#607D8B", "#C62828", "#24404C"];
+
 function ouvrirFormCategorie(id) {
-  const c = id ? Etat.categories.find((x) => x.id === id) : { id: "", emoji: "📌", nom: "", couleur: "#0D5C4F" };
-  $("#feuilles").innerHTML = `<div class="feuille-fond"><div class="feuille" role="dialog" aria-modal="true">
-    <div class="feuille-tete"><button class="btn-icone" data-action="fermer-feuille" aria-label="Fermer">✕</button>
-      <h2>${id ? "Modifier la catégorie" : "Nouvelle catégorie"}</h2></div>
-    <div class="feuille-corps"><form id="formCategorie" onsubmit="return false">
-      <div class="champ"><label for="cat_emoji">Icône (un émoji)</label>
-        <input type="text" id="cat_emoji" name="emoji" value="${esc(c.emoji)}" maxlength="4" style="font-size:26px;width:90px"></div>
+  const c = id ? Etat.categories.find((x) => x.id === id) : { id: "", emoji: "ico:eti", nom: "", couleur: "#24404C" };
+  const actuelle = codeIconeCategorie(c);
+  const teintes = TEINTES.includes(c.couleur.toUpperCase()) ? TEINTES : [...TEINTES, c.couleur.toUpperCase()];
+  $("#feuilles").innerHTML = `<div class="feuille-fond"><div class="feuille" role="dialog" aria-modal="true" aria-labelledby="titreCategorie">
+    <div class="feuille-tete"><button class="btn-icone" data-action="fermer-feuille" aria-label="Fermer">${icone("fermer", 22)}</button>
+      <h2 id="titreCategorie">${id ? "Modifier la catégorie" : "Nouvelle catégorie"}</h2></div>
+    <div class="feuille-corps"><form id="formCategorie" onsubmit="return false" style="--c:${esc(c.couleur)}">
       <div class="champ"><label for="cat_nom">Nom</label><input type="text" id="cat_nom" name="nom" value="${esc(c.nom)}" placeholder="Ex. Déneigement"></div>
-      <div class="champ"><label for="cat_couleur">Couleur</label><input type="color" id="cat_couleur" name="couleur" value="${esc(c.couleur)}"></div>
+      <fieldset><legend>Icône</legend><div class="choix-icone">
+        ${Object.entries(CHOIX_ICONES_CATEGORIE).map(([code, nom]) => `<input type="radio" name="emoji" id="ic_${code}" value="ico:${code}" ${actuelle === "ico:" + code ? "checked" : ""}>
+          <label for="ic_${code}" title="${esc(NOMS_ICONES[code] || nom)}">${icone(nom, 26)}<span class="sr">${esc(NOMS_ICONES[code] || nom)}</span></label>`).join("")}
+      </div></fieldset>
+      <fieldset><legend>Couleur</legend><div class="choix-couleur">
+        ${teintes.map((t, k) => `<input type="radio" name="couleur" id="co_${k}" value="${esc(t)}" ${t === c.couleur.toUpperCase() ? "checked" : ""}>
+          <label for="co_${k}" style="--t:${esc(t)}"><span class="sr">Couleur ${esc(t)}</span></label>`).join("")}
+      </div></fieldset>
     </form></div>
     <div class="feuille-pied"><button class="btn" data-action="fermer-feuille">Annuler</button>
       <button class="btn primaire" data-action="enregistrer-categorie" data-id="${esc(id || "")}">Enregistrer</button></div></div></div>`;
+  $("#formCategorie").addEventListener("change", (e) => {
+    if (e.target.name === "couleur") $("#formCategorie").style.setProperty("--c", e.target.value);
+  });
 }
 
 function ouvrirFormAgent(id) {
   const a = id ? Etat.agents.find((x) => x.id === id) : { id: "", nom: "", identifiant: "", role: "agent", actif: true };
   $("#feuilles").innerHTML = `<div class="feuille-fond"><div class="feuille" role="dialog" aria-modal="true">
-    <div class="feuille-tete"><button class="btn-icone" data-action="fermer-feuille" aria-label="Fermer">✕</button>
+    <div class="feuille-tete"><button class="btn-icone" data-action="fermer-feuille" aria-label="Fermer">${icone("fermer", 22)}</button>
       <h2>${id ? "Modifier l’agent" : "Nouvel agent"}</h2></div>
     <div class="feuille-corps"><form id="formAgent" onsubmit="return false">
       <div class="champ"><label for="ag_nom">Nom affiché</label><input type="text" id="ag_nom" name="nom" value="${esc(a.nom)}"></div>
@@ -1349,7 +1445,7 @@ function ouvrirFormAgent(id) {
         <input type="radio" name="role" id="ro_agent" value="agent" ${a.role === "agent" ? "checked" : ""}><label for="ro_agent">Agent technique</label>
         <input type="radio" name="role" id="ro_resp" value="responsable" ${a.role === "responsable" ? "checked" : ""}><label for="ro_resp">Responsable</label>
       </div></fieldset>
-      <label class="bascule"><input type="checkbox" name="actif" ${a.actif ? "checked" : ""}> <span>Compte actif</span></label>
+      <label class="bascule"><input type="checkbox" name="actif" ${a.actif ? "checked" : ""}> <span>Compte actif<small>Un compte désactivé ne peut plus se connecter ; ses fiches restent.</small></span></label>
       ${id ? `<button type="button" class="btn danger bloc" data-action="reinitialiser-mdp" data-id="${esc(id)}" style="margin-top:14px">Réinitialiser le mot de passe</button>` : ""}
     </form></div>
     <div class="feuille-pied"><button class="btn" data-action="fermer-feuille">Annuler</button>
@@ -1358,7 +1454,7 @@ function ouvrirFormAgent(id) {
 
 function ouvrirFormMotDePasse() {
   $("#feuilles").innerHTML = `<div class="feuille-fond"><div class="feuille" role="dialog" aria-modal="true">
-    <div class="feuille-tete"><button class="btn-icone" data-action="fermer-feuille" aria-label="Fermer">✕</button><h2>Changer mon mot de passe</h2></div>
+    <div class="feuille-tete"><button class="btn-icone" data-action="fermer-feuille" aria-label="Fermer">${icone("fermer", 22)}</button><h2>Changer mon mot de passe</h2></div>
     <div class="feuille-corps"><form id="formMdp" onsubmit="return false">
       <div class="champ"><label for="mdp_ancien">Mot de passe actuel</label><input type="password" id="mdp_ancien" autocomplete="current-password"></div>
       <div class="champ"><label for="mdp_nouveau">Nouveau mot de passe</label><input type="password" id="mdp_nouveau" autocomplete="new-password">
@@ -1416,7 +1512,7 @@ function dessiner() {
   });
 
   const u = moi();
-  $("#boutonQui").innerHTML = `<span class="avatar">${esc(initiales(u.nom))}</span>${esc(u.estResponsable ? "Responsable" : "Agent")}`;
+  $("#boutonQui").innerHTML = `<span class="avatar" aria-hidden="true">${esc(initiales(u.nom))}</span><span class="nom">${esc(u.nom.split(" ")[0])}</span><span class="sr">, ${u.estResponsable ? "Responsable" : "Agent technique"}</span>`;
 
   const recherche = $("#rechercheTexte");
   if (recherche) {
@@ -1436,6 +1532,18 @@ function dessiner() {
       }, 250);
     });
   }
+  // Le graphique des mois : toucher, survoler ou parcourir au clavier affiche le chiffre.
+  const lecture = $(".graphe .lecture");
+  $$(".graphe [data-lecture]").forEach((g) => {
+    const montrer = () => {
+      lecture.textContent = g.dataset.lecture;
+      $$(".graphe .mois-col.actif").forEach((x) => x.classList.remove("actif"));
+      g.classList.add("actif");
+    };
+    g.addEventListener("pointerenter", montrer);
+    g.addEventListener("focus", montrer);
+    g.addEventListener("click", montrer);
+  });
   $$("[data-filtre]").forEach((el) =>
     el.addEventListener("change", () => {
       Filtres[el.dataset.filtre] = el.value;
@@ -1458,10 +1566,10 @@ function afficherReseau() {
     document.body.classList.remove("decale");
     return;
   }
-  r.innerHTML = `<div class="hors-ligne">${
+  r.innerHTML = `<div class="hors-ligne${Etat.enLigne ? " envoi" : ""}" role="status">${
     Etat.enLigne
-      ? `⏳ ${attente} saisie${attente > 1 ? "s" : ""} en attente d’envoi`
-      : `📴 Hors ligne — vos saisies sont gardées sur l’appareil${attente ? ` (${attente} en attente)` : ""}`
+      ? `${icone("attente", 18)}<span>${attente} saisie${attente > 1 ? "s" : ""} en attente d’envoi</span>`
+      : `${icone("hors_ligne", 18)}<span>Hors ligne — vos saisies sont gardées sur l’appareil${attente ? ` (${attente} en attente)` : ""}</span>`
   }</div>`;
   document.body.classList.add("decale");
 }
@@ -1929,6 +2037,23 @@ surveillerReseau(() => {
   afficherReseau();
   if (Etat.moi) dessiner();
 });
+
+// Les feuilles montent du bas quand elles s'ouvrent, pas à chaque redessin
+// (la dictée redessine sa feuille à chaque étape).
+let feuilleOuverte = false;
+new MutationObserver(() => {
+  const fond = $("#feuilles .feuille-fond");
+  if (fond && !feuilleOuverte) fond.classList.add("entree");
+  feuilleOuverte = !!fond;
+}).observe($("#feuilles"), { childList: true });
+
+// Les rapports imprimés portent le logo de la commune et leur date d'édition.
+addEventListener("beforeprint", () => {
+  $("#dateImpression").textContent = `Édité le ${formaterDateLongue(isoAujourdhui())}${Etat.moi ? " par " + Etat.moi.nom : ""}`;
+});
+
+// Les icônes de la barre de navigation et de l'en-tête, dessinées une fois.
+$$("[data-icone]").forEach((el) => (el.innerHTML = icone(el.dataset.icone, el.classList.contains("disque") ? 28 : 24)));
 
 (async function demarrer() {
   Reglages.charger();

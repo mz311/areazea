@@ -81,7 +81,8 @@ export const formaterDateLongue = (s) =>
   s ? parseISO(s).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) : "—";
 export const initiales = (n) =>
   String(n || "?")
-    .split(/\s+/)
+    .split(/[\s-]+/)
+    .filter(Boolean)
     .map((p) => p[0])
     .join("")
     .slice(0, 2)
