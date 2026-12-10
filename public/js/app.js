@@ -14,7 +14,7 @@ import {
 } from "./donnees.js";
 import {
   JOURS, MOIS, PRIORITES, STATUTS, ajouterJours, analyserLocalement, aujourdhui,
-  ficheComplete, ficheVide, formaterDate, formaterDateLongue, formaterDuree, initiales, iso,
+  ficheComplete, ficheVide, formaterDate, formaterDateLongue, initiales, iso,
   isoAujourdhui, majuscule, nettoyerFicheIA, normaliser, pad, parseISO,
 } from "./analyse-locale.js";
 import { messages as messagesAssistant, lireRappel } from "./assistant.js";
@@ -753,7 +753,6 @@ function ouvrirDetail(id) {
       <dl class="dl">
         ${ligne("Date", esc(formaterDateLongue(iv.date)))}
         ${ligne("Heure", iv.heureDebut ? esc(iv.heureDebut) : "")}
-        ${ligne("Durée", iv.dureeMin ? esc(formaterDuree(iv.dureeMin)) : "")}
         ${ligne("Lieu", esc(iv.lieu))}
         ${ligne("Agents", esc((iv.agents || []).map(nomAgent).join(", ")))}
         ${ligne("Priorité", esc(PRIORITES[iv.priorite]))}
@@ -960,7 +959,6 @@ function ficheHTML(iv) {
       <span class="etiquettes">
         <span class="pastille ${iv.statut}">${STATUTS[iv.statut]}</span>
         ${urgent ? `<span class="pastille urgent">${icone("alerte", 14)}Urgent</span>` : ""}
-        ${iv.dureeMin ? `<span class="info">${icone("horloge", 15)}${esc(formaterDuree(iv.dureeMin))}</span>` : ""}
         ${iv.source === "voix" ? `<span class="info" title="Dictée à la voix">${icone("micro", 15)}<span class="sr">Dictée à la voix</span></span>` : ""}
         ${iv.enAttente ? `<span class="info attente">${icone("attente", 15)}À envoyer</span>` : ""}
       </span>
@@ -1081,7 +1079,6 @@ function vueHistorique() {
   const choix = (nom, options, valeur, libelle) => `<div class="champ"><label for="f_${nom}">${libelle}</label>
     <select id="f_${nom}" data-filtre="${nom}"><option value="">Tous</option>
     ${options.map(([v, l]) => `<option value="${esc(v)}" ${valeur === v ? "selected" : ""}>${esc(l)}</option>`).join("")}</select></div>`;
-  const total = liste.reduce((s, i) => s + (+i.dureeMin || 0), 0);
 
   const nbFiltres = jetons.filter(([k]) => k !== "q").length;
 
@@ -1105,7 +1102,7 @@ function vueHistorique() {
       ? `<div class="filtres-actifs">${jetons.map(([k, l]) => `<button data-action="retirer-filtre" data-k="${k}" aria-label="Retirer le filtre ${esc(l)}"><span>${esc(l)}</span>${icone("fermer", 14)}</button>`).join("")}
          <button class="lien" data-action="vider-filtres">Tout effacer</button></div>`
       : ""}
-    <p class="compte-resultats">${liste.length} intervention${liste.length > 1 ? "s" : ""} · ${esc(formaterDuree(total))} au total</p>
+    <p class="compte-resultats">${liste.length} intervention${liste.length > 1 ? "s" : ""}</p>
     ${liste.length
       ? Object.entries(groupes).map(([k, arr]) => `<h3 class="tete-mois">${esc(majuscule(MOIS[+k.slice(5) - 1]))} ${esc(k.slice(0, 4))} <span class="nb">${arr.length}</span></h3>
          <ul class="liste">${arr.map(ficheHTML).join("")}</ul>`).join("")
@@ -1208,20 +1205,19 @@ function agregats(liste) {
   const parCat = Etat.categories
     .map((c) => {
       const l = liste.filter((i) => i.categorieId === c.id);
-      return { c, n: l.length, min: l.reduce((s, i) => s + (+i.dureeMin || 0), 0) };
+      return { c, n: l.length };
     })
     .filter((x) => x.n);
   const parLieu = {};
   liste.forEach((i) => {
     const k = i.lieu || "Non précisé";
-    parLieu[k] = parLieu[k] || { n: 0, min: 0 };
+    parLieu[k] = parLieu[k] || { n: 0 };
     parLieu[k].n++;
-    parLieu[k].min += +i.dureeMin || 0;
   });
   const parAgent = Etat.agents
     .map((a) => {
       const l = liste.filter((i) => i.agents?.includes(a.id));
-      return { a, n: l.length, min: l.reduce((s, i) => s + (+i.dureeMin || 0), 0) };
+      return { a, n: l.length };
     })
     .filter((x) => x.n);
   const t = aujourdhui();
@@ -1238,7 +1234,6 @@ function vueStatistiques() {
   if (!estResponsable()) return `<h2 class="titre-vue">Statistiques</h2><div class="vide">Les statistiques sont réservées au responsable.</div>`;
   const liste = listeStats();
   const A = agregats(liste);
-  const totalMin = liste.reduce((s, i) => s + (+i.dureeMin || 0), 0);
   const parStatut = (s) => liste.filter((i) => i.statut === s).length;
   const lectureMois = (m) => `${majuscule(m.nomLong)} : ${m.n} intervention${m.n > 1 ? "s" : ""}`;
 
@@ -1247,7 +1242,6 @@ function vueStatistiques() {
       ${[["12m", "12 mois"], ["annee", "Cette année"], ["tout", "Tout"]].map(([k, l]) => `<button aria-pressed="${Stats.periode === k}" data-action="stats-periode" data-p="${k}">${l}</button>`).join("")}</div>
     <div class="kpis">
       <div class="kpi"><div class="l">Interventions</div><div class="n">${liste.length}</div></div>
-      <div class="kpi"><div class="l">Heures travaillées</div><div class="n">${esc(formaterDuree(totalMin))}</div></div>
       <div class="kpi"><div class="l">Terminées</div><div class="n">${parStatut("termine")}</div></div>
       <div class="kpi"><div class="l">À faire ou en cours</div><div class="n">${parStatut("a_faire") + parStatut("en_cours")}</div></div>
     </div>
@@ -1260,9 +1254,8 @@ function vueStatistiques() {
       </div></section>
     <div class="duo">
       <section class="carte"><h3>Interventions par catégorie</h3>${barresH(A.parCat.slice().sort((a, b) => b.n - a.n).map((x) => [x.c.nom, x.n, tuileCat(x.c, 28)]))}</section>
-      <section class="carte"><h3>Heures par catégorie</h3>${barresH(A.parCat.slice().sort((a, b) => b.min - a.min).map((x) => [x.c.nom, x.min, tuileCat(x.c, 28)]), formaterDuree)}</section>
       <section class="carte"><h3>Interventions par lieu</h3>${barresH(A.parLieu.slice(0, 10).map(([l, v]) => [l, v.n]))}</section>
-      <section class="carte"><h3>Heures par agent</h3>${barresH(A.parAgent.slice().sort((a, b) => b.min - a.min).map((x) => [x.a.nom, x.min, `<span class="avatar petit" aria-hidden="true">${esc(initiales(x.a.nom))}</span>`]), formaterDuree)}</section>
+      <section class="carte"><h3>Interventions par agent</h3>${barresH(A.parAgent.slice().sort((a, b) => b.n - a.n).map((x) => [x.a.nom, x.n, `<span class="avatar petit" aria-hidden="true">${esc(initiales(x.a.nom))}</span>`]))}</section>
     </div>
     <section class="carte"><h3>Exporter</h3>
       <p class="note">Le fichier CSV s’ouvre dans Excel ou LibreOffice. « Imprimer » produit un PDF depuis le navigateur, sans rien installer.</p>
@@ -1324,13 +1317,13 @@ function vueEquipe() {
       const enCours = siennes.filter((i) => i.statut === "en_cours");
       const terminees = siennes.filter((i) => i.statut === "termine");
       const urgentes = aFaire.concat(enCours).filter((i) => i.priorite === "urgent").length;
-      const minutesMois = siennes.filter((i) => i.date.startsWith(mois)).reduce((s, i) => s + (+i.dureeMin || 0), 0);
+      const nbMois = siennes.filter((i) => i.date.startsWith(mois)).length;
       const ouvertes = [...enCours, ...aFaire].sort((x, y) => x.date.localeCompare(y.date)).slice(0, 5);
       return `<section class="carte agent-carte">
         <div class="agent-tete">
           <span class="avatar" aria-hidden="true">${esc(initiales(a.nom))}</span>
           <div class="agent-nom"><h3>${esc(a.nom)}</h3>
-            <p class="note">${a.role === "responsable" ? "Responsable" : "Agent technique"} · ${esc(formaterDuree(minutesMois))} ce mois</p></div>
+            <p class="note">${a.role === "responsable" ? "Responsable" : "Agent technique"} · ${nbMois} intervention${nbMois > 1 ? "s" : ""} ce mois</p></div>
           <button class="btn petit doux" data-action="donner-travail" data-a="${esc(a.id)}">${icone("ajout", 18)}Donner du travail</button>
         </div>
         <div class="etiquettes">
@@ -1547,8 +1540,7 @@ function exporterCSV(liste, nom) {
   if (!liste.length) return message("Rien à exporter.");
   const lignes = liste.map((i) => ({
     Date: i.date, Titre: i.titre, Catégorie: categorie(i.categorieId).nom, Lieu: i.lieu,
-    Début: i.heureDebut, Fin: i.heureFin, "Durée (min)": i.dureeMin || "",
-    Durée: i.dureeMin ? formaterDuree(i.dureeMin) : "", Agents: (i.agents || []).map(nomAgent).join(", "),
+    Heure: i.heureDebut, Agents: (i.agents || []).map(nomAgent).join(", "),
     Statut: STATUTS[i.statut], Priorité: PRIORITES[i.priorite], Matériel: i.materiel,
     Description: i.description, Observations: i.observations, Saisie: i.source === "voix" ? "Voix" : "Manuelle",
   }));
