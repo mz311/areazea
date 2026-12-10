@@ -295,6 +295,7 @@ await verif("création d'une fiche", async () => {
     heureDebut: "08:00",
     heureFin: "11:30",
     dureeMin: 210,
+    evenement: "Travaux du mercredi après-midi",
     statut: "termine",
   });
   ivId = corps.intervention?.id || "";
@@ -312,6 +313,23 @@ await verif("la fiche revient avec sa durée et son auteur", async () => {
   const { corps } = await json("/api/interventions");
   const f = (corps.interventions || []).find((i) => i.id === ivId);
   return f && f.dureeMin === 210 && f.creePar === "a1" && f.agents.includes("a1");
+});
+await verif("l'évènement fait l'aller-retour jusqu'à la base", async () => {
+  const { corps } = await json("/api/interventions");
+  const f = (corps.interventions || []).find((i) => i.id === ivId);
+  return f?.evenement === "Travaux du mercredi après-midi";
+});
+await verif("l'évènement se modifie", async () => {
+  const { code } = await envoyerJson("/api/interventions/" + ivId, { evenement: "Fête de la musique" }, "PATCH");
+  const { corps } = await json("/api/interventions");
+  const f = (corps.interventions || []).find((i) => i.id === ivId);
+  return code === 200 && f?.evenement === "Fête de la musique";
+});
+await verif("une fiche sans évènement en a un vide en base, pas null", async () => {
+  const { corps } = await envoyerJson("/api/interventions", { titre: "Sans évènement", date: "2026-12-09" });
+  const id = corps.intervention?.id;
+  const { corps: liste } = await json("/api/interventions");
+  return (liste.interventions || []).find((i) => i.id === id)?.evenement === "";
 });
 await verif("le responsable donne du travail à Nicola", async () => {
   const { code } = await envoyerJson("/api/interventions/" + ivId, { agents: ["a2"], statut: "a_faire" }, "PATCH");

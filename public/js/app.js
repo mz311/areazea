@@ -19,6 +19,7 @@ import {
 } from "./analyse-locale.js";
 import { messages as messagesAssistant, lireRappel } from "./assistant.js";
 import { LIEUX } from "./lieux.js";
+import { EVENEMENTS } from "./evenements.js";
 import { CHOIX_ICONES_CATEGORIE, codeIconeCategorie, icone, iconeCategorie } from "./icones.js";
 import {
   activerNotifications, desactiverNotifications, enregistrerServiceWorker, etatNotifications,
@@ -117,6 +118,10 @@ const lieuxConnus = () =>
   [...new Set(Etat.interventions.map((i) => (i.lieu || "").trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, "fr"));
 /** Lieux proposés à la saisie : les rues de la commune, puis ceux déjà utilisés. */
 const lieuxProposes = () => [...new Set([...LIEUX, ...lieuxConnus()])];
+
+/** Les evenements de la liste, plus ceux que les agents ont tapes eux-memes. */
+const evenementsConnus = () => [...new Set(vivantes().map((i) => i.evenement).filter(Boolean))].sort();
+const evenementsProposes = () => [...new Set([...EVENEMENTS, ...evenementsConnus()])];
 const peutModifier = (iv) => estResponsable() || iv.agents?.includes(moi().id) || iv.creePar === moi().id;
 const vivantes = () => Etat.interventions.filter((i) => !i.supprimeLe);
 
@@ -588,7 +593,7 @@ function ouvrirFormulaire(iv, nouvelle) {
 }
 
 const interventionVide = () => ({
-  titre: "", categorieId: "", description: "", lieu: "", date: isoAujourdhui(), heureDebut: "", heureFin: "",
+  titre: "", categorieId: "", description: "", lieu: "", evenement: "", date: isoAujourdhui(), heureDebut: "", heureFin: "",
   dureeMin: null, statut: "a_faire", priorite: "normal", materiel: "", observations: "",
   agents: [moi().id], photos: [], source: "manuel",
 });
@@ -620,6 +625,10 @@ function dessinerFormulaire() {
       <div class="champ"><label for="c_lieu">Lieu ou bâtiment</label>
         <input type="text" id="c_lieu" name="lieu" list="listeLieux2" value="${esc(iv.lieu)}" placeholder="Ex. École Jean-Moulin">
         <datalist id="listeLieux2">${lieuxProposes().map((l) => `<option value="${esc(l)}">`).join("")}</datalist></div>
+      <div class="champ"><label for="c_evt">Évènement</label>
+        <input type="text" id="c_evt" name="evenement" list="listeEvenements" value="${esc(iv.evenement || "")}" placeholder="Ex. Travaux du mercredi après-midi">
+        <datalist id="listeEvenements">${evenementsProposes().map((e) => `<option value="${esc(e)}">`).join("")}</datalist>
+        <span class="aide">Pour regrouper les tâches d’un même chantier ou d’une manifestation.</span></div>
       <div class="champ"><label for="c_date">Date *</label><input type="date" id="c_date" name="date" value="${esc(iv.date)}"></div>
       <div class="champ"><label for="c_hd">Heure</label><input type="time" id="c_hd" name="heureDebut" value="${esc(iv.heureDebut)}">
         <span class="aide">L’heure à laquelle l’intervention est prévue. Elle apparaît dans la notification.</span></div>
@@ -679,6 +688,7 @@ function lireFormulaire() {
   iv.titre = f.titre.value.trim();
   iv.categorieId = (f.querySelector("[name=categorieId]:checked") || {}).value || "";
   iv.lieu = f.lieu.value.trim();
+  iv.evenement = f.evenement.value.trim();
   iv.date = f.date.value;
   iv.heureDebut = f.heureDebut.value;
   iv.statut = (f.querySelector("[name=statut]:checked") || {}).value || "a_faire";
@@ -698,6 +708,7 @@ async function enregistrerFormulaire() {
   if (!iv.agents.length) iv.agents = [moi().id];
   const champs = {
     titre: iv.titre, categorieId: iv.categorieId, description: iv.description, lieu: iv.lieu, date: iv.date,
+    evenement: iv.evenement,
     heureDebut: iv.heureDebut, heureFin: iv.heureFin, dureeMin: iv.dureeMin, statut: iv.statut,
     priorite: iv.priorite, materiel: iv.materiel, observations: iv.observations, agents: iv.agents,
     source: iv.source || "manuel",
@@ -752,6 +763,7 @@ function ouvrirDetail(id) {
         : ""}
       <dl class="dl">
         ${ligne("Date", esc(formaterDateLongue(iv.date)))}
+        ${ligne("Évènement", iv.evenement ? esc(iv.evenement) : "")}
         ${ligne("Heure", iv.heureDebut ? esc(iv.heureDebut) : "")}
         ${ligne("Lieu", esc(iv.lieu))}
         ${ligne("Agents", esc((iv.agents || []).map(nomAgent).join(", ")))}
@@ -1031,7 +1043,7 @@ function vueAccueil() {
 
 /* --- Historique ---------------------------------------------------- */
 
-const Filtres = { q: "", du: "", au: "", cat: "", lieu: "", agent: "", statut: "", prio: "", ouverts: false };
+const Filtres = { q: "", du: "", au: "", cat: "", lieu: "", evt: "", agent: "", statut: "", prio: "", ouverts: false };
 
 function filtrees() {
   const mots = normaliser(Filtres.q).split(" ").filter(Boolean);
@@ -1041,6 +1053,7 @@ function filtrees() {
       if (Filtres.au && i.date > Filtres.au) return false;
       if (Filtres.cat && i.categorieId !== Filtres.cat) return false;
       if (Filtres.lieu && !normaliser(i.lieu).includes(normaliser(Filtres.lieu))) return false;
+      if (Filtres.evt && i.evenement !== Filtres.evt) return false;
       if (Filtres.agent && !i.agents?.includes(Filtres.agent)) return false;
       if (Filtres.statut && i.statut !== Filtres.statut) return false;
       if (Filtres.prio && i.priorite !== Filtres.prio) return false;
@@ -1061,6 +1074,7 @@ function jetonsActifs() {
   if (Filtres.du || Filtres.au) j.push(["periode", `${Filtres.du ? formaterDate(Filtres.du) : "…"} → ${Filtres.au ? formaterDate(Filtres.au) : "…"}`]);
   if (Filtres.cat) j.push(["cat", categorie(Filtres.cat).nom]);
   if (Filtres.lieu) j.push(["lieu", Filtres.lieu]);
+  if (Filtres.evt) j.push(["evt", Filtres.evt]);
   if (Filtres.agent) j.push(["agent", nomAgent(Filtres.agent)]);
   if (Filtres.statut) j.push(["statut", STATUTS[Filtres.statut]]);
   if (Filtres.prio) j.push(["prio", `Priorité ${PRIORITES[Filtres.prio].toLowerCase()}`]);
@@ -1094,6 +1108,7 @@ function vueHistorique() {
         <div class="champ"><label for="f_au">Au</label><input type="date" id="f_au" data-filtre="au" value="${esc(Filtres.au)}"></div></div>
       <div class="deux">${choix("cat", Etat.categories.map((c) => [c.id, c.nom]), Filtres.cat, "Catégorie")}
         ${choix("lieu", lieuxConnus().map((l) => [l, l]), Filtres.lieu, "Lieu")}</div>
+      <div class="champ-large">${choix("evt", evenementsConnus().map((e) => [e, e]), Filtres.evt, "Évènement")}</div>
       <div class="trois">${choix("agent", Etat.agents.map((a) => [a.id, a.nom]), Filtres.agent, "Agent")}
         ${choix("statut", Object.entries(STATUTS), Filtres.statut, "Statut")}
         ${choix("prio", Object.entries(PRIORITES), Filtres.prio, "Priorité")}</div>
@@ -1540,6 +1555,7 @@ function exporterCSV(liste, nom) {
   if (!liste.length) return message("Rien à exporter.");
   const lignes = liste.map((i) => ({
     Date: i.date, Titre: i.titre, Catégorie: categorie(i.categorieId).nom, Lieu: i.lieu,
+    Évènement: i.evenement || "",
     Heure: i.heureDebut, Agents: (i.agents || []).map(nomAgent).join(", "),
     Statut: STATUTS[i.statut], Priorité: PRIORITES[i.priorite], Matériel: i.materiel,
     Description: i.description, Observations: i.observations, Saisie: i.source === "voix" ? "Voix" : "Manuelle",

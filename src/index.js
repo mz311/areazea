@@ -47,6 +47,7 @@ function ficheSortie(ligne, agentsParIv, photosParIv) {
     categorieId: ligne.categorie_id,
     description: ligne.description,
     lieu: ligne.lieu,
+    evenement: ligne.evenement,
     date: ligne.date,
     heureDebut: ligne.heure_debut,
     heureFin: ligne.heure_fin,
@@ -105,6 +106,7 @@ function champsFiche(corps) {
   if (corps.categorieId !== undefined) f.categorie_id = texte(corps.categorieId, 60) || null;
   if (corps.description !== undefined) f.description = texte(corps.description, 5000);
   if (corps.lieu !== undefined) f.lieu = texte(corps.lieu, 200);
+  if (corps.evenement !== undefined) f.evenement = texte(corps.evenement, 200);
   if (corps.date !== undefined) f.date = DATE_ISO.test(corps.date) ? corps.date : null;
   if (corps.heureDebut !== undefined) f.heure_debut = HEURE.test(corps.heureDebut) ? corps.heureDebut : "";
   if (corps.heureFin !== undefined) f.heure_fin = HEURE.test(corps.heureFin) ? corps.heureFin : "";
@@ -385,12 +387,12 @@ async function routeur(request, env) {
     await db
       .prepare(
         `INSERT INTO interventions
-           (id, titre, categorie_id, description, lieu, date, heure_debut, heure_fin, duree_min,
+           (id, titre, categorie_id, description, lieu, evenement, date, heure_debut, heure_fin, duree_min,
             statut, priorite, materiel, observations, source, cree_par, cree_le, modifie_le)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       )
       .bind(
-        id, f.titre, f.categorie_id ?? null, f.description ?? "", f.lieu ?? "", f.date,
+        id, f.titre, f.categorie_id ?? null, f.description ?? "", f.lieu ?? "", f.evenement ?? "", f.date,
         f.heure_debut ?? "", f.heure_fin ?? "", f.duree_min ?? null, f.statut ?? "a_faire",
         f.priorite ?? "normal", f.materiel ?? "", f.observations ?? "", f.source ?? "manuel",
         agent.id, t, t,
