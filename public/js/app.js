@@ -13,7 +13,7 @@ import {
   synchroniser, viderCache, viderFile,
 } from "./donnees.js";
 import {
-  JOURS, MOIS, PRIORITES, STATUTS, ajouterJours, analyserLocalement, aujourdhui, ecartMinutes,
+  JOURS, MOIS, PRIORITES, STATUTS, ajouterJours, analyserLocalement, aujourdhui,
   ficheComplete, ficheVide, formaterDate, formaterDateLongue, formaterDuree, initiales, iso,
   isoAujourdhui, majuscule, nettoyerFicheIA, normaliser, pad, parseISO,
 } from "./analyse-locale.js";
@@ -390,8 +390,7 @@ function resumeFiche(f) {
   if (f.categorieId) p.push("Catégorie : " + categorie(f.categorieId).nom);
   if (f.lieu) p.push("Lieu : " + f.lieu);
   if (f.date) p.push("Date : " + formaterDateLongue(f.date));
-  if (f.heureDebut || f.heureFin) p.push(`Horaires : de ${f.heureDebut || "?"} à ${f.heureFin || "?"}`);
-  if (f.dureeMin) p.push("Durée : " + formaterDuree(f.dureeMin));
+  if (f.heureDebut) p.push("Heure : " + f.heureDebut);
   if (f.agents?.length) p.push("Agents : " + f.agents.map(nomAgent).join(", "));
   if (f.statut) p.push("Statut : " + STATUTS[f.statut]);
   if (f.priorite === "urgent") p.push("Priorité urgente");
@@ -504,9 +503,7 @@ function dessinerVoix() {
         ${ligneRelecture("categorieId", "Catégorie", `<select name="categorieId">${optCats}</select>`, !f.categorieId)}
         ${ligneRelecture("lieu", "Lieu", `<input type="text" name="lieu" list="listeLieux" value="${esc(f.lieu || "")}" placeholder="Non renseigné">`, !f.lieu)}
         ${ligneRelecture("date", "Date", `<input type="date" name="date" value="${esc(f.date || "")}">`, !f.date)}
-        ${ligneRelecture("heureDebut", "Début", `<input type="time" name="heureDebut" value="${esc(f.heureDebut || "")}">`, false)}
-        ${ligneRelecture("heureFin", "Fin", `<input type="time" name="heureFin" value="${esc(f.heureFin || "")}">`, false)}
-        ${ligneRelecture("dureeMin", "Durée", `<span id="dureeAffichee">${f.dureeMin ? esc(formaterDuree(f.dureeMin)) : '<span class="note">Non renseignée</span>'}</span>`, false)}
+        ${ligneRelecture("heureDebut", "Heure", `<input type="time" name="heureDebut" value="${esc(f.heureDebut || "")}">`, false)}
         ${ligneRelecture("statut", "Statut", `<select name="statut">${optStatuts}</select>`, !f.statut)}
         ${ligneRelecture("priorite", "Priorité", `<select name="priorite">${optPrios}</select>`, false)}
         ${ligneRelecture("agents", "Agents", f.agents?.length ? esc(f.agents.map(nomAgent).join(", ")) : '<span class="note">Vous</span>', false)}
@@ -548,10 +545,6 @@ function dessinerVoix() {
       if (!champ.name) return;
       Voix.fiche[champ.name] = champ.value || null;
       Voix.deduits = Voix.deduits.filter((x) => x !== champ.name);
-      if (champ.name === "heureDebut" || champ.name === "heureFin") {
-        if (Voix.fiche.heureDebut && Voix.fiche.heureFin) Voix.fiche.dureeMin = ecartMinutes(Voix.fiche.heureDebut, Voix.fiche.heureFin);
-        $("#dureeAffichee").textContent = Voix.fiche.dureeMin ? formaterDuree(Voix.fiche.dureeMin) : "Non renseignée";
-      }
       const v = Voix.fiche;
       const ok = !!(v.titre && v.categorieId && v.date && v.statut);
       $$('[data-action="voix-enregistrer"],[data-action="voix-suivante"]').forEach((b) => (b.disabled = !ok));
@@ -569,8 +562,9 @@ function ficheVersIntervention(f) {
     lieu: f.lieu || "",
     date: f.date || isoAujourdhui(),
     heureDebut: f.heureDebut || "",
-    heureFin: f.heureFin || "",
-    dureeMin: f.dureeMin || null,
+    // L'heure de fin et la duree ne sont plus demandees aux agents.
+    heureFin: "",
+    dureeMin: null,
     statut: f.statut || "a_faire",
     priorite: f.priorite || "normal",
     materiel: f.materiel || "",
@@ -613,8 +607,6 @@ function blocPhotos(moment, libelle) {
 
 function dessinerFormulaire() {
   const iv = Formulaire.iv;
-  const h = iv.dureeMin ? Math.floor(iv.dureeMin / 60) : "";
-  const m = iv.dureeMin ? iv.dureeMin % 60 : "";
   $("#feuilles").innerHTML = `<div class="feuille-fond"><div class="feuille" role="dialog" aria-modal="true" aria-labelledby="titreForm">
     <div class="feuille-tete"><button class="btn-icone" data-action="fermer-feuille" aria-label="Fermer">${icone("fermer", 22)}</button>
       <h2 id="titreForm">${Formulaire.nouvelle ? "Nouvelle intervention" : "Modifier l’intervention"}</h2></div>
@@ -629,14 +621,8 @@ function dessinerFormulaire() {
         <input type="text" id="c_lieu" name="lieu" list="listeLieux2" value="${esc(iv.lieu)}" placeholder="Ex. École Jean-Moulin">
         <datalist id="listeLieux2">${lieuxProposes().map((l) => `<option value="${esc(l)}">`).join("")}</datalist></div>
       <div class="champ"><label for="c_date">Date *</label><input type="date" id="c_date" name="date" value="${esc(iv.date)}"></div>
-      <div class="deux">
-        <div class="champ"><label for="c_hd">Début</label><input type="time" id="c_hd" name="heureDebut" value="${esc(iv.heureDebut)}"></div>
-        <div class="champ"><label for="c_hf">Fin</label><input type="time" id="c_hf" name="heureFin" value="${esc(iv.heureFin)}"></div>
-      </div>
-      <div class="champ"><span class="lab">Durée</span><div class="deux">
-        <label><span class="sr">Heures</span><input type="number" min="0" max="99" name="dureeH" value="${h}" placeholder="heures" inputmode="numeric"></label>
-        <label><span class="sr">Minutes</span><input type="number" min="0" max="59" step="5" name="dureeM" value="${m}" placeholder="minutes" inputmode="numeric"></label></div>
-        <span class="aide">Calculée automatiquement à partir des heures de début et de fin.</span></div>
+      <div class="champ"><label for="c_hd">Heure</label><input type="time" id="c_hd" name="heureDebut" value="${esc(iv.heureDebut)}">
+        <span class="aide">L’heure à laquelle l’intervention est prévue. Elle apparaît dans la notification.</span></div>
       <fieldset><legend>Statut</legend><div class="seg">
         ${Object.entries(STATUTS).map(([k, v]) => `<input type="radio" name="statut" id="st_${k}" value="${k}" ${iv.statut === k ? "checked" : ""}>
           <label for="st_${k}"><span class="point ${k}"></span>${v}</label>`).join("")}
@@ -662,15 +648,6 @@ function dessinerFormulaire() {
 
   const f = $("#formIntervention");
   f.addEventListener("submit", (e) => e.preventDefault());
-  f.addEventListener("input", (e) => {
-    if (e.target.name === "heureDebut" || e.target.name === "heureFin") {
-      const dm = ecartMinutes(f.heureDebut.value, f.heureFin.value);
-      if (dm != null) {
-        f.dureeH.value = Math.floor(dm / 60);
-        f.dureeM.value = dm % 60;
-      }
-    }
-  });
   $$("input[data-photo]").forEach((entree) =>
     entree.addEventListener("change", async () => {
       const moment = entree.dataset.photo;
@@ -704,10 +681,6 @@ function lireFormulaire() {
   iv.lieu = f.lieu.value.trim();
   iv.date = f.date.value;
   iv.heureDebut = f.heureDebut.value;
-  iv.heureFin = f.heureFin.value;
-  const H = parseInt(f.dureeH.value || "0", 10);
-  const M = parseInt(f.dureeM.value || "0", 10);
-  iv.dureeMin = H || M ? H * 60 + M : null;
   iv.statut = (f.querySelector("[name=statut]:checked") || {}).value || "a_faire";
   iv.priorite = (f.querySelector("[name=priorite]:checked") || {}).value || "normal";
   iv.agents = $$("[name=agents]:checked", f).map((x) => x.value);
@@ -779,7 +752,7 @@ function ouvrirDetail(id) {
         : ""}
       <dl class="dl">
         ${ligne("Date", esc(formaterDateLongue(iv.date)))}
-        ${ligne("Horaires", iv.heureDebut || iv.heureFin ? esc(`${iv.heureDebut || "?"} → ${iv.heureFin || "?"}`) : "")}
+        ${ligne("Heure", iv.heureDebut ? esc(iv.heureDebut) : "")}
         ${ligne("Durée", iv.dureeMin ? esc(formaterDuree(iv.dureeMin)) : "")}
         ${ligne("Lieu", esc(iv.lieu))}
         ${ligne("Agents", esc((iv.agents || []).map(nomAgent).join(", ")))}

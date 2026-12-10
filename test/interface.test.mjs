@@ -188,8 +188,10 @@ await page.waitForTimeout(600);
 await verif("fiche détectée affichée", async () => /Fiche détectée/.test(await texte(".feuille")));
 await verif("titre rempli automatiquement", async () => /^Tonte/.test(await page.inputValue('[name="titre"]')));
 await verif("catégorie Espaces verts déduite", async () => (await page.inputValue('[name="categorieId"]')) === "esp");
-await verif("horaires lus", async () => (await page.inputValue('[name="heureDebut"]')) === "08:00" && (await page.inputValue('[name="heureFin"]')) === "11:30");
-await verif("durée 3 h 30", async () => /3 h 30/.test(await texte("#dureeAffichee")));
+await verif("heure lue", async () => (await page.inputValue('[name="heureDebut"]')) === "08:00");
+// L'heure de fin et la durée ne sont plus demandées : elles ne doivent plus paraître.
+await verif("pas d'heure de fin proposée", async () => (await page.locator('[name="heureFin"]').count()) === 0);
+await verif("pas de durée proposée", async () => (await page.locator("#dureeAffichee").count()) === 0);
 await verif("statut terminé", async () => (await page.inputValue('[name="statut"]')) === "termine");
 await verif("bouton Enregistrer actif", async () => !(await page.locator('[data-action="voix-enregistrer"]').isDisabled()));
 await page.screenshot({ path: "/tmp/claude-0/s/140800570716/scratchpad/02-fiche-detectee.png" });
