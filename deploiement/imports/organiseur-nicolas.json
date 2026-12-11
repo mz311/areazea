@@ -1,0 +1,2863 @@
+[
+ {
+  "titre": "Réparer gouttière PVC (Cassé sans doute par un ballon) entrée vestiaires",
+  "date": "11/12/2026",
+  "lieu": "Stade",
+  "categorieId": "bat",
+  "statut": "a_faire",
+  "observations": "A acheter diam 180"
+ },
+ {
+  "titre": "La gaine de ventilation s'est rompu",
+  "date": "11/12/2026",
+  "lieu": "Stade",
+  "categorieId": "div",
+  "statut": "a_faire"
+ },
+ {
+  "titre": "Changer le robinet radiateur, dortoir",
+  "date": "11/12/2026",
+  "lieu": "Ecole maternelle",
+  "categorieId": "plo",
+  "statut": "a_faire"
+ },
+ {
+  "titre": "Acheter une porte et la poser devant la VMC double flux, hauteur=2100, largeur=112",
+  "date": "11/12/2026",
+  "lieu": "Club house Stade",
+  "categorieId": "bat",
+  "statut": "a_faire"
+ },
+ {
+  "titre": "Remplacer la toile de verre et faire en peinture + Ajouter une baguette d'angle plastique",
+  "date": "11/12/2026",
+  "lieu": "Cantine",
+  "categorieId": "bat",
+  "statut": "a_faire"
+ },
+ {
+  "titre": "Classe ULYS: Vérif chauffage. Déposer convecteurs d'appoint si besoin: chauffage OK: le courant d'air des wc mater refroidi l'école",
+  "date": "11/12/2026",
+  "lieu": "Ecole élémentaire",
+  "categorieId": "plo",
+  "statut": "a_faire"
+ },
+ {
+  "titre": "Voir bancs vestiaire",
+  "date": "11/12/2026",
+  "lieu": "Stade",
+  "categorieId": "bat",
+  "statut": "a_faire"
+ },
+ {
+  "titre": "Classe 14 : la clim se met en défaut au bout de 10 min",
+  "date": "11/12/2026",
+  "lieu": "Ecole élémentaire",
+  "categorieId": "div",
+  "statut": "a_faire"
+ },
+ {
+  "titre": "Changer roue brouette",
+  "date": "11/12/2026",
+  "lieu": "Atelier",
+  "categorieId": "mat",
+  "statut": "a_faire"
+ },
+ {
+  "titre": "cuvette wc de derriere vestiaire",
+  "date": "11/12/2026",
+  "lieu": "Stade",
+  "categorieId": "plo",
+  "statut": "a_faire"
+ },
+ {
+  "titre": "2 neons hs assos",
+  "date": "11/12/2026",
+  "lieu": "Maison Assos",
+  "categorieId": "ecl",
+  "statut": "a_faire"
+ },
+ {
+  "titre": "Changer le syst. ouverture fenêtre salle de sport",
+  "date": "11/12/2026",
+  "lieu": "Maison Assos",
+  "categorieId": "bat",
+  "statut": "a_faire"
+ },
+ {
+  "titre": "radar éclairage ext hs",
+  "date": "11/12/2026",
+  "lieu": "Maison Assos",
+  "categorieId": "ecl",
+  "statut": "a_faire"
+ },
+ {
+  "titre": "Classe 6: porte gauche placard : visser roulettes",
+  "date": "11/12/2026",
+  "lieu": "Ecole maternelle",
+  "categorieId": "bat",
+  "statut": "a_faire",
+  "observations": "Travaux du mercredi après-midi"
+ },
+ {
+  "titre": "Changer robinet eau chaude/froide grand chalet empatement 150mm",
+  "date": "11/12/2026",
+  "lieu": "Ecole maternelle",
+  "categorieId": "plo",
+  "statut": "a_faire",
+  "observations": "A acheter"
+ },
+ {
+  "titre": "Installer alarme porte ouverte simultané dans wc préau (pour écinomie significative d'énergie) (à faire valider)",
+  "date": "11/12/2026",
+  "lieu": "Ecole maternelle",
+  "categorieId": "plo",
+  "statut": "a_faire",
+  "observations": "Travaux du mercredi après-midi"
+ },
+ {
+  "titre": "Installer un des doubles cordelettes ou crochets sur les rideaux du chalet",
+  "date": "11/12/2026",
+  "lieu": "Ecole maternelle",
+  "categorieId": "bat",
+  "statut": "a_faire",
+  "observations": "Travaux du mercredi après-midi"
+ },
+ {
+  "titre": "Changer gaine VMC double flux cuisine",
+  "date": "11/12/2026",
+  "lieu": "Club house Stade",
+  "categorieId": "bat",
+  "statut": "a_faire"
+ },
+ {
+  "titre": "Changer les plexi proches classe 5 107x15 (x2)",
+  "date": "11/12/2026",
+  "lieu": "Ecole maternelle",
+  "categorieId": "div",
+  "statut": "a_faire",
+  "observations": "Travaux du mercredi après-midi — Acheter plexi"
+ },
+ {
+  "titre": "Classe 14 : Installer 2 tableaux d'affichage repéré par des post-it. 70cm x 70cm & 100cm x 120cm",
+  "date": "11/12/2026",
+  "lieu": "Ecole élémentaire",
+  "categorieId": "div",
+  "statut": "a_faire",
+  "observations": "Travaux du mercredi après-midi"
+ },
+ {
+  "titre": "Classe 10 : mettre un crochet pendule au dessus de la porte",
+  "date": "11/12/2026",
+  "lieu": "Ecole élémentaire",
+  "categorieId": "bat",
+  "statut": "a_faire",
+  "observations": "Travaux du mercredi après-midi"
+ },
+ {
+  "titre": "Classe 10 : mettre un porte manteau à l'endroit repéré par un post-it",
+  "date": "11/12/2026",
+  "lieu": "Ecole élémentaire",
+  "categorieId": "bat",
+  "statut": "a_faire",
+  "observations": "Travaux du mercredi après-midi"
+ },
+ {
+  "titre": "Projet : installer une TV 120 x 80 sous préau, voir besoin avec le directeur de l'école. TV sous préau avec coffret anti-vandale.",
+  "date": "11/12/2026",
+  "lieu": "Ecole élémentaire",
+  "categorieId": "div",
+  "statut": "a_faire",
+  "observations": "Travaux du mercredi après-midi"
+ },
+ {
+  "titre": "Éclairage détecteur de mouvements portails entre cuisine et école fonctionne pas",
+  "date": "11/12/2026",
+  "lieu": "Ecole élémentaire",
+  "categorieId": "ecl",
+  "statut": "a_faire",
+  "observations": "Travaux du mercredi après-midi"
+ },
+ {
+  "titre": "Classe 12 : Réparer le lino arraché par une table au milieu de la classe",
+  "date": "11/12/2026",
+  "lieu": "Ecole élémentaire",
+  "categorieId": "div",
+  "statut": "a_faire",
+  "observations": "Travaux du mercredi après-midi — n'ai rien vu"
+ },
+ {
+  "titre": "Poignée carré cassé porte d'entrée de droite",
+  "date": "22/09/2026",
+  "lieu": "Ecole élémentaire",
+  "categorieId": "bat",
+  "statut": "a_faire",
+  "observations": "Travaux du mercredi après-midi"
+ },
+ {
+  "titre": "Intervention bac à sable",
+  "date": "16/12/2026",
+  "lieu": "Ecole élémentaire",
+  "categorieId": "div",
+  "statut": "a_faire"
+ },
+ {
+  "titre": "enduit à reprendre porte entree mairie + peinture",
+  "date": "22/09/2026",
+  "lieu": "Mairie",
+  "categorieId": "bat",
+  "statut": "a_faire"
+ },
+ {
+  "titre": "Arrêtoir volet WC 1er étage",
+  "date": "22/09/2026",
+  "lieu": "Mairie",
+  "categorieId": "plo",
+  "statut": "a_faire",
+  "observations": "Travaux du mercredi après-midi — y'a plus de pour le"
+ },
+ {
+  "titre": "Poser double prise élec. (2) Mme Sandkoul",
+  "date": "22/09/2026",
+  "lieu": "Ecole maternelle",
+  "categorieId": "ecl",
+  "statut": "a_faire",
+  "observations": "Travaux du mercredi après-midi — y'a plus de pour le"
+ },
+ {
+  "titre": "Angle du mur à la plonge ( à gauche en entrant) à restaurer",
+  "date": "22/09/2026",
+  "lieu": "Cantine",
+  "categorieId": "bat",
+  "statut": "a_faire"
+ },
+ {
+  "titre": "Demande de monsieur le maire: démolition cloison de l'ancienne cuisine",
+  "date": "11/12/2026",
+  "lieu": "Maison M",
+  "categorieId": "bat",
+  "statut": "a_faire"
+ },
+ {
+  "titre": "Chiffrer un automatisme à détection de présence pour le chauffage",
+  "date": "11/12/2026",
+  "lieu": "Maison Assos",
+  "categorieId": "bat",
+  "statut": "a_faire"
+ },
+ {
+  "titre": "Étagère en entrant à droite par la porte de service cassée",
+  "date": "22/09/2026",
+  "lieu": "Cantine",
+  "categorieId": "bat",
+  "statut": "a_faire"
+ },
+ {
+  "titre": "Fuite robinet entrée à droite",
+  "date": "22/09/2026",
+  "lieu": "Cantine",
+  "categorieId": "plo",
+  "statut": "a_faire"
+ },
+ {
+  "titre": "Ajouter une charnière supplémentaire aux portes",
+  "date": "11/12/2026",
+  "lieu": "Maison Assos",
+  "categorieId": "bat",
+  "statut": "a_faire"
+ },
+ {
+  "titre": "Maison asso fuite mur en hiver",
+  "date": "11/12/2026",
+  "lieu": "Maison Assos",
+  "categorieId": "plo",
+  "statut": "a_faire"
+ },
+ {
+  "titre": "Demande du maire : Élargir le cordage autour du cheval fixer le cheval au sol et intégrer une ligne électrique pour arriver au cheval",
+  "date": "11/12/2026",
+  "lieu": "Parc Maison M",
+  "categorieId": "ecl",
+  "statut": "a_faire"
+ },
+ {
+  "titre": "Déposer Guirlandes (attente confirmation)",
+  "date": "11/12/2026",
+  "lieu": "Parc Maison M",
+  "categorieId": "ecl",
+  "statut": "a_faire"
+ },
+ {
+  "titre": "Portail devant mairie poncer puis peindre",
+  "date": "11/12/2026",
+  "lieu": "Parc Maison M",
+  "categorieId": "bat",
+  "statut": "a_faire"
+ },
+ {
+  "titre": "Automatiser la mise à niveau de l'eau de la mare (Projet à faire valider par responsable)",
+  "date": "11/12/2026",
+  "lieu": "Parc Maison M",
+  "categorieId": "div",
+  "statut": "a_faire",
+  "observations": "(1 couronne de câble + un contacteur de pompe) en stock"
+ },
+ {
+  "titre": "Problèmes de fermeture de la porte de communication salle Van Gogh vers couloir",
+  "date": "11/12/2026",
+  "lieu": "Salle des fêtes",
+  "categorieId": "evt",
+  "statut": "a_faire"
+ },
+ {
+  "titre": "Joint porte cuisine salle brener",
+  "date": "11/12/2026",
+  "lieu": "Salle des fêtes",
+  "categorieId": "evt",
+  "statut": "a_faire"
+ },
+ {
+  "titre": "Faire étiquette porte SdF",
+  "date": "11/12/2026",
+  "lieu": "Salle des fêtes",
+  "categorieId": "evt",
+  "statut": "a_faire"
+ },
+ {
+  "titre": "Porte evac ext frotte au sol salle Brenner",
+  "date": "11/12/2026",
+  "lieu": "Salle des fêtes",
+  "categorieId": "evt",
+  "statut": "a_faire"
+ },
+ {
+  "titre": "Fredaster poncer sous porte",
+  "date": "11/12/2026",
+  "lieu": "Salle des fêtes",
+  "categorieId": "evt",
+  "statut": "a_faire"
+ },
+ {
+  "titre": "Purger tous les robinets extérieurs des bâtiments de la collectivité",
+  "date": "11/12/2026",
+  "lieu": "",
+  "categorieId": "plo",
+  "statut": "a_faire"
+ },
+ {
+  "titre": "Chalet: Changer les 10 systèmes de corde des rideaux qui est trop fragile par des crochets",
+  "date": "11/12/2026",
+  "lieu": "Ecole maternelle",
+  "categorieId": "bat",
+  "statut": "a_faire"
+ },
+ {
+  "titre": "Achat Castorama + Cedeo voir liste",
+  "date": "10/12/2026",
+  "lieu": "",
+  "categorieId": "div",
+  "statut": "termine",
+  "observations": "Courses"
+ },
+ {
+  "titre": "L'annexe de la classe ULIS a potentiellement une gouttière Sécuriser et commander en interrupteur pour",
+  "date": "10/12/2026",
+  "lieu": "",
+  "categorieId": "ecl",
+  "statut": "termine",
+  "observations": "Il faut monter vérifier tinchéités Colmatage — sur le toit pour l'étanchéité. Défaut des sur le Rooftop côté Nord. avec du Sicaflex"
+ },
+ {
+  "titre": "hotte aspirante",
+  "date": "09/12/2026",
+  "lieu": "Cantine",
+  "categorieId": "div",
+  "statut": "termine"
+ },
+ {
+  "titre": "Installé un verrou rapide portail route",
+  "date": "09/12/2026",
+  "lieu": "Stade",
+  "categorieId": "bat",
+  "statut": "termine"
+ },
+ {
+  "titre": "ACHAT : Voir liste",
+  "date": "09/12/2026",
+  "lieu": "Stade",
+  "categorieId": "div",
+  "statut": "termine",
+  "observations": "Courses"
+ },
+ {
+  "titre": "Mettre en place une sonnette sans fil côté porte de livraison",
+  "date": "09/12/2026",
+  "lieu": "Cantine",
+  "categorieId": "bat",
+  "statut": "termine"
+ },
+ {
+  "titre": "Cable arraché sur chauffage issue de secours",
+  "date": "04/12/2026",
+  "lieu": "Maison Assos",
+  "categorieId": "bat",
+  "statut": "termine"
+ },
+ {
+  "titre": "Recoler la plainte salle boxe",
+  "date": "04/12/2026",
+  "lieu": "Maison Assos",
+  "categorieId": "div",
+  "statut": "termine"
+ },
+ {
+  "titre": "Sonnette extérieure à vérifier",
+  "date": "04/12/2026",
+  "lieu": "Ecole maternelle",
+  "categorieId": "div",
+  "statut": "termine",
+  "observations": "Changement fonctionne — des piles, ça re-"
+ },
+ {
+  "titre": "Vérifier chauffage salle de bain",
+  "date": "04/12/2026",
+  "lieu": "Maison M",
+  "categorieId": "bat",
+  "statut": "termine"
+ },
+ {
+  "titre": "Porte côté parking entrée maternelle qui coince et revissage à faire",
+  "date": "03/12/2026",
+  "lieu": "Cantine",
+  "categorieId": "bat",
+  "statut": "termine"
+ },
+ {
+  "titre": "douche hs plonge",
+  "date": "03/12/2026",
+  "lieu": "Cantine",
+  "categorieId": "plo",
+  "statut": "termine"
+ },
+ {
+  "titre": "2 tournées encombrants",
+  "date": "01/12/2026",
+  "lieu": "Voirie",
+  "categorieId": "voi",
+  "statut": "termine"
+ },
+ {
+  "titre": "2 portes documents + 1 boîte aux lettres à fixer sur mur d'entrée",
+  "date": "27/11/2026",
+  "lieu": "Crèche",
+  "categorieId": "bat",
+  "statut": "termine",
+  "observations": "1h"
+ },
+ {
+  "titre": "Vérifier éclairage parvis mater",
+  "date": "27/11/2026",
+  "lieu": "Ecole maternelle",
+  "categorieId": "ecl",
+  "statut": "termine"
+ },
+ {
+  "titre": "Chalet: Faire un prototype pour : changer le système de corde des rideaux qui est trop fragile par des crochets",
+  "date": "26/11/2026",
+  "lieu": "Ecole maternelle",
+  "categorieId": "bat",
+  "statut": "termine"
+ },
+ {
+  "titre": "Remontage borne incendie suite accrochage véhicule",
+  "date": "26/11/2026",
+  "lieu": "Stade",
+  "categorieId": "voi",
+  "statut": "termine"
+ },
+ {
+  "titre": "Dépannage clôture électrique",
+  "date": "26/11/2026",
+  "lieu": "Stade",
+  "categorieId": "ecl",
+  "statut": "termine"
+ },
+ {
+  "titre": "Dépannage guirlande qui fait \"sauter\" toute la maison M",
+  "date": "26/11/2026",
+  "lieu": "Maison M",
+  "categorieId": "ecl",
+  "statut": "termine"
+ },
+ {
+  "titre": "réunion passation Branchement Giurlande avec Kévin",
+  "date": "26/11/2026",
+  "lieu": "Salle des fêtes",
+  "categorieId": "evt",
+  "statut": "termine"
+ },
+ {
+  "titre": "Panneau miroir à redresser en face le centre commercial",
+  "date": "25/11/2026",
+  "lieu": "Voirie",
+  "categorieId": "voi",
+  "statut": "termine"
+ },
+ {
+  "titre": "classe 2 La fenêtre en hauteur ne plaque pas bien",
+  "date": "25/11/2026",
+  "lieu": "Ecole élémentaire",
+  "categorieId": "bat",
+  "statut": "termine",
+  "observations": "Travaux du mercredi après-midi"
+ },
+ {
+  "titre": "Installer une poignée en saillie sur la baie vitrée utilisée pour l'accueil sale polyvalente",
+  "date": "25/11/2026",
+  "lieu": "Ecole élémentaire",
+  "categorieId": "bat",
+  "statut": "termine"
+ },
+ {
+  "titre": "Serrure HS de la salle de réunion (salle proche bureau directeur )",
+  "date": "25/11/2026",
+  "lieu": "Ecole élémentaire",
+  "categorieId": "bat",
+  "statut": "termine"
+ },
+ {
+  "titre": "La porte patio frotte (a cote bac jaune)",
+  "date": "25/11/2026",
+  "lieu": "Ecole élémentaire",
+  "categorieId": "bat",
+  "statut": "termine",
+  "observations": "Travaux du mercredi après-midi — réglage est au impossible de la porte. léger."
+ },
+ {
+  "titre": "luminaire exterieur bornes 2 HS",
+  "date": "24/11/2026",
+  "lieu": "Stade",
+  "categorieId": "ecl",
+  "statut": "termine",
+  "observations": "Délégation Assistant Prévention (Création — peut attendre la"
+ },
+ {
+  "titre": "Rédaction DUERP 3h",
+  "date": "23/11/2026",
+  "lieu": "",
+  "categorieId": "div",
+  "statut": "termine",
+  "observations": "DUERP)"
+ },
+ {
+  "titre": "Prise arrachée salle Brener",
+  "date": "23/11/2026",
+  "lieu": "Salle des fêtes",
+  "categorieId": "ecl",
+  "statut": "termine"
+ },
+ {
+  "titre": "Controler ouverture portail côté aire de jeux",
+  "date": "23/11/2026",
+  "lieu": "Ecole maternelle",
+  "categorieId": "bat",
+  "statut": "termine"
+ },
+ {
+  "titre": "Nid de poule à combler Intersection bois grand 11 rue bois grand",
+  "date": "23/11/2026",
+  "lieu": "Voirie",
+  "categorieId": "voi",
+  "statut": "termine",
+  "observations": "d'action. Léger de poule. Et m'informe que lendemain il y"
+ },
+ {
+  "titre": "2 nids de poule à combler 14 rue bois grand",
+  "date": "23/11/2026",
+  "lieu": "Voirie",
+  "categorieId": "voi",
+  "statut": "termine",
+  "observations": "un de sur cette"
+ },
+ {
+  "titre": "2 nids de poule au 1er portail Stade",
+  "date": "23/11/2026",
+  "lieu": "Voirie",
+  "categorieId": "voi",
+  "statut": "termine"
+ },
+ {
+  "titre": "La porte anti-panique de la salle principale côté vestiaire frotte au sol",
+  "date": "20/11/2026",
+  "lieu": "Stade",
+  "categorieId": "bat",
+  "statut": "termine"
+ },
+ {
+  "titre": "La porte avec une poignée antipanique ne s'ouvre pas: point du haut coincé",
+  "date": "20/11/2026",
+  "lieu": "Stade",
+  "categorieId": "bat",
+  "statut": "termine"
+ },
+ {
+  "titre": "Débiter des rondelles de la branche de madame Sandcoul 2 ou 3 centimètres d'épaisseur",
+  "date": "20/11/2026",
+  "lieu": "Ecole maternelle",
+  "categorieId": "div",
+  "statut": "termine"
+ },
+ {
+  "titre": "Vérifier si les rondins de bois ont été livrés classe 6",
+  "date": "20/11/2026",
+  "lieu": "Ecole maternelle",
+  "categorieId": "div",
+  "statut": "termine"
+ },
+ {
+  "titre": "Fuite robinet local technique: Changement du robinet",
+  "date": "20/11/2026",
+  "lieu": "Ecole maternelle",
+  "categorieId": "plo",
+  "statut": "termine"
+ },
+ {
+  "titre": "Accompagnement Eurofeu changement DM couloir classe 9-10",
+  "date": "20/11/2026",
+  "lieu": "Ecole élémentaire",
+  "categorieId": "div",
+  "statut": "termine"
+ },
+ {
+  "titre": "chasse eau hs service tech",
+  "date": "19/11/2026",
+  "lieu": "Atelier",
+  "categorieId": "div",
+  "statut": "termine"
+ },
+ {
+  "titre": "portail côté mairie. Impossible de rentrer la clé dans cylindre: présence de terre côté cours",
+  "date": "19/11/2026",
+  "lieu": "Ecole maternelle",
+  "categorieId": "bat",
+  "statut": "termine"
+ },
+ {
+  "titre": "Classe \"au fond à droite\" réparer tabouret enfant",
+  "date": "19/11/2026",
+  "lieu": "Ecole maternelle",
+  "categorieId": "div",
+  "statut": "termine"
+ },
+ {
+  "titre": "Revisser main courante au terrain d'honneur",
+  "date": "12/11/2026",
+  "lieu": "Stade",
+  "categorieId": "esp",
+  "statut": "termine"
+ },
+ {
+  "titre": "rideau de douche vestiaire arbitre",
+  "date": "12/11/2026",
+  "lieu": "Stade",
+  "categorieId": "plo",
+  "statut": "termine"
+ },
+ {
+  "titre": "Retirer les écritures d'emballage vertes sur la goulotte blanche qui se trouve à mot du couloir sur toute la longueur du couloir Récupération de l'urne à l'élémentaire pour la",
+  "date": "12/11/2026",
+  "lieu": "Maison M",
+  "categorieId": "div",
+  "statut": "termine"
+ },
+ {
+  "titre": "prêter à la maternelle",
+  "date": "12/11/2026",
+  "lieu": "Ecole maternelle",
+  "categorieId": "div",
+  "statut": "termine"
+ },
+ {
+  "titre": "Vérificatiin des éclairages dans l'église",
+  "date": "12/11/2026",
+  "lieu": "",
+  "categorieId": "ecl",
+  "statut": "termine"
+ },
+ {
+  "titre": "dépose des drapeaux et accessoires monuments aux mort",
+  "date": "12/11/2026",
+  "lieu": "",
+  "categorieId": "div",
+  "statut": "termine"
+ },
+ {
+  "titre": "rectifier potelet devant boucherie",
+  "date": "10/11/2026",
+  "lieu": "Voirie",
+  "categorieId": "voi",
+  "statut": "termine"
+ },
+ {
+  "titre": "CASTO : rideau de douche, plaque de plexiglas pour la maternelle,Deux tableaux métalliques pour salle de classe ,Acheter un Wi-Fi CPL, collier rislan, SAVFIMA : Rondelle diam 16 18 20 pour portail, 1 ",
+  "date": "10/11/2026",
+  "lieu": "",
+  "categorieId": "plo",
+  "statut": "termine",
+  "observations": "Courses"
+ },
+ {
+  "titre": "kit ouverture de fenêtre, wd40, boite embout, 1 boule kies, thermometre laser, WD40, boites mètre 5m. etancheité prises,",
+  "date": "10/11/2026",
+  "lieu": "",
+  "categorieId": "ecl",
+  "statut": "termine",
+  "observations": "Courses"
+ },
+ {
+  "titre": "Trois clés supplémentaires pour la porte de service",
+  "date": "10/11/2026",
+  "lieu": "Maison M",
+  "categorieId": "bat",
+  "statut": "termine",
+  "observations": "Courses"
+ },
+ {
+  "titre": "Rédaction DUERP 2h",
+  "date": "09/11/2026",
+  "lieu": "",
+  "categorieId": "div",
+  "statut": "termine",
+  "observations": "Délégation Assistant Prévention (Création DUERP)"
+ },
+ {
+  "titre": "Ajouter des maillons à la chaîne au milieu du parvis",
+  "date": "09/11/2026",
+  "lieu": "Salle des fêtes",
+  "categorieId": "evt",
+  "statut": "termine"
+ },
+ {
+  "titre": "Déposer 2 convercteurs",
+  "date": "09/11/2026",
+  "lieu": "Maison M",
+  "categorieId": "div",
+  "statut": "termine"
+ },
+ {
+  "titre": "Nettoyage évacuation eau toit terrasse Groupe scolaire",
+  "date": "09/11/2026",
+  "lieu": "Ecole élémentaire, Ecole maternelle",
+  "categorieId": "pro",
+  "statut": "termine"
+ },
+ {
+  "titre": "Installer panneau \" Interdit de stationner\" sur le poteau proche fontaine",
+  "date": "09/11/2026",
+  "lieu": "Voirie",
+  "categorieId": "voi",
+  "statut": "termine"
+ },
+ {
+  "titre": "Descendre panneaux pour meilleure visibilité panneau affichage électronique",
+  "date": "09/11/2026",
+  "lieu": "Voirie",
+  "categorieId": "voi",
+  "statut": "termine"
+ },
+ {
+  "titre": "Rédaction DUERP 3h",
+  "date": "06/11/2026",
+  "lieu": "",
+  "categorieId": "div",
+  "statut": "termine",
+  "observations": "Délégation Assistant Prévention (Création DUERP)"
+ },
+ {
+  "titre": "Effacement TAG par peinture façade",
+  "date": "06/11/2026",
+  "lieu": "Mairie",
+  "categorieId": "bat",
+  "statut": "termine"
+ },
+ {
+  "titre": "Programmation éclairage extérieur devant porte accueil 17h à 8h tois les jours",
+  "date": "06/11/2026",
+  "lieu": "Mairie",
+  "categorieId": "ecl",
+  "statut": "termine"
+ },
+ {
+  "titre": "matinée prévention",
+  "date": "04/11/2026",
+  "lieu": "",
+  "categorieId": "div",
+  "statut": "termine",
+  "observations": "Délégation Assistant Prévention (Création DUERP)"
+ },
+ {
+  "titre": "Réparation fuite toit épareuse",
+  "date": "04/11/2026",
+  "lieu": "Atelier",
+  "categorieId": "plo",
+  "statut": "termine"
+ },
+ {
+  "titre": "Vérif des heures d'hiver chauffage",
+  "date": "04/11/2026",
+  "lieu": "Maison M",
+  "categorieId": "bat",
+  "statut": "termine"
+ },
+ {
+  "titre": "déboucher évier classe 5",
+  "date": "04/11/2026",
+  "lieu": "Ecole maternelle",
+  "categorieId": "plo",
+  "statut": "termine"
+ },
+ {
+  "titre": "WC qui fuit fille préau (la porte est condamné)",
+  "date": "04/11/2026",
+  "lieu": "Ecole élémentaire",
+  "categorieId": "plo",
+  "statut": "termine"
+ },
+ {
+  "titre": "6 radiateurs HS (robinet grippé en position fermé)",
+  "date": "03/11/2026",
+  "lieu": "Ecole maternelle",
+  "categorieId": "plo",
+  "statut": "termine"
+ },
+ {
+  "titre": "Préfa 12 : repeindre porte interieure Mme ferré",
+  "date": "03/11/2026",
+  "lieu": "Ecole élémentaire",
+  "categorieId": "bat",
+  "statut": "termine"
+ },
+ {
+  "titre": "4 radiateurs HS (robinet grippé en position fermé)",
+  "date": "03/11/2026",
+  "lieu": "Ecole élémentaire",
+  "categorieId": "plo",
+  "statut": "termine"
+ },
+ {
+  "titre": "Les radiateurs 1er étage ne fonctionnent pas",
+  "date": "02/11/2026",
+  "lieu": "Maison M",
+  "categorieId": "bat",
+  "statut": "termine"
+ },
+ {
+  "titre": "Classé de Laetitia radiateur fonctionne pas Augmenter la temporisation de l'éclairage entre les",
+  "date": "02/11/2026",
+  "lieu": "Ecole maternelle",
+  "categorieId": "ecl",
+  "statut": "termine"
+ },
+ {
+  "titre": "deux cuisineurs",
+  "date": "02/11/2026",
+  "lieu": "Maison M",
+  "categorieId": "div",
+  "statut": "termine"
+ },
+ {
+  "titre": "\"Tournée chauffages\"",
+  "date": "02/11/2026",
+  "lieu": "",
+  "categorieId": "bat",
+  "statut": "termine"
+ },
+ {
+  "titre": "Dépannage fuite avant location évier maison des asso Porte arrière cuisine salle des fêtes qui se ferme",
+  "date": "30/10/2026",
+  "lieu": "Maison Assos",
+  "categorieId": "plo",
+  "statut": "termine"
+ },
+ {
+  "titre": "mal",
+  "date": "30/10/2026",
+  "lieu": "Salle des fêtes",
+  "categorieId": "evt",
+  "statut": "termine"
+ },
+ {
+  "titre": "Le portillon côté maternelle frotte au sol. Les rondelles sont oxydées et ont cassé",
+  "date": "30/10/2026",
+  "lieu": "Ecole maternelle",
+  "categorieId": "bat",
+  "statut": "termine"
+ },
+ {
+  "titre": "Ajuster réglages du groom portillon ( Retirer le capot noir et les 2 vis de réglage sont sur le côté.",
+  "date": "30/10/2026",
+  "lieu": "Crèche",
+  "categorieId": "bat",
+  "statut": "termine"
+ },
+ {
+  "titre": "Fermer le radiateur vestiaire",
+  "date": "30/10/2026",
+  "lieu": "Cantine",
+  "categorieId": "bat",
+  "statut": "termine"
+ },
+ {
+  "titre": "Réglage du portillon côté cours",
+  "date": "30/10/2026",
+  "lieu": "Ecole élémentaire",
+  "categorieId": "bat",
+  "statut": "termine"
+ },
+ {
+  "titre": "Ponçage des poteaux autour du tunnel cours",
+  "date": "30/10/2026",
+  "lieu": "Ecole élémentaire",
+  "categorieId": "div",
+  "statut": "termine"
+ },
+ {
+  "titre": "Controle ouverture/fermeture des portails avant rentrée scol.",
+  "date": "30/10/2026",
+  "lieu": "Ecole élémentaire",
+  "categorieId": "bat",
+  "statut": "termine"
+ },
+ {
+  "titre": "SAVFIMA : Mèches bois diamètre 14 + serrure 3 points porte salle poly (face à la cantine) + aimants + Mastic noir extéri",
+  "date": "22/10/2026",
+  "lieu": "",
+  "categorieId": "bat",
+  "statut": "termine",
+  "observations": "Courses Délégation Assistant Prévention (Création"
+ },
+ {
+  "titre": "Réunion DUERP à 14h30 Avec Mike",
+  "date": "22/10/2026",
+  "lieu": "",
+  "categorieId": "div",
+  "statut": "termine",
+  "observations": "DUERP) — Fait par Module électronique HS. Robinet — Mathias"
+ },
+ {
+  "titre": "La chasse d'eau urinoir ne fonctionne toujours pas",
+  "date": "22/10/2026",
+  "lieu": "Salle des fêtes",
+  "categorieId": "plo",
+  "statut": "termine",
+  "observations": "commandé le 19/10"
+ },
+ {
+  "titre": "WC du haut préau, garçon fuite, evac urinoir de droite cassé",
+  "date": "22/10/2026",
+  "lieu": "Ecole élémentaire",
+  "categorieId": "plo",
+  "statut": "termine",
+  "observations": "Attention faire — coupure d'eau générale à"
+ },
+ {
+  "titre": "Réunion, mise en service chaudière et salle des fêtes",
+  "date": "21/10/2026",
+  "lieu": "Salle des fêtes",
+  "categorieId": "evt",
+  "statut": "termine"
+ },
+ {
+  "titre": "Vérifier serrure salle polyvalente",
+  "date": "21/10/2026",
+  "lieu": "Ecole élémentaire",
+  "categorieId": "bat",
+  "statut": "termine",
+  "observations": "Prendre l'ancienne serrure et aller à la SAVFIMA Pour commander le même modèle"
+ },
+ {
+  "titre": "CEDEO: Acheter Robinet infrarouge à peiller urinoir. Salle des fêtes",
+  "date": "20/10/2026",
+  "lieu": "",
+  "categorieId": "plo",
+  "statut": "termine",
+  "observations": "Courses"
+ },
+ {
+  "titre": "SAVFIMA: Remettre des rondelles sur les charnières porte d'entrée classe 12",
+  "date": "20/10/2026",
+  "lieu": "",
+  "categorieId": "bat",
+  "statut": "termine",
+  "observations": "Courses"
+ },
+ {
+  "titre": "Il manquerait une prise Internet avec des multiprises pour alimenter la télé, un peu comme dans la classe 8 La porte au fond du couloir à gauche du chalet,",
+  "date": "20/10/2026",
+  "lieu": "Ecole maternelle",
+  "categorieId": "ecl",
+  "statut": "termine",
+  "observations": "Travaux du mercredi après-midi"
+ },
+ {
+  "titre": "coince en position fermé",
+  "date": "20/10/2026",
+  "lieu": "Ecole maternelle",
+  "categorieId": "div",
+  "statut": "termine"
+ },
+ {
+  "titre": "Commander robinet à CEDEO",
+  "date": "19/10/2026",
+  "lieu": "",
+  "categorieId": "plo",
+  "statut": "termine",
+  "observations": "Courses"
+ },
+ {
+  "titre": "Classe 14: Remettre un crochet pour maintenir la porte de secours ouverte.",
+  "date": "19/10/2026",
+  "lieu": "",
+  "categorieId": "bat",
+  "statut": "termine",
+  "observations": "enfants l'anneau au mur en fait, il y la possibilité de fixer crochet dans le"
+ },
+ {
+  "titre": "Classe 12 : mieux accrocher les rideaux Faire un point sur les travaux de l'école suit aux",
+  "date": "19/10/2026",
+  "lieu": "Ecole élémentaire",
+  "categorieId": "bat",
+  "statut": "termine",
+  "observations": "sur la"
+ },
+ {
+  "titre": "demandes du directeur",
+  "date": "19/10/2026",
+  "lieu": "Ecole élémentaire",
+  "categorieId": "div",
+  "statut": "termine"
+ },
+ {
+  "titre": "Classe 12 : l'armoire côté court s'est cassé sous l'excédent de poids à l'intérieur.",
+  "date": "19/10/2026",
+  "lieu": "Ecole élémentaire",
+  "categorieId": "div",
+  "statut": "termine"
+ },
+ {
+  "titre": "Balayer trottoir suite à voiture qui a quitté la route, rond point des oliviers",
+  "date": "19/10/2026",
+  "lieu": "Voirie",
+  "categorieId": "voi",
+  "statut": "termine"
+ },
+ {
+  "titre": "Reprendre poubelle derrière CIJ( pb fixation goupille)",
+  "date": "16/10/2026",
+  "lieu": "CIJ",
+  "categorieId": "pro",
+  "statut": "termine"
+ },
+ {
+  "titre": "Vérifier le portillon mater : La clé coince d'un côté",
+  "date": "16/10/2026",
+  "lieu": "Ecole maternelle",
+  "categorieId": "bat",
+  "statut": "termine"
+ },
+ {
+  "titre": "Distribution boîtes aux lettres",
+  "date": "15/10/2026",
+  "lieu": "CIJ",
+  "categorieId": "div",
+  "statut": "termine"
+ },
+ {
+  "titre": "Matinée \"boîtage\"",
+  "date": "15/10/2026",
+  "lieu": "Voirie",
+  "categorieId": "voi",
+  "statut": "termine"
+ },
+ {
+  "titre": "matinée prévention",
+  "date": "14/10/2026",
+  "lieu": "Maison M",
+  "categorieId": "div",
+  "statut": "termine",
+  "observations": "Délégation Assistant Prévention (Création DUERP)"
+ },
+ {
+  "titre": "Préfa 11 : interrupteur VV sailli à changer",
+  "date": "14/10/2026",
+  "lieu": "Ecole élémentaire",
+  "categorieId": "ecl",
+  "statut": "termine",
+  "observations": "Travaux du mercredi après-midi — A acheter"
+ },
+ {
+  "titre": "Changer filtre charbon hotte tisanerie",
+  "date": "14/10/2026",
+  "lieu": "Ecole élémentaire",
+  "categorieId": "div",
+  "statut": "termine"
+ },
+ {
+  "titre": "Remplacer la poignée de porte dans les wc fille préau du haut",
+  "date": "14/10/2026",
+  "lieu": "Ecole élémentaire",
+  "categorieId": "plo",
+  "statut": "termine"
+ },
+ {
+  "titre": "Chargement barrière pour St Jean",
+  "date": "13/10/2026",
+  "lieu": "",
+  "categorieId": "voi",
+  "statut": "termine",
+  "observations": "Manutention"
+ },
+ {
+  "titre": "Déposer les ardoises grillages qui sont cassé, risque coupure des doigts pour les enfants",
+  "date": "13/10/2026",
+  "lieu": "Ecole maternelle",
+  "categorieId": "div",
+  "statut": "termine"
+ },
+ {
+  "titre": "Fenêtre des WC mairie en bas condamné a remetre en service",
+  "date": "13/10/2026",
+  "lieu": "Mairie",
+  "categorieId": "plo",
+  "statut": "termine",
+  "observations": "Une ouverture fermeture de la fenêtre a été achetée à Savfima."
+ },
+ {
+  "titre": "Vérifier si la nouvelle copie de clé du club house fonctionne",
+  "date": "13/10/2026",
+  "lieu": "Stade",
+  "categorieId": "bat",
+  "statut": "termine"
+ },
+ {
+  "titre": "Installer un éclairage dans les wc et dans la chaufferie de l'ancienne bibliothèque",
+  "date": "12/10/2026",
+  "lieu": "Ancienne bibliothèque",
+  "categorieId": "plo",
+  "statut": "termine"
+ },
+ {
+  "titre": "installer boite a clé ancienne biblio",
+  "date": "12/10/2026",
+  "lieu": "Ancienne bibliothèque",
+  "categorieId": "bat",
+  "statut": "termine"
+ },
+ {
+  "titre": "livrer 3 troncs pour service anim",
+  "date": "12/10/2026",
+  "lieu": "Ecole élémentaire",
+  "categorieId": "man",
+  "statut": "termine"
+ },
+ {
+  "titre": "Réparation grillage cours de tennis",
+  "date": "12/10/2026",
+  "lieu": "Terrain tennis couvert",
+  "categorieId": "esp",
+  "statut": "termine"
+ },
+ {
+  "titre": "Formation SST",
+  "date": "09/10/2026",
+  "lieu": "",
+  "categorieId": "div",
+  "statut": "termine"
+ },
+ {
+  "titre": "Formation SST",
+  "date": "08/10/2026",
+  "lieu": "",
+  "categorieId": "div",
+  "statut": "termine"
+ },
+ {
+  "titre": "Matinée Prévention (création DUERP) Fuite chasse eau des WC adultes qui se trouvent",
+  "date": "07/10/2026",
+  "lieu": "",
+  "categorieId": "plo",
+  "statut": "termine",
+  "observations": "Délégation Assistant Prévention (Création DUERP) Travaux du mercredi"
+ },
+ {
+  "titre": "dans les petits WC mater face à la tisannerie",
+  "date": "07/10/2026",
+  "lieu": "Ecole maternelle",
+  "categorieId": "plo",
+  "statut": "termine",
+  "observations": "après-midi — Vu, il faut changer le mécanisme"
+ },
+ {
+  "titre": "Fuite dans la cuvette des wc adultes qui se trouvent dans les petits wc mater face à la tisanerie. Fuite de la chasse, dans la cuvette",
+  "date": "07/10/2026",
+  "lieu": "Ecole maternelle",
+  "categorieId": "plo",
+  "statut": "termine",
+  "observations": "Travaux du mercredi après-midi"
+ },
+ {
+  "titre": "Changement flitre hotte aspirante Tisanerie",
+  "date": "07/10/2026",
+  "lieu": "Ecole maternelle",
+  "categorieId": "div",
+  "statut": "termine"
+ },
+ {
+  "titre": "Chez TECNOMAT : Enduit de rebouchage + interrupteur sailli pour classe algéco + plaque plexi pour mater + mousseur femelle Devis chez CEDEO : 2 robinets Presto (à faire",
+  "date": "06/10/2026",
+  "lieu": "",
+  "categorieId": "plo",
+  "statut": "termine",
+  "observations": "Courses"
+ },
+ {
+  "titre": "valider)",
+  "date": "06/10/2026",
+  "lieu": "",
+  "categorieId": "div",
+  "statut": "termine",
+  "observations": "Courses"
+ },
+ {
+  "titre": "Chez SAVFIMA: 1 boite à clé à code + 1 ouverture de fenetre battante wc mairie + 2 anti-pinces doigts + Charnière portes Assos",
+  "date": "06/10/2026",
+  "lieu": "",
+  "categorieId": "plo",
+  "statut": "termine",
+  "observations": "Courses"
+ },
+ {
+  "titre": "Réunion SDEGH à 16h",
+  "date": "06/10/2026",
+  "lieu": "Mairie",
+  "categorieId": "div",
+  "statut": "termine",
+  "observations": "Réunion Ext Service Technique"
+ },
+ {
+  "titre": "Changer la mousseur verstière arbitre",
+  "date": "06/10/2026",
+  "lieu": "Stade",
+  "categorieId": "div",
+  "statut": "termine"
+ },
+ {
+  "titre": "matinée ramassage des encombrants",
+  "date": "05/10/2026",
+  "lieu": "Voirie",
+  "categorieId": "voi",
+  "statut": "termine",
+  "observations": "Manutention"
+ },
+ {
+  "titre": "Après midi démontage des 2 chapiteaux 5x8",
+  "date": "05/10/2026",
+  "lieu": "",
+  "categorieId": "evt",
+  "statut": "termine",
+  "observations": "Manutention"
+ },
+ {
+  "titre": "Poignee porte sortie de secours salle brener à refixer",
+  "date": "05/10/2026",
+  "lieu": "Salle des fêtes",
+  "categorieId": "evt",
+  "statut": "termine"
+ },
+ {
+  "titre": "Déposer deux barrières sur le parvis de l'école et y accrocher l'arrêté municipal",
+  "date": "02/10/2026",
+  "lieu": "Voirie",
+  "categorieId": "voi",
+  "statut": "termine",
+  "observations": "Manutention"
+ },
+ {
+  "titre": "Vérifier, porte donnant vers l'extérieur premier étage mairie",
+  "date": "02/10/2026",
+  "lieu": "Mairie",
+  "categorieId": "bat",
+  "statut": "termine"
+ },
+ {
+  "titre": "Préparation évènement. Matinée à disposition de l'organisateur, Aide de mise en place barrière, côté chapiteau, nettoyage, accroche banderole",
+  "date": "02/10/2026",
+  "lieu": "Salle des fêtes",
+  "categorieId": "voi",
+  "statut": "termine"
+ },
+ {
+  "titre": "Mise en place panneau sur barrière",
+  "date": "02/10/2026",
+  "lieu": "Salle des fêtes",
+  "categorieId": "voi",
+  "statut": "termine"
+ },
+ {
+  "titre": "PC à refixer salle van gogh",
+  "date": "02/10/2026",
+  "lieu": "Salle des fêtes",
+  "categorieId": "evt",
+  "statut": "termine"
+ },
+ {
+  "titre": "WC elementaire cours du bas garçon 3 urinoirs et lavabo à vérifier",
+  "date": "01/10/2026",
+  "lieu": "Ecole élémentaire",
+  "categorieId": "plo",
+  "statut": "termine"
+ },
+ {
+  "titre": "Installer 2 arrêts de porte",
+  "date": "01/10/2026",
+  "lieu": "Maison Assos",
+  "categorieId": "bat",
+  "statut": "termine"
+ },
+ {
+  "titre": "Mesurer la dimension du tableau dans le SAS",
+  "date": "01/10/2026",
+  "lieu": "Maison Assos",
+  "categorieId": "div",
+  "statut": "termine"
+ },
+ {
+  "titre": "Eau d'un urinoir, qui ne coule plus d'aller dans les WC hommes. Possibilité pile du capteur hs",
+  "date": "01/10/2026",
+  "lieu": "Salle des fêtes",
+  "categorieId": "plo",
+  "statut": "termine"
+ },
+ {
+  "titre": "Matinée Prévention (création DUERP)",
+  "date": "30/09/2026",
+  "lieu": "Maison M",
+  "categorieId": "div",
+  "statut": "termine",
+  "observations": "Délégation Assistant Prévention (Création DUERP) Travaux du mercredi — Pas de chaises en stock ni — n'y a pas de chaise"
+ },
+ {
+  "titre": "Classe 7 souhaite 5 chaises moyennes",
+  "date": "30/09/2026",
+  "lieu": "Ecole maternelle",
+  "categorieId": "div",
+  "statut": "termine",
+  "observations": "après-midi Travaux du mercredi — d'étagères — disponible un Au service"
+ },
+ {
+  "titre": "Baisser table ovale 1 crant classe 7",
+  "date": "30/09/2026",
+  "lieu": "Ecole maternelle",
+  "categorieId": "div",
+  "statut": "termine",
+  "observations": "après-midi"
+ },
+ {
+  "titre": "WC Garçon du bas: Création d'une évacuation des urinoirs vers le tuyau PVC diamètre 100",
+  "date": "30/09/2026",
+  "lieu": "Ecole élémentaire",
+  "categorieId": "plo",
+  "statut": "termine"
+ },
+ {
+  "titre": "Finir de sortir les grilles d'exposition et avec ces grilles, cloisonner la salle Brener en 2",
+  "date": "30/09/2026",
+  "lieu": "Salle des fêtes",
+  "categorieId": "evt",
+  "statut": "termine"
+ },
+ {
+  "titre": "Déposer Brumisateur installé sur Parvis",
+  "date": "30/09/2026",
+  "lieu": "Salle des fêtes",
+  "categorieId": "evt",
+  "statut": "termine"
+ },
+ {
+  "titre": "Rapatrier les socles bois à la crèche",
+  "date": "29/09/2026",
+  "lieu": "Maison M",
+  "categorieId": "div",
+  "statut": "termine"
+ },
+ {
+  "titre": "Participer montage 2 chapiteaux 8x5",
+  "date": "29/09/2026",
+  "lieu": "Salle des fêtes",
+  "categorieId": "evt",
+  "statut": "termine"
+ },
+ {
+  "titre": "Vérifier coffret élec devant salle des fêtes au milieu de la place",
+  "date": "29/09/2026",
+  "lieu": "Salle des fêtes",
+  "categorieId": "evt",
+  "statut": "termine"
+ },
+ {
+  "titre": "Faire tournée et rentrer tous les conteneurs vert",
+  "date": "29/09/2026",
+  "lieu": "Voirie",
+  "categorieId": "voi",
+  "statut": "termine"
+ },
+ {
+  "titre": "repositionner les 2 rideaux jaune (les plus haut) salle cuisine après lavage",
+  "date": "28/09/2026",
+  "lieu": "Cantine",
+  "categorieId": "pro",
+  "statut": "termine"
+ },
+ {
+  "titre": "Suite, à intrusion de la maison à côté de la mairie nettoyage du verre securisation des lieux fermetures des volets",
+  "date": "28/09/2026",
+  "lieu": "Maison vide à côté de la mairie",
+  "categorieId": "pro",
+  "statut": "termine"
+ },
+ {
+  "titre": "Sécurisation des 2 volets Sud avec euh une barre anti-intrusion de la maison à côté de la mairie",
+  "date": "28/09/2026",
+  "lieu": "Maison vide à côté de la mairie",
+  "categorieId": "bat",
+  "statut": "termine"
+ },
+ {
+  "titre": "Matinée Voirie seul + Sortir tous les Containers",
+  "date": "28/09/2026",
+  "lieu": "Voirie",
+  "categorieId": "voi",
+  "statut": "termine"
+ },
+ {
+  "titre": "Récupérer les clés de l'école",
+  "date": "25/09/2026",
+  "lieu": "Ecole élémentaire",
+  "categorieId": "man",
+  "statut": "termine"
+ },
+ {
+  "titre": "Préparation réception tribunes, porter 2 palettes Maison M",
+  "date": "25/09/2026",
+  "lieu": "Maison M",
+  "categorieId": "bat",
+  "statut": "termine",
+  "observations": "Manutention"
+ },
+ {
+  "titre": "Aide Chargement / Déchargement cuve pour tracteur",
+  "date": "25/09/2026",
+  "lieu": "Stade",
+  "categorieId": "mat",
+  "statut": "termine",
+  "observations": "Manutention"
+ },
+ {
+  "titre": "Accompagnement de l'organisateur pour un point électrique",
+  "date": "25/09/2026",
+  "lieu": "Parc Maison M",
+  "categorieId": "ecl",
+  "statut": "termine"
+ },
+ {
+  "titre": "pile robinet à changer",
+  "date": "25/09/2026",
+  "lieu": "Crèche",
+  "categorieId": "plo",
+  "statut": "termine"
+ },
+ {
+  "titre": "Tisanerie: Prévoir arrêt de porte",
+  "date": "25/09/2026",
+  "lieu": "Ecole maternelle",
+  "categorieId": "bat",
+  "statut": "termine",
+  "observations": "a acheter"
+ },
+ {
+  "titre": "Réunion DUERP avec Mike et Sophie",
+  "date": "25/09/2026",
+  "lieu": "Mairie",
+  "categorieId": "div",
+  "statut": "termine"
+ },
+ {
+  "titre": "Panneau stop (rappel) manquant proche clinique",
+  "date": "25/09/2026",
+  "lieu": "Voirie",
+  "categorieId": "voi",
+  "statut": "termine"
+ },
+ {
+  "titre": "Accueil à 11h30 d'un intervenant (analyse structures plafonds)",
+  "date": "24/09/2026",
+  "lieu": "Ecole élémentaire",
+  "categorieId": "bat",
+  "statut": "termine"
+ },
+ {
+  "titre": "Rangement des deux conteneurs",
+  "date": "24/09/2026",
+  "lieu": "Atelier",
+  "categorieId": "man",
+  "statut": "termine",
+  "observations": "Manutention — La guirlande du cheval cheval, La protection — positionnée à l'arrière fait contact avec le un courant de fuite se crée. se déclenche"
+ },
+ {
+  "titre": "déposer brumisateurs",
+  "date": "24/09/2026",
+  "lieu": "Parc Maison M",
+  "categorieId": "div",
+  "statut": "termine"
+ },
+ {
+  "titre": "Rassembler les brumisateurs et les ranger",
+  "date": "23/09/2026",
+  "lieu": "Ecole élémentaire",
+  "categorieId": "man",
+  "statut": "termine"
+ },
+ {
+  "titre": "Etagère en train de tomber car tordu par le poids des produits",
+  "date": "23/09/2026",
+  "lieu": "Cantine",
+  "categorieId": "bat",
+  "statut": "termine"
+ },
+ {
+  "titre": "Anti-pince doigts à installer",
+  "date": "23/09/2026",
+  "lieu": "Cantine",
+  "categorieId": "div",
+  "statut": "termine"
+ },
+ {
+  "titre": "2e lavabo boucher en entrant dans les grands WC",
+  "date": "23/09/2026",
+  "lieu": "Ecole maternelle",
+  "categorieId": "plo",
+  "statut": "termine"
+ },
+ {
+  "titre": "Manque peut-être mousseur, salle van gogh",
+  "date": "23/09/2026",
+  "lieu": "Salle des fêtes",
+  "categorieId": "evt",
+  "statut": "termine",
+  "observations": "✅ acheté"
+ },
+ {
+  "titre": "Ramener Tableau élec à Pechbonieu mardi 22 sept en début d'après-midi",
+  "date": "22/09/2026",
+  "lieu": "",
+  "categorieId": "ecl",
+  "statut": "termine",
+  "observations": "Cheval Métal (Montberon fait son cirque) du 19 sept 2026"
+ },
+ {
+  "titre": "Rentrer la tableau du cheval et déposer la rallonge Évacuer armoire (en entrant à droite) dans bureau",
+  "date": "22/09/2026",
+  "lieu": "",
+  "categorieId": "div",
+  "statut": "termine",
+  "observations": "Cheval Métal (Montberon fait son cirque) du 19 sept 2026"
+ },
+ {
+  "titre": "direct maternelle classe 7 demande une cloison pour séparer le coin",
+  "date": "22/09/2026",
+  "lieu": "Ecole maternelle",
+  "categorieId": "bat",
+  "statut": "termine",
+  "observations": "par la"
+ },
+ {
+  "titre": "lecture l=1.5m h=1m",
+  "date": "22/09/2026",
+  "lieu": "Ecole maternelle",
+  "categorieId": "div",
+  "statut": "termine"
+ },
+ {
+  "titre": "Passer voir maîtresse classe 7 pour faire un point à sa demande",
+  "date": "22/09/2026",
+  "lieu": "Ecole maternelle",
+  "categorieId": "div",
+  "statut": "termine",
+  "observations": "Remplacement — serrure"
+ },
+ {
+  "titre": "Resserrer la visserie porte extérieur classe six",
+  "date": "22/09/2026",
+  "lieu": "Ecole maternelle",
+  "categorieId": "bat",
+  "statut": "termine"
+ },
+ {
+  "titre": "Fabrication goupille pour lâcher les quatre panneaux caisses cheval métal en même temps",
+  "date": "18/09/2026",
+  "lieu": "Parc Maison M",
+  "categorieId": "voi",
+  "statut": "termine",
+  "observations": "Cheval Métal (Montberon fait son cirque) du 19 sept 2026"
+ },
+ {
+  "titre": "Fabrication quatre pieds pour maintenir cordage autour de la caisse cheval métal Fabrication de quatre grappins pour tirer la caisse",
+  "date": "17/09/2026",
+  "lieu": "Parc Maison M",
+  "categorieId": "div",
+  "statut": "termine",
+  "observations": "Cheval Métal (Montberon fait son cirque) du 19 sept 2026 Cheval Métal"
+ },
+ {
+  "titre": "pour le cheval métal",
+  "date": "17/09/2026",
+  "lieu": "Parc Maison M",
+  "categorieId": "div",
+  "statut": "termine",
+  "observations": "(Montberon fait son cirque) du 19 sept 2026"
+ },
+ {
+  "titre": "Vérifier porte de la crèche",
+  "date": "17/09/2026",
+  "lieu": "Crèche",
+  "categorieId": "bat",
+  "statut": "termine"
+ },
+ {
+  "titre": "Courses pour achat cordes, mousseur, grapin pour evenement cheval métal, colle à chaud pour Sophie",
+  "date": "16/09/2026",
+  "lieu": "",
+  "categorieId": "div",
+  "statut": "termine",
+  "observations": "Courses"
+ },
+ {
+  "titre": "Remonter la télé classe six",
+  "date": "16/09/2026",
+  "lieu": "Ecole maternelle",
+  "categorieId": "div",
+  "statut": "termine"
+ },
+ {
+  "titre": "Refixer une poignée de porte intérieure au chalet",
+  "date": "16/09/2026",
+  "lieu": "Ecole maternelle",
+  "categorieId": "bat",
+  "statut": "termine"
+ },
+ {
+  "titre": "Raboter les deux portes intérieures du chalet. Elles frottent au sol",
+  "date": "16/09/2026",
+  "lieu": "Ecole maternelle",
+  "categorieId": "bat",
+  "statut": "termine",
+  "observations": "ne constate"
+ },
+ {
+  "titre": "urinoir bouché wc public Goutières bouché Retirer rubalise autour du cheval métal et ajouter",
+  "date": "16/09/2026",
+  "lieu": "Maison M",
+  "categorieId": "plo",
+  "statut": "termine",
+  "observations": "Cheval Métal — à voir avec"
+ },
+ {
+  "titre": "cordages",
+  "date": "15/09/2026",
+  "lieu": "Parc Maison M",
+  "categorieId": "div",
+  "statut": "termine",
+  "observations": "(Montberon fait son cirque) du 19 sept 2026"
+ },
+ {
+  "titre": "Installer 1 arrêts de porte",
+  "date": "15/09/2026",
+  "lieu": "Cantine",
+  "categorieId": "bat",
+  "statut": "termine"
+ },
+ {
+  "titre": "Fuite d'eau sur une climatisation côté piétonnier de la classe 9 Dysfonctionnement d'une clim côté piétonnier de",
+  "date": "15/09/2026",
+  "lieu": "Ecole élémentaire",
+  "categorieId": "plo",
+  "statut": "termine",
+  "observations": "par Nicolas et maitresse de la"
+ },
+ {
+  "titre": "la classe 13",
+  "date": "15/09/2026",
+  "lieu": "Ecole élémentaire",
+  "categorieId": "div",
+  "statut": "termine"
+ },
+ {
+  "titre": "Serrer poignée portail devant mairie",
+  "date": "15/09/2026",
+  "lieu": "Parc Maison M",
+  "categorieId": "bat",
+  "statut": "termine"
+ },
+ {
+  "titre": "Acheter baguette pour réparation du master acheté cool pour sophie, acheter cordage pour cheval métal acheter arrêt de porte pour cuisine et. Maison des assauts",
+  "date": "14/09/2026",
+  "lieu": "",
+  "categorieId": "bat",
+  "statut": "termine",
+  "observations": "Courses"
+ },
+ {
+  "titre": "Évacuer vieux PC la tour et l'imprimante. Dans le bureau direction",
+  "date": "14/09/2026",
+  "lieu": "Ecole maternelle",
+  "categorieId": "div",
+  "statut": "termine"
+ },
+ {
+  "titre": "préparation Caisse cheval métal",
+  "date": "11/09/2026",
+  "lieu": "Parc Maison M",
+  "categorieId": "div",
+  "statut": "termine",
+  "observations": "Cheval Métal (Montberon fait son cirque) du 19 sept 2026"
+ },
+ {
+  "titre": "Fuite sur une alimentation en eau d'une cuvette dans les grands wc mater, cuvette neutralisé par sac poubelle",
+  "date": "11/09/2026",
+  "lieu": "Ecole maternelle",
+  "categorieId": "plo",
+  "statut": "termine"
+ },
+ {
+  "titre": "Démontage et rangement Plancher 25m2",
+  "date": "11/09/2026",
+  "lieu": "Maison Assos",
+  "categorieId": "man",
+  "statut": "termine"
+ },
+ {
+  "titre": "Manutention tables chaises",
+  "date": "11/09/2026",
+  "lieu": "Maison M",
+  "categorieId": "man",
+  "statut": "termine"
+ },
+ {
+  "titre": "Réception et mise en place du cheval métal",
+  "date": "11/09/2026",
+  "lieu": "Parc Maison M",
+  "categorieId": "div",
+  "statut": "termine"
+ },
+ {
+  "titre": "déposer les 2 rideaux jaune (les plus haut) salle cuisine pour lava",
+  "date": "10/09/2026",
+  "lieu": "Cantine",
+  "categorieId": "bat",
+  "statut": "termine"
+ },
+ {
+  "titre": "Reprendre contreplaqué BCD = mini théatre marrionnettes en médium cassé, à réparer",
+  "date": "10/09/2026",
+  "lieu": "Ecole élémentaire",
+  "categorieId": "div",
+  "statut": "termine"
+ },
+ {
+  "titre": "Les WC du bas école élémentaire sont bouchés",
+  "date": "10/09/2026",
+  "lieu": "Ecole élémentaire",
+  "categorieId": "plo",
+  "statut": "termine"
+ },
+ {
+  "titre": "Signalement: la protection mousse verte poteau préau est en train de se détacher",
+  "date": "10/09/2026",
+  "lieu": "Ecole maternelle",
+  "categorieId": "div",
+  "statut": "termine"
+ },
+ {
+  "titre": "Réparer la fuite de toilette en entrant à droite",
+  "date": "10/09/2026",
+  "lieu": "Ecole maternelle",
+  "categorieId": "plo",
+  "statut": "termine"
+ },
+ {
+  "titre": "Deux meubles dînettes à monter dans entrée",
+  "date": "09/09/2026",
+  "lieu": "Ecole maternelle",
+  "categorieId": "bat",
+  "statut": "termine"
+ },
+ {
+  "titre": "Montage de deux cuisines d'extérieur",
+  "date": "09/09/2026",
+  "lieu": "Ecole maternelle",
+  "categorieId": "div",
+  "statut": "termine"
+ },
+ {
+  "titre": "Recoler protection au poteau préau",
+  "date": "09/09/2026",
+  "lieu": "Ecole maternelle",
+  "categorieId": "div",
+  "statut": "termine"
+ },
+ {
+  "titre": "La directrice souhaite des barrières amovible ou fixe avec portillon (A valider ou pas par un responsable)",
+  "date": "08/09/2026",
+  "lieu": "Ecole maternelle",
+  "categorieId": "voi",
+  "statut": "termine",
+  "observations": "par des techniques"
+ },
+ {
+  "titre": "Fabriquer 4 panneaux bois 4m x 4m caisse pour \"cheval\"",
+  "date": "08/09/2026",
+  "lieu": "Maison M",
+  "categorieId": "voi",
+  "statut": "termine"
+ },
+ {
+  "titre": "acheter contre olaqué et planche de coffrage pour fabriquer caisse dh \"Cheval\"",
+  "date": "07/09/2026",
+  "lieu": "Maison M",
+  "categorieId": "div",
+  "statut": "termine",
+  "observations": "Courses"
+ },
+ {
+  "titre": "Monter 2 meubles 9 portes qui est au CIJ puis livrer à l'école",
+  "date": "04/09/2026",
+  "lieu": "Ecole maternelle",
+  "categorieId": "man",
+  "statut": "termine"
+ },
+ {
+  "titre": "Monter plancher bois 25m2 terrain de pétanque",
+  "date": "04/09/2026",
+  "lieu": "Maison Assos",
+  "categorieId": "esp",
+  "statut": "termine"
+ },
+ {
+  "titre": "Porte coincé cuisine, gonds arrachés",
+  "date": "03/09/2026",
+  "lieu": "Cantine",
+  "categorieId": "bat",
+  "statut": "termine"
+ },
+ {
+  "titre": "Réparation a côté fort classe quatorze baguette entre poutre-bois qui dépasse",
+  "date": "03/09/2026",
+  "lieu": "Ecole maternelle",
+  "categorieId": "div",
+  "statut": "termine"
+ },
+ {
+  "titre": "Portail du stade à nouveau vandalisé la poignée tourne dans le vide",
+  "date": "03/09/2026",
+  "lieu": "Stade",
+  "categorieId": "bat",
+  "statut": "termine"
+ },
+ {
+  "titre": "A coté classe 1, le bureau, la serrure coince",
+  "date": "02/09/2026",
+  "lieu": "Ecole élémentaire",
+  "categorieId": "bat",
+  "statut": "termine"
+ },
+ {
+  "titre": "Voir pour bloquer les deux portes du tableau préau maternel",
+  "date": "02/09/2026",
+  "lieu": "Ecole maternelle",
+  "categorieId": "bat",
+  "statut": "termine"
+ },
+ {
+  "titre": "Retendre la banderole devant l'école",
+  "date": "01/09/2026",
+  "lieu": "Ecole élémentaire",
+  "categorieId": "div",
+  "statut": "termine"
+ },
+ {
+  "titre": "Porte accès tgbt ne ferme pas à clé",
+  "date": "01/09/2026",
+  "lieu": "Ecole élémentaire",
+  "categorieId": "bat",
+  "statut": "termine"
+ },
+ {
+  "titre": "sonnette HS",
+  "date": "01/09/2026",
+  "lieu": "Ecole maternelle",
+  "categorieId": "div",
+  "statut": "termine"
+ },
+ {
+  "titre": "Vérifier plancher entrée dernier algéco fléchie sous les pieds",
+  "date": "01/09/2026",
+  "lieu": "Ecole maternelle",
+  "categorieId": "bat",
+  "statut": "termine"
+ },
+ {
+  "titre": "porte entree assos coincé",
+  "date": "01/09/2026",
+  "lieu": "Maison Assos",
+  "categorieId": "bat",
+  "statut": "termine"
+ },
+ {
+  "titre": "Déballer palette mobilier devant CIJ et ranger dans CIJ",
+  "date": "31/08/2026",
+  "lieu": "CIJ, Ecole maternelle",
+  "categorieId": "man",
+  "statut": "termine",
+  "observations": "Manutention"
+ },
+ {
+  "titre": "Panneau bois a fixé sous tableau classe 8",
+  "date": "31/08/2026",
+  "lieu": "Ecole maternelle",
+  "categorieId": "voi",
+  "statut": "termine"
+ },
+ {
+  "titre": "meuble a monter classe 8",
+  "date": "31/08/2026",
+  "lieu": "Ecole maternelle",
+  "categorieId": "bat",
+  "statut": "termine"
+ },
+ {
+  "titre": "Déplacer armoire en classe préfa 11 puis monter les pieds reçus",
+  "date": "31/08/2026",
+  "lieu": "Ecole maternelle",
+  "categorieId": "man",
+  "statut": "termine"
+ },
+ {
+  "titre": "Mobilier à enlever couloir devant classe 8",
+  "date": "31/08/2026",
+  "lieu": "Ecole maternelle",
+  "categorieId": "div",
+  "statut": "termine"
+ },
+ {
+  "titre": "Déplacement armoire classe 6 à bureau direction",
+  "date": "31/08/2026",
+  "lieu": "Ecole maternelle",
+  "categorieId": "div",
+  "statut": "termine"
+ },
+ {
+  "titre": "aide au déchargement mobilier de prêt",
+  "date": "31/08/2026",
+  "lieu": "Maison M",
+  "categorieId": "div",
+  "statut": "termine"
+ },
+ {
+  "titre": "Classe 8 : Passer une goulotte pour passer fil Wi-Fi pour tableau interactif",
+  "date": "13/08/2026",
+  "lieu": "Ecole maternelle",
+  "categorieId": "div",
+  "statut": "termine",
+  "observations": "acheter un répartir routeur blocs prises par courant porteur — y a une autre technique"
+ },
+ {
+  "titre": "Changer ampoule local rangement Fred astaire",
+  "date": "13/08/2026",
+  "lieu": "Salle des fêtes",
+  "categorieId": "ecl",
+  "statut": "termine",
+  "observations": "Hervé qui l'ampoule"
+ },
+ {
+  "titre": "Achat Casto L'Union",
+  "date": "12/08/2026",
+  "lieu": "",
+  "categorieId": "div",
+  "statut": "termine",
+  "observations": "Courses"
+ },
+ {
+  "titre": "Poignée, dévisée à revisser mais il faut démonter la fixation du store pour pouvoir revisser la poignée",
+  "date": "11/08/2026",
+  "lieu": "Ecole élémentaire",
+  "categorieId": "bat",
+  "statut": "termine"
+ },
+ {
+  "titre": "Aller au cimetière pour vérifier si l'intervention se fait correctement",
+  "date": "11/08/2026",
+  "lieu": "Cimetière 3",
+  "categorieId": "div",
+  "statut": "termine"
+ },
+ {
+  "titre": "Aider Sophie pour trous fondation piquets tomates",
+  "date": "11/08/2026",
+  "lieu": "Ecole élémentaire",
+  "categorieId": "div",
+  "statut": "termine"
+ },
+ {
+  "titre": "PC à refixer derriere bar (risque car occupé par enfants)",
+  "date": "11/08/2026",
+  "lieu": "Maison Assos",
+  "categorieId": "div",
+  "statut": "termine"
+ },
+ {
+  "titre": "Il faut que la salle Fred Astaire puisse fermer à clé. Demande de Caro, suite à une location: ponçage de laplaque en face serrure (porte fixe)",
+  "date": "11/08/2026",
+  "lieu": "Salle des fêtes",
+  "categorieId": "evt",
+  "statut": "termine"
+ },
+ {
+  "titre": "Montage des 2 \"MEUBLE DE L'ENSEIGNENT\"",
+  "date": "10/08/2026",
+  "lieu": "Ecole élémentaire",
+  "categorieId": "bat",
+  "statut": "termine"
+ },
+ {
+  "titre": "Boucher trou étage mairie cloison couloir placo",
+  "date": "10/08/2026",
+  "lieu": "Mairie",
+  "categorieId": "bat",
+  "statut": "termine"
+ },
+ {
+  "titre": "Baliser emplacement 3x2m caveau",
+  "date": "07/08/2026",
+  "lieu": "Cimetière 3",
+  "categorieId": "div",
+  "statut": "termine"
+ },
+ {
+  "titre": "Recoler prise de téléphonique bureau jess",
+  "date": "07/08/2026",
+  "lieu": "Mairie",
+  "categorieId": "ecl",
+  "statut": "termine"
+ },
+ {
+  "titre": "Redresser panneau barriere cimetiere",
+  "date": "07/08/2026",
+  "lieu": "Voirie",
+  "categorieId": "voi",
+  "statut": "termine"
+ },
+ {
+  "titre": "Récupérer mobilier et déposer dans container atelier",
+  "date": "06/08/2026",
+  "lieu": "Ecole maternelle",
+  "categorieId": "man",
+  "statut": "termine",
+  "observations": "Travaux d'été"
+ },
+ {
+  "titre": "Verifier porte entrée salle reunion",
+  "date": "06/08/2026",
+  "lieu": "Maison Assos",
+  "categorieId": "bat",
+  "statut": "termine"
+ },
+ {
+  "titre": "Bar maison M à rénover (nest plus plat)",
+  "date": "18/07/2026",
+  "lieu": "Parc Maison M",
+  "categorieId": "div",
+  "statut": "termine",
+  "observations": "par JCR"
+ },
+ {
+  "titre": "Clim à acheter et installer salle des ainés",
+  "date": "01/07/2026",
+  "lieu": "Salle des fêtes",
+  "categorieId": "evt",
+  "statut": "termine",
+  "observations": "Canicule"
+ },
+ {
+  "titre": "Machine a confétits à mettre en dispo dans atelier",
+  "date": "01/07/2026",
+  "lieu": "Atelier",
+  "categorieId": "div",
+  "statut": "termine",
+  "observations": "Manutention"
+ },
+ {
+  "titre": "Regarder table ovale pour ecole",
+  "date": "01/07/2026",
+  "lieu": "Atelier",
+  "categorieId": "voi",
+  "statut": "termine",
+  "observations": "Travaux d'été"
+ },
+ {
+  "titre": "Classe 8 refixer PC qui bougent",
+  "date": "01/07/2026",
+  "lieu": "Ecole maternelle",
+  "categorieId": "div",
+  "statut": "termine",
+  "observations": "Travaux d'été"
+ },
+ {
+  "titre": "Classe 8 Creer 2 équerres porte tapis",
+  "date": "01/07/2026",
+  "lieu": "Ecole maternelle",
+  "categorieId": "bat",
+  "statut": "termine",
+  "observations": "Travaux d'été"
+ },
+ {
+  "titre": "Classe 8 Étagère : 130x25",
+  "date": "01/07/2026",
+  "lieu": "Ecole maternelle",
+  "categorieId": "bat",
+  "statut": "termine",
+  "observations": "Travaux d'été"
+ },
+ {
+  "titre": "Réparer fuite tuyau arrosage maternelle",
+  "date": "01/07/2026",
+  "lieu": "Ecole maternelle",
+  "categorieId": "plo",
+  "statut": "termine",
+  "observations": "Travaux d'été"
+ },
+ {
+  "titre": "Projet placard classe 6",
+  "date": "01/07/2026",
+  "lieu": "Ecole maternelle",
+  "categorieId": "bat",
+  "statut": "termine",
+  "observations": "Travaux d'été"
+ },
+ {
+  "titre": "Colle papier peint",
+  "date": "01/07/2026",
+  "lieu": "Atelier",
+  "categorieId": "div",
+  "statut": "termine"
+ },
+ {
+  "titre": "Souder tondeuse",
+  "date": "01/07/2026",
+  "lieu": "Atelier",
+  "categorieId": "mat",
+  "statut": "termine"
+ },
+ {
+  "titre": "Fabriquer un outil pour dévisser vis bloquée sur broussailleuse",
+  "date": "01/07/2026",
+  "lieu": "Atelier",
+  "categorieId": "mat",
+  "statut": "termine"
+ },
+ {
+  "titre": "Réparer la connexion électrique à l'intérieur de la frontale",
+  "date": "01/07/2026",
+  "lieu": "Atelier",
+  "categorieId": "ecl",
+  "statut": "termine"
+ },
+ {
+  "titre": "Identifier diable \"st montberon\"",
+  "date": "01/07/2026",
+  "lieu": "Atelier",
+  "categorieId": "div",
+  "statut": "termine"
+ },
+ {
+  "titre": "Nettoyer master",
+  "date": "01/07/2026",
+  "lieu": "Atelier",
+  "categorieId": "pro",
+  "statut": "termine"
+ },
+ {
+  "titre": "Ailettes ext cuisine a refixer",
+  "date": "01/07/2026",
+  "lieu": "Cantine",
+  "categorieId": "div",
+  "statut": "termine"
+ },
+ {
+  "titre": "2 Brumisateurs cuisine à installer",
+  "date": "01/07/2026",
+  "lieu": "Cantine",
+  "categorieId": "div",
+  "statut": "termine"
+ },
+ {
+  "titre": "Mardi matin technicien vient voir alarme",
+  "date": "01/07/2026",
+  "lieu": "Cantine",
+  "categorieId": "div",
+  "statut": "termine"
+ },
+ {
+  "titre": "Répa provisoire porte réchau cuisine",
+  "date": "01/07/2026",
+  "lieu": "Cantine",
+  "categorieId": "bat",
+  "statut": "termine"
+ },
+ {
+  "titre": "Roulettes sous 2 poubelles cuisine",
+  "date": "01/07/2026",
+  "lieu": "Cantine",
+  "categorieId": "pro",
+  "statut": "termine"
+ },
+ {
+  "titre": "Plaque plafond cantine a remettre cantine",
+  "date": "01/07/2026",
+  "lieu": "Cantine",
+  "categorieId": "bat",
+  "statut": "termine"
+ },
+ {
+  "titre": "Plonge cantine, devis sonde fait mais pas pri en compte. Pas sur que la panne vienne de la sonde. Bouchonner le LV sur leau froide et brancher sur eau chaude",
+  "date": "01/07/2026",
+  "lieu": "Cantine",
+  "categorieId": "plo",
+  "statut": "termine"
+ },
+ {
+  "titre": "Meche et porte spray",
+  "date": "01/07/2026",
+  "lieu": "Cantine",
+  "categorieId": "bat",
+  "statut": "termine"
+ },
+ {
+  "titre": "Plaque cimetiere 2 a refixer",
+  "date": "01/07/2026",
+  "lieu": "Cimetière 2",
+  "categorieId": "div",
+  "statut": "termine"
+ },
+ {
+  "titre": "Compteur cimetiere fuite",
+  "date": "01/07/2026",
+  "lieu": "Cimetière 2",
+  "categorieId": "plo",
+  "statut": "termine"
+ },
+ {
+  "titre": "Problème électrique ecl ext clubhouse foot",
+  "date": "01/07/2026",
+  "lieu": "Club house Stade",
+  "categorieId": "ecl",
+  "statut": "termine"
+ },
+ {
+  "titre": "Porte ext qui donne sur vestiaire clubhouse foot \"qui deconne\"",
+  "date": "01/07/2026",
+  "lieu": "Club house Stade",
+  "categorieId": "bat",
+  "statut": "termine"
+ },
+ {
+  "titre": "Installer matériel électrique derrière club house tennis. Pour festivité",
+  "date": "01/07/2026",
+  "lieu": "Club house tennis",
+  "categorieId": "ecl",
+  "statut": "termine"
+ },
+ {
+  "titre": "Chauffe eau tennis Commander limiteurs de pression",
+  "date": "01/07/2026",
+  "lieu": "Club house tennis",
+  "categorieId": "div",
+  "statut": "termine"
+ },
+ {
+  "titre": "Récupérer le cadena club house tennis",
+  "date": "01/07/2026",
+  "lieu": "Club house tennis",
+  "categorieId": "man",
+  "statut": "termine"
+ },
+ {
+  "titre": "Robinet tennis",
+  "date": "01/07/2026",
+  "lieu": "Club house tennis",
+  "categorieId": "plo",
+  "statut": "termine"
+ },
+ {
+  "titre": "Machine à laver crèche ne vidange pas",
+  "date": "01/07/2026",
+  "lieu": "Crèche",
+  "categorieId": "div",
+  "statut": "termine"
+ },
+ {
+  "titre": "Wc creche à voir",
+  "date": "01/07/2026",
+  "lieu": "Crèche",
+  "categorieId": "plo",
+  "statut": "termine"
+ },
+ {
+  "titre": "Portail derriere creche a reprendre (ne ferme pas)",
+  "date": "01/07/2026",
+  "lieu": "Crèche",
+  "categorieId": "bat",
+  "statut": "termine"
+ },
+ {
+  "titre": "Installer groom crèche",
+  "date": "01/07/2026",
+  "lieu": "Crèche",
+  "categorieId": "div",
+  "statut": "termine"
+ },
+ {
+  "titre": "Couper une branche qui est en train de tomber sur la cour de la crèche",
+  "date": "01/07/2026",
+  "lieu": "Crèche",
+  "categorieId": "div",
+  "statut": "termine"
+ },
+ {
+  "titre": "Déboucher les regards à la crèche",
+  "date": "01/07/2026",
+  "lieu": "Crèche",
+  "categorieId": "voi",
+  "statut": "termine"
+ },
+ {
+  "titre": "Déposer groom portillon creche",
+  "date": "01/07/2026",
+  "lieu": "Crèche",
+  "categorieId": "bat",
+  "statut": "termine"
+ },
+ {
+  "titre": "Commander groom portillon creche",
+  "date": "01/07/2026",
+  "lieu": "Crèche",
+  "categorieId": "bat",
+  "statut": "termine"
+ },
+ {
+  "titre": "Plaque plafond creche",
+  "date": "01/07/2026",
+  "lieu": "Crèche",
+  "categorieId": "bat",
+  "statut": "termine"
+ },
+ {
+  "titre": "Meuble creche",
+  "date": "01/07/2026",
+  "lieu": "Crèche",
+  "categorieId": "bat",
+  "statut": "termine"
+ },
+ {
+  "titre": "Refixer panneau interdit de fumer semaine entre mairie et école",
+  "date": "01/07/2026",
+  "lieu": "Ecole élémentaire",
+  "categorieId": "voi",
+  "statut": "termine"
+ },
+ {
+  "titre": "Cuvette wc préau à changer",
+  "date": "01/07/2026",
+  "lieu": "Ecole élémentaire",
+  "categorieId": "plo",
+  "statut": "termine"
+ },
+ {
+  "titre": "Serrure wc fille bas",
+  "date": "01/07/2026",
+  "lieu": "Ecole élémentaire",
+  "categorieId": "plo",
+  "statut": "termine"
+ },
+ {
+  "titre": "Ilan de diasclim pour ecole ele clim",
+  "date": "01/07/2026",
+  "lieu": "Ecole élémentaire",
+  "categorieId": "div",
+  "statut": "termine"
+ },
+ {
+  "titre": "Clim prefa 14",
+  "date": "01/07/2026",
+  "lieu": "Ecole élémentaire",
+  "categorieId": "div",
+  "statut": "termine"
+ },
+ {
+  "titre": "Implanter banc école",
+  "date": "01/07/2026",
+  "lieu": "Ecole élémentaire",
+  "categorieId": "bat",
+  "statut": "termine"
+ },
+ {
+  "titre": "Goutiere au dessus du portail école/cuisine",
+  "date": "01/07/2026",
+  "lieu": "Ecole élémentaire",
+  "categorieId": "bat",
+  "statut": "termine"
+ },
+ {
+  "titre": "Classe 1 remonter table",
+  "date": "01/07/2026",
+  "lieu": "Ecole élémentaire",
+  "categorieId": "div",
+  "statut": "termine"
+ },
+ {
+  "titre": "Local stockage ALAE réparer porte évier",
+  "date": "01/07/2026",
+  "lieu": "Ecole élémentaire",
+  "categorieId": "plo",
+  "statut": "termine"
+ },
+ {
+  "titre": "Vérif urinoir garcon bas ecole eau coule pas trop. Réparation trou bouchée",
+  "date": "01/07/2026",
+  "lieu": "Ecole élémentaire",
+  "categorieId": "plo",
+  "statut": "termine"
+ },
+ {
+  "titre": "Portail école (fiche)",
+  "date": "01/07/2026",
+  "lieu": "Ecole élémentaire",
+  "categorieId": "bat",
+  "statut": "termine"
+ },
+ {
+  "titre": "Equerre ecole",
+  "date": "01/07/2026",
+  "lieu": "Ecole élémentaire",
+  "categorieId": "div",
+  "statut": "termine"
+ },
+ {
+  "titre": "Plans evac dans tous les batiments a changer suite a erreur orthographe. 4 Ecole 1 cantine",
+  "date": "01/07/2026",
+  "lieu": "Ecole élémentaire",
+  "categorieId": "div",
+  "statut": "termine"
+ },
+ {
+  "titre": "Peinture porte école",
+  "date": "01/07/2026",
+  "lieu": "Ecole élémentaire",
+  "categorieId": "bat",
+  "statut": "termine"
+ },
+ {
+  "titre": "Corde école voir Kévin",
+  "date": "01/07/2026",
+  "lieu": "Ecole élémentaire",
+  "categorieId": "div",
+  "statut": "termine"
+ },
+ {
+  "titre": "Déplacer tableau preau mater",
+  "date": "01/07/2026",
+  "lieu": "Ecole maternelle",
+  "categorieId": "man",
+  "statut": "termine"
+ },
+ {
+  "titre": "Poser rondelle robinet classe 12",
+  "date": "01/07/2026",
+  "lieu": "Ecole maternelle",
+  "categorieId": "plo",
+  "statut": "termine"
+ },
+ {
+  "titre": "Acheter rondelle robinet",
+  "date": "01/07/2026",
+  "lieu": "Ecole maternelle",
+  "categorieId": "plo",
+  "statut": "termine"
+ },
+ {
+  "titre": "Faire métré + devis étagère école",
+  "date": "01/07/2026",
+  "lieu": "Ecole maternelle",
+  "categorieId": "bat",
+  "statut": "termine"
+ },
+ {
+  "titre": "Ecole sonnette mater hs",
+  "date": "01/07/2026",
+  "lieu": "Ecole maternelle",
+  "categorieId": "div",
+  "statut": "termine"
+ },
+ {
+  "titre": "Wc filles dortoir: plaque de faux plafond à remettre",
+  "date": "01/07/2026",
+  "lieu": "Ecole maternelle",
+  "categorieId": "plo",
+  "statut": "termine"
+ },
+ {
+  "titre": "Renovation du toit Cabanon école",
+  "date": "01/07/2026",
+  "lieu": "Ecole maternelle",
+  "categorieId": "div",
+  "statut": "termine"
+ },
+ {
+  "titre": "Cloison école wc mater (fiche",
+  "date": "01/07/2026",
+  "lieu": "Ecole maternelle",
+  "categorieId": "plo",
+  "statut": "termine"
+ },
+ {
+  "titre": "Ecole mater 2 meubles voir la veille avec elles",
+  "date": "01/07/2026",
+  "lieu": "Ecole maternelle",
+  "categorieId": "bat",
+  "statut": "termine"
+ },
+ {
+  "titre": "2 VMC à changer bureaux école",
+  "date": "01/07/2026",
+  "lieu": "Ecole maternelle, Ecole élémentaire",
+  "categorieId": "bat",
+  "statut": "termine"
+ },
+ {
+  "titre": "Installer film UV porte accueil mairie",
+  "date": "01/07/2026",
+  "lieu": "Mairie",
+  "categorieId": "bat",
+  "statut": "termine"
+ },
+ {
+  "titre": "Installer film UV vitrages mairie",
+  "date": "01/07/2026",
+  "lieu": "Mairie",
+  "categorieId": "div",
+  "statut": "termine"
+ },
+ {
+  "titre": "1 La porte principale de la mairie ne ferme pas",
+  "date": "01/07/2026",
+  "lieu": "Mairie",
+  "categorieId": "bat",
+  "statut": "termine"
+ },
+ {
+  "titre": "Rénover portail maison à côté mairie",
+  "date": "01/07/2026",
+  "lieu": "Mairie",
+  "categorieId": "bat",
+  "statut": "termine"
+ },
+ {
+  "titre": "Déposez à la mairie et monter une urne et un isolard. Salle des conseils",
+  "date": "01/07/2026",
+  "lieu": "Mairie",
+  "categorieId": "div",
+  "statut": "termine"
+ },
+ {
+  "titre": "Stop roue stocké au ST + arret volet + volet frotte au sol",
+  "date": "01/07/2026",
+  "lieu": "Mairie",
+  "categorieId": "bat",
+  "statut": "termine"
+ },
+ {
+  "titre": "Barrière mairie a consilder",
+  "date": "01/07/2026",
+  "lieu": "Mairie",
+  "categorieId": "voi",
+  "statut": "termine"
+ },
+ {
+  "titre": "Porte mairie",
+  "date": "01/07/2026",
+  "lieu": "Mairie",
+  "categorieId": "bat",
+  "statut": "termine"
+ },
+ {
+  "titre": "Verrou panneau affichage",
+  "date": "01/07/2026",
+  "lieu": "Mairie",
+  "categorieId": "voi",
+  "statut": "termine"
+ },
+ {
+  "titre": "Baliser le parking pour la fête locale devant la maison des assos",
+  "date": "01/07/2026",
+  "lieu": "Maison Assos",
+  "categorieId": "evt",
+  "statut": "termine"
+ },
+ {
+  "titre": "2eme porte salle reunion assos",
+  "date": "01/07/2026",
+  "lieu": "Maison Assos",
+  "categorieId": "bat",
+  "statut": "termine"
+ },
+ {
+  "titre": "3 Fenetre maison assos ferme pas.",
+  "date": "01/07/2026",
+  "lieu": "Maison Assos",
+  "categorieId": "bat",
+  "statut": "termine"
+ },
+ {
+  "titre": "Ramener tableau",
+  "date": "01/07/2026",
+  "lieu": "Maison Assos",
+  "categorieId": "div",
+  "statut": "termine"
+ },
+ {
+  "titre": "Maison des assos porte arrière ferme mal exterieure. Reos avec une rondelle, plus réglage charnières",
+  "date": "01/07/2026",
+  "lieu": "Maison Assos",
+  "categorieId": "bat",
+  "statut": "termine"
+ },
+ {
+  "titre": "Plaque euh vmc maison des assos, vestiaires femmes à douches individuelles",
+  "date": "01/07/2026",
+  "lieu": "Maison Assos",
+  "categorieId": "plo",
+  "statut": "termine"
+ },
+ {
+  "titre": "Serrure porte salle reunion assos : le cylindre a été inversé",
+  "date": "01/07/2026",
+  "lieu": "Maison Assos",
+  "categorieId": "bat",
+  "statut": "termine"
+ },
+ {
+  "titre": "Table et chaises pour 80 personnes.",
+  "date": "01/07/2026",
+  "lieu": "Maison M",
+  "categorieId": "div",
+  "statut": "termine"
+ },
+ {
+  "titre": "A 11h30 fut de biere livraison maison m",
+  "date": "01/07/2026",
+  "lieu": "Maison M",
+  "categorieId": "div",
+  "statut": "termine"
+ },
+ {
+  "titre": "Recuperer vide cave maison M",
+  "date": "01/07/2026",
+  "lieu": "Maison M",
+  "categorieId": "man",
+  "statut": "termine"
+ },
+ {
+  "titre": "Réparer 2 guirlandes de la guinguette cassé à cause de l'arbre",
+  "date": "01/07/2026",
+  "lieu": "Parc Maison M",
+  "categorieId": "ecl",
+  "statut": "termine"
+ },
+ {
+  "titre": "Touret geant a refixer",
+  "date": "01/07/2026",
+  "lieu": "Parc Maison M",
+  "categorieId": "div",
+  "statut": "termine"
+ },
+ {
+  "titre": "Le 140 veulent accrocher 3 suspentes 3 poutres sale Brener au dessus sxene",
+  "date": "01/07/2026",
+  "lieu": "Salle des fêtes",
+  "categorieId": "evt",
+  "statut": "termine"
+ },
+ {
+  "titre": "Souffleur",
+  "date": "01/07/2026",
+  "lieu": "Salle des fêtes",
+  "categorieId": "evt",
+  "statut": "termine"
+ },
+ {
+  "titre": "Vérifier raccord prise d'eau devant salles de fête pour arrosage",
+  "date": "01/07/2026",
+  "lieu": "Salle des fêtes",
+  "categorieId": "ecl",
+  "statut": "termine"
+ },
+ {
+  "titre": "Ampoule salle des ainées globe en plafond + chambre froide",
+  "date": "01/07/2026",
+  "lieu": "Salle des fêtes",
+  "categorieId": "ecl",
+  "statut": "termine"
+ },
+ {
+  "titre": "2 Double clé Placard Fred Astaire/placard droite salle Pierre Boulez",
+  "date": "01/07/2026",
+  "lieu": "Salle des fêtes",
+  "categorieId": "evt",
+  "statut": "termine"
+ },
+ {
+  "titre": "Ouvrir placard de gauche salle de musique sdf",
+  "date": "01/07/2026",
+  "lieu": "Salle des fêtes",
+  "categorieId": "evt",
+  "statut": "termine"
+ },
+ {
+  "titre": "Attacher rideau SdF",
+  "date": "01/07/2026",
+  "lieu": "Salle des fêtes",
+  "categorieId": "evt",
+  "statut": "termine"
+ },
+ {
+  "titre": "Sdf a ranger. Verif chaises",
+  "date": "01/07/2026",
+  "lieu": "Salle des fêtes",
+  "categorieId": "evt",
+  "statut": "termine"
+ },
+ {
+  "titre": "Porte sdf de fredastère",
+  "date": "01/07/2026",
+  "lieu": "Salle des fêtes",
+  "categorieId": "evt",
+  "statut": "termine"
+ },
+ {
+  "titre": "Changer serrure portail stade",
+  "date": "01/07/2026",
+  "lieu": "Stade",
+  "categorieId": "bat",
+  "statut": "termine"
+ },
+ {
+  "titre": "Stade Poignee serrure 140x90 a commander",
+  "date": "01/07/2026",
+  "lieu": "Stade",
+  "categorieId": "bat",
+  "statut": "termine"
+ },
+ {
+  "titre": "Vérifier sérure portail stade",
+  "date": "01/07/2026",
+  "lieu": "Stade",
+  "categorieId": "bat",
+  "statut": "termine"
+ },
+ {
+  "titre": "Portail du stade",
+  "date": "01/07/2026",
+  "lieu": "Stade",
+  "categorieId": "bat",
+  "statut": "termine"
+ },
+ {
+  "titre": "Acheter lame terrase Pour réparation passer le parcours sportif",
+  "date": "01/07/2026",
+  "lieu": "Voirie",
+  "categorieId": "voi",
+  "statut": "termine"
+ },
+ {
+  "titre": "Verifier lame cassé Passerelle parcours sportif",
+  "date": "01/07/2026",
+  "lieu": "Voirie",
+  "categorieId": "voi",
+  "statut": "termine"
+ },
+ {
+  "titre": "Appeler Mr Oules",
+  "date": "01/07/2026",
+  "lieu": "Voirie",
+  "categorieId": "voi",
+  "statut": "termine"
+ },
+ {
+  "titre": "Tour voirie",
+  "date": "01/07/2026",
+  "lieu": "Voirie",
+  "categorieId": "voi",
+  "statut": "termine"
+ },
+ {
+  "titre": "Sortir les conteneurs salles des fêtes",
+  "date": "01/07/2026",
+  "lieu": "Voirie",
+  "categorieId": "voi",
+  "statut": "termine"
+ },
+ {
+  "titre": "Mesurer la distance entre le coffret électrique et le nouveau emplacement pour le panneau d'affichage électronique",
+  "date": "01/07/2026",
+  "lieu": "Voirie",
+  "categorieId": "ecl",
+  "statut": "termine"
+ },
+ {
+  "titre": "Laurier sauce disquer vis devant station de relevage",
+  "date": "01/07/2026",
+  "lieu": "Voirie",
+  "categorieId": "voi",
+  "statut": "termine"
+ },
+ {
+  "titre": "Avenue de cendry en face barriere secu coté gauche sur trottoir. Entre 2 regards",
+  "date": "01/07/2026",
+  "lieu": "Voirie",
+  "categorieId": "voi",
+  "statut": "termine"
+ },
+ {
+  "titre": "Panneau a refixer \"chemin de st loup\"",
+  "date": "01/07/2026",
+  "lieu": "Voirie",
+  "categorieId": "voi",
+  "statut": "termine"
+ },
+ {
+  "titre": "4 chemin de la marnière, couvercle absent, A commander.",
+  "date": "01/07/2026",
+  "lieu": "Voirie",
+  "categorieId": "voi",
+  "statut": "termine"
+ }
+]

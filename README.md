@@ -224,6 +224,24 @@ changent.
 | mise en ligne | `deploiement/installer-vps.sh` | `npm run deploy` |
 | sauvegarde | à toi (script fourni) | Cloudflare |
 
+## Reprendre un organiseur existant
+
+Les agents tenaient leur suivi dans un tableur. On le reprend sans ressaisie.
+
+1. Exporter l'organiseur en PDF, puis en extraire la position des mots :
+   `pdftotext -bbox-layout Organiseur_Nicolas.pdf organiseur.xml`
+2. Le convertir en liste de fiches (le 2e argument est le nombre de pages de
+   tableau, les pages de calendrier sont ignorées ; le dernier est la date
+   donnée aux fiches encore à faire, qui n'en portent pas) :
+   `python3 deploiement/organiseur-pdf-vers-json.py organiseur.xml 5 deploiement/imports/organiseur-nicolas.json 11/12/2026`
+3. Relire le JSON, puis l'importer au nom de l'agent :
+   `node --experimental-sqlite deploiement/importer-organiseur.mjs deploiement/imports/organiseur-nicolas.json nicola`
+
+Une ligne qui porte une date de fin d'action est importée comme terminée, les
+autres comme « à faire ». La catégorie est devinée d'après les mots du titre et
+du lieu, et reste modifiable dans l'application. Relancer l'import ne crée pas
+de doublon : une fiche de même titre, même date et même agent est ignorée.
+
 ## L'assistant
 
 L'application ne se contente pas d'attendre : elle vient vous parler. Sur
