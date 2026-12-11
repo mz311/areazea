@@ -237,6 +237,14 @@ Les agents tenaient leur suivi dans un tableur. On le reprend sans ressaisie.
 3. Relire le JSON, puis l'importer au nom de l'agent :
    `node --experimental-sqlite deploiement/importer-organiseur.mjs deploiement/imports/organiseur-nicolas.json nicola`
 
+Chaque organiseur a ses propres colonnes : le 1er argument choisit le gabarit
+(`nicolas`, `loic`), décrit en tête du script.
+
+Quand un organiseur déjà importé est renvoyé à jour, on n'importe que ses
+lignes nouvelles (voir `organiseur-loic-complement.json`) : les libellés de
+l'import précédent ont parfois été corrigés à la main, et la même ligne
+réécrite autrement ferait un doublon.
+
 Une ligne qui porte une date de fin d'action est importée comme terminée, les
 autres comme « à faire ». La catégorie est devinée d'après les mots du titre et
 du lieu, et reste modifiable dans l'application. Relancer l'import ne crée pas

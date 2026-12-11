@@ -3,10 +3,11 @@ import json, re, sys, unicodedata
 # Transforme un organiseur (tableur exporté en PDF) en fichier d'import JSON.
 #
 #   pdftotext -bbox-layout Organiseur_Nicolas.pdf organiseur.xml
-#   python3 deploiement/organiseur-pdf-vers-json.py organiseur.xml 5 \
+#   python3 deploiement/organiseur-pdf-vers-json.py nicolas organiseur.xml 5 \
 #     deploiement/imports/organiseur-nicolas.json 11/12/2026
 #
-# Le 2e argument est le nombre de pages de tableau (les pages suivantes, le
+# Le 1er argument est le gabarit de colonnes (voir GABARITS plus bas), le 3e le
+# nombre de pages de tableau (les pages suivantes, le
 # calendrier, sont ignorées) ; le dernier est la date donnée aux fiches encore
 # à faire, qui n'ont pas de date dans l'organiseur.
 
@@ -18,13 +19,32 @@ def dec(s):
         s = s.replace(k, v)
     return s
 
-COLS = [("action", 0, 104), ("lieu", 104, 128.5), ("evenement", 128.5, 158),
-        ("demande", 158, 176), ("refus", 176, 197), ("prevu", 197, 212),
-        ("fin", 212, 228), ("immediat", 228, 245), ("journee", 245, 260),
-        ("semaine", 260, 272), ("commandes", 272, 320), ("commentaire", 320, 372)]
+# Chaque organiseur est exporté à une échelle différente : on décrit où tombent
+# ses colonnes (en points), à partir de quelle hauteur commencent les données,
+# et l'écart maximal entre deux lignes d'une même cellule.
+GABARITS = {
+    "nicolas": {
+        "haut": 70, "interligne": 4.0,
+        "cols": [("action", 0, 104), ("lieu", 104, 128.5), ("evenement", 128.5, 158),
+                 ("demande", 158, 176), ("refus", 176, 197), ("prevu", 197, 212),
+                 ("fin", 212, 228), ("immediat", 228, 245), ("journee", 245, 260),
+                 ("semaine", 260, 272), ("commandes", 272, 320), ("commentaire", 320, 372)],
+    },
+    "loic": {
+        "haut": 78, "interligne": 5.0,
+        # La première ligne du tableau est à la même hauteur que l'en-tête :
+        # on écarte, dans cette bande, tout ce qui n'est pas la colonne Action.
+        "entetes": (86, 145),
+        "cols": [("action", 0, 112), ("lieu", 112, 200), ("evenement", 200, 236),
+                 ("demande", 236, 260), ("prevu", 260, 290), ("fin", 290, 316),
+                 ("immediat", 316, 338), ("journee", 338, 366), ("semaine", 366, 400),
+                 ("commandes", 400, 480), ("commentaire", 480, 560)],
+    },
+}
+GABARIT = GABARITS["nicolas"]
 
 def col(x):
-    for n, a, b in COLS:
+    for n, a, b in GABARIT["cols"]:
         if a <= x < b:
             return n
     return None
@@ -34,7 +54,13 @@ def rows(path, pages_max):
     out = []
     for pno, page in enumerate(xml.split('<page ')[1:][:pages_max], 1):
         ws = [(float(a), float(b), dec(e)) for a, b, c, d, e in W.findall(page)]
-        ws = [w for w in ws if w[1] > 70]           # sous l'en-tête
+        ws = [w for w in ws if w[1] > GABARIT["haut"]]   # sous l'en-tête
+        if "entetes" in GABARIT:
+            y, xmin = GABARIT["entetes"]
+            # Dans la bande de l'en-tête on ne garde que la colonne Action, et
+            # seulement sur la première page : la ligne figée du tableur s'y
+            # répète ensuite d'une page à l'autre.
+            ws = [w for w in ws if w[1] >= y or (w[0] < xmin and pno == 1)]
         if not ws:
             continue
         ws.sort(key=lambda w: (round(w[1], 1), w[0]))
@@ -48,7 +74,7 @@ def rows(path, pages_max):
         bloc = []
         prev = None
         for yy, mots in lignes:
-            if prev is not None and yy - prev > 4.0 and bloc:
+            if prev is not None and yy - prev > GABARIT["interligne"] and bloc:
                 out.append(bloc); bloc = []
             bloc.append((yy, mots)); prev = yy
         if bloc:
@@ -152,7 +178,8 @@ def convertir(lignes, aujourdhui):
     return sorties
 
 if __name__ == "__main__":
-    src, pages_max, dest, aujourdhui = sys.argv[1], int(sys.argv[2]), sys.argv[3], sys.argv[4]
+    gabarit, src, pages_max, dest, aujourdhui = sys.argv[1], sys.argv[2], int(sys.argv[3]), sys.argv[4], sys.argv[5]
+    GABARIT = GABARITS[gabarit]
     lignes = [cellules(b) for bloc in rows(src, pages_max) for b in decouper(bloc)]
     fiches = convertir(lignes, aujourdhui)
     with open(dest, "w") as f:
