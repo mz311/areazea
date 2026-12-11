@@ -788,6 +788,9 @@ function ouvrirDetail(id) {
  * Écrans
  * ------------------------------------------------------------------ */
 
+/* Ordre d’affichage des statuts : à faire, en cours, terminé. */
+const ORDRE_STATUTS = ["a_faire", "en_cours", "termine"];
+
 const VUES = ["accueil", "historique", "agenda", "statistiques", "equipe", "plus", "categories", "agents", "courses"];
 
 /* --- La liste de courses ------------------------------------------ */
@@ -1026,7 +1029,7 @@ function vueAccueil() {
         Courses.restants().some((a) => a.urgent) ? ", dont urgent" : ""}</span>${icone("suite", 16)}</button>` : ""}
     ${liste.length || Assistant.rappels.length ? carteAssistant() : ""}
     <div class="compteurs" role="group" aria-label="Interventions par statut">
-      ${["a_faire", "en_cours", "termine"].map((s) => `<button class="${s}" data-action="filtre-statut" data-s="${s}">
+      ${ORDRE_STATUTS.map((s) => `<button class="${s}" data-action="filtre-statut" data-s="${s}">
         <span class="n">${compte(s)}</span><span class="l"><span class="point ${s}" aria-hidden="true"></span>${STATUTS[s]}</span></button>`).join("")}
     </div>
     ${mesFiches.length
@@ -1084,11 +1087,9 @@ function jetonsActifs() {
 
 function vueHistorique() {
   const liste = filtrees();
-  const groupes = {};
-  liste.forEach((i) => {
-    const k = i.date.slice(0, 7);
-    (groupes[k] = groupes[k] || []).push(i);
-  });
+  // On range par statut (à faire, en cours, terminé) pour ne pas tout mélanger ;
+  // à l'intérieur d'un statut, les fiches restent triées par date décroissante.
+  const groupes = ORDRE_STATUTS.map((s) => [s, liste.filter((i) => i.statut === s)]).filter(([, arr]) => arr.length);
   const jetons = jetonsActifs();
   const choix = (nom, options, valeur, libelle) => `<div class="champ"><label for="f_${nom}">${libelle}</label>
     <select id="f_${nom}" data-filtre="${nom}"><option value="">Tous</option>
@@ -1119,7 +1120,7 @@ function vueHistorique() {
       : ""}
     <p class="compte-resultats">${liste.length} intervention${liste.length > 1 ? "s" : ""}</p>
     ${liste.length
-      ? Object.entries(groupes).map(([k, arr]) => `<h3 class="tete-mois">${esc(majuscule(MOIS[+k.slice(5) - 1]))} ${esc(k.slice(0, 4))} <span class="nb">${arr.length}</span></h3>
+      ? groupes.map(([s, arr]) => `<h3 class="tete-mois"><span class="point ${s}" aria-hidden="true"></span>${esc(STATUTS[s])} <span class="nb">${arr.length}</span></h3>
          <ul class="liste">${arr.map(ficheHTML).join("")}</ul>`).join("")
       : '<p class="vide">Aucune intervention ne correspond. Essayez d’enlever un filtre.</p>'}
     ${liste.length
