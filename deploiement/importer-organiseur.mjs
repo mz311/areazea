@@ -51,8 +51,6 @@ try {
     }
     const id = randomUUID();
     const categorie = categories.has(l.categorieId) ? l.categorieId : "div";
-    const statut = ["a_faire", "en_cours", "termine"].includes(l.statut) ? l.statut : "termine";
-    const priorite = ["faible", "normal", "urgent"].includes(l.priorite) ? l.priorite : "normal";
     db.prepare(
       `INSERT INTO interventions (id, titre, categorie_id, lieu, date, statut, priorite, observations, source, cree_par, cree_le, modifie_le)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'import', ?, ?, ?)`,
