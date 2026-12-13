@@ -190,9 +190,17 @@ async function servirPage(requete) {
   const info = dedans ? await fs.stat(abs).catch(() => null) : null;
   const fichier = info?.isFile() ? abs : path.join(PAGES, "index.html"); // application d'une seule page
   const type = TYPES[path.extname(fichier)] || "application/octet-stream";
-  const cache = fichier.endsWith("index.html") ? "no-cache" : "public, max-age=3600";
+  // Le code (page, scripts, styles) est revérifié à chaque ouverture : sinon
+  // l'application installée sur l'écran d'accueil d'un iPhone garde
+  // longtemps l'ancienne version. Le téléphone ne retélécharge que ce qui a
+  // changé, grâce à l'empreinte (ETag). Les images restent en cache une heure.
+  const code = /\.(html|js|mjs|css|webmanifest|json)$/.test(fichier);
+  const cache = code ? "no-cache" : "public, max-age=3600";
+  const stat = fichier === abs ? info : await fs.stat(fichier);
+  const etag = `"${stat.size.toString(36)}-${Math.floor(stat.mtimeMs).toString(36)}"`;
+  if (requete.headers.get("if-none-match") === etag) return new Response(null, { status: 304, headers: { ETag: etag, "Cache-Control": cache } });
   return new Response(Readable.toWeb(createReadStream(fichier)), {
-    headers: { "Content-Type": type, "Cache-Control": cache },
+    headers: { "Content-Type": type, "Cache-Control": cache, ETag: etag },
   });
 }
 

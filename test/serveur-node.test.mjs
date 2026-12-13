@@ -448,6 +448,17 @@ await verif("on peut le retirer", async () => {
 });
 await verif("sans connexion, la liste ne sort pas", async () => (await telephone()("/api/achats")).code === 401);
 
+console.log("--- L'application installée reçoit toujours la dernière version");
+await verif("le code est revérifié à chaque ouverture, et ne se retélécharge que s'il a changé", async () => {
+  const r = await fetch(base + "/js/app.js");
+  const etag = r.headers.get("etag");
+  await r.arrayBuffer();
+  const encore = await fetch(base + "/js/app.js", { headers: { "If-None-Match": etag } });
+  const page = await fetch(base + "/");
+  return r.status === 200 && r.headers.get("cache-control") === "no-cache" && !!etag &&
+    encore.status === 304 && page.headers.get("cache-control") === "no-cache";
+});
+
 console.log("--- Une fiche peut rester sans date");
 await verif("une fiche sans date s'enregistre, et se date ensuite", async () => {
   const chef = telephone();
