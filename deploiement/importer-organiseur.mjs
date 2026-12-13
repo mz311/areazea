@@ -5,7 +5,8 @@
 //
 // Sur le VPS : sudo -u service-technique DONNEES=/var/lib/service-technique \
 //   node --experimental-sqlite /opt/service-technique/deploiement/importer-organiseur.mjs fichier.json loic
-// Format : [{ "titre", "date": "jj/mm/aaaa", "lieu", "categorieId" }]
+// Format : [{ "titre", "date": "jj/mm/aaaa", "lieu", "categorieId", "statut"?, "priorite"? }]
+// Sans statut, la fiche est importée comme terminée.
 import { DatabaseSync } from "node:sqlite";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
@@ -36,16 +37,18 @@ try {
     const [j, m, a] = String(l.date || "").split("/");
     const date = `${a}-${m}-${j}`;
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !l.titre) throw new Error(`Ligne invalide : ${JSON.stringify(l)}`);
-    if (deja.get(l.titre, date, agent.id)) {
+    if (deja.get(l.titre.slice(0, 200), date, agent.id)) {
       passes++;
       continue;
     }
     const id = randomUUID();
     const categorie = categories.has(l.categorieId) ? l.categorieId : "div";
+    const statut = ["a_faire", "en_cours", "termine"].includes(l.statut) ? l.statut : "termine";
+    const priorite = ["faible", "normal", "urgent"].includes(l.priorite) ? l.priorite : "normal";
     db.prepare(
       `INSERT INTO interventions (id, titre, categorie_id, lieu, date, statut, priorite, source, cree_par, cree_le, modifie_le)
-       VALUES (?, ?, ?, ?, ?, 'termine', 'normal', 'import', ?, ?, ?)`,
-    ).run(id, l.titre.slice(0, 200), categorie, (l.lieu || "").slice(0, 120), date, agent.id, maintenant, maintenant);
+       VALUES (?, ?, ?, ?, ?, ?, ?, 'import', ?, ?, ?)`,
+    ).run(id, l.titre.slice(0, 200), categorie, (l.lieu || "").slice(0, 120), date, statut, priorite, agent.id, maintenant, maintenant);
     db.prepare("INSERT INTO affectations (intervention_id, agent_id) VALUES (?, ?)").run(id, agent.id);
     crees++;
   }
