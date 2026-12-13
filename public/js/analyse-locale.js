@@ -76,9 +76,9 @@ export const formaterDate = (s) =>
         month: "short",
         year: parseISO(s).getFullYear() !== new Date().getFullYear() ? "numeric" : undefined,
       })
-    : "—";
+    : "Sans date";
 export const formaterDateLongue = (s) =>
-  s ? parseISO(s).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) : "—";
+  s ? parseISO(s).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) : "Sans date";
 export const initiales = (n) =>
   String(n || "?")
     .split(/[\s-]+/)
@@ -180,7 +180,25 @@ export function analyserLocalement(texte, fiche = {}, options = {}) {
   // Les semaines : « avant la semaine prochaine » = d'ici vendredi (ou aujourd'hui le week-end).
   const lundiCetteSemaine = ajouterJours(t, -((t.getDay() + 6) % 7));
   const weekEnd = t.getDay() === 0 || t.getDay() === 6;
-  if (/avant (la|cette) semaine (prochaine|suivante)|avant lundi prochain/.test(n)) date = weekEnd ? t : ajouterJours(lundiCetteSemaine, 4);
+  // Les mois : « fin du mois » = dernier jour ouvré, « le mois prochain » =
+  // premier jour ouvré du mois suivant, « dans 2 mois » = même jour, 2 mois plus tard.
+  // Jour ouvré : ni samedi, ni dimanche, ni 1er janvier.
+  const ouvreApres = (d) => {
+    while (d.getDay() === 0 || d.getDay() === 6 || (d.getMonth() === 0 && d.getDate() === 1)) d = ajouterJours(d, 1);
+    return d;
+  };
+  const ouvreAvant = (d) => (d.getDay() === 6 ? ajouterJours(d, -1) : d.getDay() === 0 ? ajouterJours(d, -2) : d);
+  const NOMBRES = { un: 1, une: 1, deux: 2, trois: 3, quatre: 4, cinq: 5, six: 6, sept: 7, huit: 8, neuf: 9, dix: 10, onze: 11, douze: 12 };
+  const dansMois = n.match(/\bdans (\d{1,2}|un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|onze|douze) mois\b/);
+  if (/(avant|d ici) (le|la) (mois prochain|fin du mois)|fin du mois|fin de ce mois/.test(n))
+    date = ouvreAvant(new Date(t.getFullYear(), t.getMonth() + 1, 0));
+  else if (/\b(le |au |pour le |courant du |dans le )?mois (prochain|suivant)\b/.test(n))
+    date = ouvreApres(new Date(t.getFullYear(), t.getMonth() + 1, 1));
+  else if (dansMois) {
+    const k = NOMBRES[dansMois[1]] || +dansMois[1];
+    const jour = Math.min(t.getDate(), new Date(t.getFullYear(), t.getMonth() + k + 1, 0).getDate());
+    date = ouvreApres(new Date(t.getFullYear(), t.getMonth() + k, jour));
+  } else if (/avant (la|cette) semaine (prochaine|suivante)|avant lundi prochain/.test(n)) date = weekEnd ? t : ajouterJours(lundiCetteSemaine, 4);
   else if (/semaine (prochaine|suivante)/.test(n)) date = ajouterJours(lundiCetteSemaine, 7);
   else if (/\b(cette semaine|dans la semaine|d ici vendredi|d ici la fin de la semaine)\b/.test(n)) date = weekEnd ? t : ajouterJours(lundiCetteSemaine, 4);
   else if (/apres demain/.test(n)) date = ajouterJours(t, 2);
@@ -441,7 +459,7 @@ export function analyserLocalement(texte, fiche = {}, options = {}) {
     if (m) {
       const verbe = normaliser(m[1]);
       const nom = (VERBES.find(([debut]) => verbe.startsWith(debut)) || [])[1];
-      let objet = m[2].split(/\s+(?:et\s+j['’]ai|j['’]ai|on a|ce matin|cet après-midi|aujourd['’]hui|hier|de \d|à \d|depuis|pendant|ça a|c['’]est|le travail)\b|[,.;!?]/i)[0].trim();
+      let objet = m[2].split(/\s+(?:et\s+j['’]ai|j['’]ai|on a|ce matin|cet après-midi|aujourd['’]hui|hier|de \d|à \d|depuis|pendant|ça a|c['’]est|le travail|(?:avant |pour |d['’]ici )?(?:le |la |la fin du |cette |dans )?(?:mois|semaine) (?:prochaine?|suivante?)|(?:d['’]ici |avant )?la fin du mois|cette semaine|dans (?:\d+|un|une|deux|trois|quatre|cinq|six) mois)\b|[,.;!?]/i)[0].trim();
       objet = objet.replace(/^(le |la |les |l['’]|un |une |des |du |de la |de l['’])/i, (x) =>
         ({ "le ": "du ", "la ": "de la ", "les ": "des ", "l'": "de l’", "l’": "de l’", "un ": "d’un ", "une ": "d’une ", "des ": "de ", "du ": "du ", "de la ": "de la ", "de l'": "de l’", "de l’": "de l’" }[x.toLowerCase()] || x),
       );
@@ -455,7 +473,8 @@ export function analyserLocalement(texte, fiche = {}, options = {}) {
   /* La question la plus utile */
   let question = null;
   if (!d.lieu) question = "Où a eu lieu l’intervention ?";
-  else if (!d.date) question = d.statut === "a_faire" ? "Pour quel jour faut-il la prévoir ?" : "Quel jour a eu lieu l’intervention ?";
+  // Une fiche à faire peut rester sans date : on ne la réclame pas.
+  else if (!d.date && d.statut !== "a_faire") question = "Quel jour a eu lieu l’intervention ?";
   else if (d.statut === "termine" && !d.dureeMin && !(d.heureDebut && d.heureFin)) question = "Combien de temps a duré l’intervention ?";
   else if (!d.statut) question = "Le travail est-il terminé, en cours ou à faire ?";
 
@@ -463,7 +482,7 @@ export function analyserLocalement(texte, fiche = {}, options = {}) {
 }
 
 /** Une fiche est complète quand elle peut être enregistrée sans rien demander. */
-export const ficheComplete = (f) => !!(f && f.titre && f.categorieId && f.date && f.statut && f.lieu);
+export const ficheComplete = (f) => !!(f && f.titre && f.categorieId && (f.date || f.statut === "a_faire") && f.statut && f.lieu);
 
 /** Nettoie une fiche venue d'une IA : on ne fait confiance à aucun champ. */
 export function nettoyerFicheIA(brut, precedente, { agents = [], categories = [] } = {}) {

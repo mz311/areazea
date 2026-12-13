@@ -181,6 +181,20 @@ console.log("--- Les semaines");
   verif("« avant la semaine prochaine » : d'ici vendredi, pas la semaine d'après", quand("retracer le stade avant la semaine prochaine") === finSemaine, quand("retracer le stade avant la semaine prochaine"));
   verif("« la semaine prochaine » : le lundi suivant", quand("tonte du parc la semaine prochaine") === iso(ajouterJours(lundi, 7)), quand("tonte du parc la semaine prochaine"));
   verif("« cette semaine » : d'ici vendredi", quand("tonte du parc cette semaine") === finSemaine, quand("tonte du parc cette semaine"));
+  const ouvre = (d) => {
+    while (d.getDay() === 0 || d.getDay() === 6 || (d.getMonth() === 0 && d.getDate() === 1)) d = ajouterJours(d, 1);
+    return d;
+  };
+  const ouvreAvant = (d) => (d.getDay() === 6 ? ajouterJours(d, -1) : d.getDay() === 0 ? ajouterJours(d, -2) : d);
+  const moisPro = iso(ouvre(new Date(t.getFullYear(), t.getMonth() + 1, 1)));
+  verif("« le mois prochain » : premier jour ouvré du mois suivant", quand("repeindre le portail le mois prochain") === moisPro, quand("repeindre le portail le mois prochain"));
+  verif("« d'ici la fin du mois » : dernier jour ouvré du mois", quand("élaguer la haie d'ici la fin du mois") === iso(ouvreAvant(new Date(t.getFullYear(), t.getMonth() + 1, 0))), quand("élaguer la haie d'ici la fin du mois"));
+  const dans2 = new Date(t.getFullYear(), t.getMonth() + 2, Math.min(t.getDate(), new Date(t.getFullYear(), t.getMonth() + 3, 0).getDate()));
+  verif("« dans deux mois » : même jour, deux mois plus tard", quand("changer les néons dans deux mois") === iso(ouvre(dans2)), quand("changer les néons dans deux mois"));
+  verif("la date ne reste pas dans le titre", !/mois/.test(dire("il faut repeindre le portail le mois prochain").fiche.titre || ""), dire("il faut repeindre le portail le mois prochain").fiche.titre);
+  verif("« dans 3 mois » en chiffres", !!quand("vérifier la toiture dans 3 mois"), quand("vérifier la toiture dans 3 mois"));
+  const sansDate = dire("il faut changer la roue de la brouette à l'atelier");
+  verif("une fiche à faire sans date ne réclame pas de date", !sansDate.fiche.date && !/jour/.test(sansDate.question || ""), sansDate.question);
 }
 
 console.log("--- Les rues de la commune, rangées dans leur zone");

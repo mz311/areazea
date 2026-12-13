@@ -430,6 +430,22 @@ await verif("on peut le retirer", async () => {
 });
 await verif("sans connexion, la liste ne sort pas", async () => (await telephone()("/api/achats")).code === 401);
 
+console.log("--- Une fiche peut rester sans date");
+await verif("une fiche sans date s'enregistre, et se date ensuite", async () => {
+  const chef = telephone();
+  await chef("/api/connexion", { identifiant: "jeanclaude", motDePasse: "tondeuse2026" });
+  const cree = await chef("/api/interventions", { titre: "Changer la roue de la brouette", statut: "a_faire" });
+  const id = cree.corps.intervention?.id;
+  const vide = (await chef("/api/interventions")).corps.interventions.find((i) => i.id === id);
+  const datee = await chef("/api/interventions/" + id, { date: "2027-01-04" }, "PATCH");
+  const apres = (await chef("/api/interventions")).corps.interventions.find((i) => i.id === id);
+  const retiree = await chef("/api/interventions/" + id, { date: "" }, "PATCH");
+  const encore = (await chef("/api/interventions")).corps.interventions.find((i) => i.id === id);
+  const illisible = await chef("/api/interventions", { titre: "Essai", date: "demain" });
+  return cree.code === 201 && vide?.date === "" && datee.code === 200 && apres?.date === "2027-01-04" &&
+    retiree.code === 200 && encore?.date === "" && illisible.code === 400;
+});
+
 console.log("--- Chacun ne voit que son travail");
 let fichePrivee = "";
 let fichePhoto = "";
