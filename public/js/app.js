@@ -454,7 +454,16 @@ function dessinerVoix() {
   if (Voix.occupe) {
     corps = `<div class="occupe"><span class="tourne"></span>Je prépare la fiche…</div>`;
   } else if (!f && modeClavier()) {
-    corps = `<ol class="guide">
+    // Le micro du téléphone est utilisable mais pas encore autorisé : le grand
+    // rond jaune sert directement à l'autoriser, au lieu d'un bouton en bas.
+    const rondMicro = Micro.disponible()
+      ? `<div class="scene-micro">
+          <button class="micro-grand" data-action="autoriser-micro" aria-label="Autoriser le micro">${icone("micro", 54)}</button>
+          <div class="etat-micro">Touchez pour activer le micro</div>
+          <div class="aide-micro">Le téléphone vous demandera l’autorisation une seule fois. Sinon, utilisez le micro de votre clavier ci-dessous.</div>
+        </div>`
+      : "";
+    corps = `${rondMicro}<ol class="guide">
         <li><span class="num">1</span>Touchez la zone verte ci-dessous</li>
         <li><span class="num">2</span>Touchez la touche ${icone("micro", 18, "en-ligne")} de votre clavier et racontez votre intervention</li>
         <li><span class="num">3</span>Touchez « Préparer la fiche »</li>
@@ -464,8 +473,7 @@ function dessinerVoix() {
       <p class="note">iPhone : la touche ${icone("micro", 15, "en-ligne")} est en bas à droite du clavier (sinon Réglages › Général › Clavier › Dictée). Android : en haut à droite.</p>
       <button class="btn primaire bloc" data-action="analyser">Préparer la fiche</button>
       <div class="exemple" style="margin-top:14px">Dites quoi, où, quand, combien de temps, et si c’est terminé. Vous vérifiez tout avant d’enregistrer.</div>
-      <p class="moteur">${esc(noteMoteur())}</p>
-      <button class="btn bloc" data-action="autoriser-micro" style="margin-top:6px">${icone("micro", 20)}Autoriser le micro du téléphone</button>`;
+      <p class="moteur">${esc(noteMoteur())}</p>`;
   } else if (!f) {
     corps = `<div class="scene-micro">
         ${boutonMicro(true, "zoneVoix", "analyser")}
