@@ -107,7 +107,9 @@ function champsFiche(corps) {
   if (corps.description !== undefined) f.description = texte(corps.description, 5000);
   if (corps.lieu !== undefined) f.lieu = texte(corps.lieu, 200);
   if (corps.evenement !== undefined) f.evenement = texte(corps.evenement, 200);
-  if (corps.date !== undefined) f.date = DATE_ISO.test(corps.date) ? corps.date : null;
+  // Une date vide = « sans date » (enregistrée comme texte vide). Une date
+  // illisible reste refusée.
+  if (corps.date !== undefined) f.date = corps.date === "" || corps.date === null ? "" : DATE_ISO.test(corps.date) ? corps.date : null;
   if (corps.heureDebut !== undefined) f.heure_debut = HEURE.test(corps.heureDebut) ? corps.heureDebut : "";
   if (corps.heureFin !== undefined) f.heure_fin = HEURE.test(corps.heureFin) ? corps.heureFin : "";
   if (corps.dureeMin !== undefined) {
@@ -381,7 +383,8 @@ async function routeur(request, env) {
   if (chemin === "/api/interventions" && methode === "POST") {
     const f = champsFiche(corps);
     if (!f.titre) return erreur("Indiquez un titre.");
-    if (!f.date) return erreur("Indiquez une date (AAAA-MM-JJ).");
+    if (f.date === null) return erreur("Date illisible (AAAA-MM-JJ).");
+    f.date = f.date ?? "";
     const t = maintenant();
     const id = idNouveau();
     await db
@@ -419,6 +422,7 @@ async function routeur(request, env) {
     }
 
     const f = champsFiche(corps);
+    if (f.date === null) return erreur("Date illisible (AAAA-MM-JJ).");
     const champs = Object.keys(f);
     if (champs.length) {
       await db

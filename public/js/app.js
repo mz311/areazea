@@ -324,10 +324,10 @@ function aideMicroBloque() {
  * Saisie vocale
  * ------------------------------------------------------------------ */
 
-const Voix = { ouvert: false, fiche: null, deduits: [], question: null, historique: [], occupe: false, moteur: null, saisie: "", clavier: false };
+const Voix = { ouvert: false, fiche: null, deduits: [], question: null, historique: [], occupe: false, moteur: null, saisie: "", clavier: false, photos: { avant: [], apres: [] } };
 
 function ouvrirVoix() {
-  Object.assign(Voix, { ouvert: true, fiche: null, deduits: [], question: null, historique: [], occupe: false, moteur: null, saisie: "" });
+  Object.assign(Voix, { ouvert: true, fiche: null, deduits: [], question: null, historique: [], occupe: false, moteur: null, saisie: "", photos: { avant: [], apres: [] } });
   dessinerVoix();
   if (modeClavier()) $("#zoneVoix")?.focus();
 }
@@ -404,7 +404,6 @@ function resumeFiche(f) {
   if (!f.titre) manque.push("le titre");
   if (!f.categorieId) manque.push("la catégorie");
   if (!f.lieu) manque.push("le lieu");
-  if (!f.date) manque.push("la date");
   if (!f.statut) manque.push("le statut");
   if (manque.length) p.push("Il manque encore " + manque.join(", "));
   return p.join(". ") + ".";
@@ -438,6 +437,13 @@ function ligneRelecture(cle, libelle, controle, manquant) {
   return `<div class="relecture-ligne"><div class="k">${libelle}${
     manquant ? '<span class="drapeau manquant">manquant</span>' : deduit ? '<span class="drapeau deduit">déduit</span>' : ""
   }</div><div class="v">${controle}</div></div>`;
+}
+
+// Aperçu d'une photo pas encore envoyée (une adresse locale par photo, gardée).
+const APERCUS = new WeakMap();
+function apercuPhoto(blob) {
+  if (!APERCUS.has(blob)) APERCUS.set(blob, URL.createObjectURL(blob));
+  return APERCUS.get(blob);
 }
 
 function dessinerVoix() {
@@ -483,7 +489,6 @@ function dessinerVoix() {
     const manque = [];
     if (!f.titre) manque.push("titre");
     if (!f.categorieId) manque.push("catégorie");
-    if (!f.date) manque.push("date");
     if (!f.statut) manque.push("statut");
 
     corps = `
@@ -507,7 +512,7 @@ function dessinerVoix() {
         ${ligneRelecture("titre", "Titre", `<input type="text" name="titre" value="${esc(f.titre || "")}">`, !f.titre)}
         ${ligneRelecture("categorieId", "Catégorie", `<select name="categorieId">${optCats}</select>`, !f.categorieId)}
         ${ligneRelecture("lieu", "Lieu", `<input type="text" name="lieu" list="listeLieux" value="${esc(f.lieu || "")}" placeholder="Non renseigné">`, !f.lieu)}
-        ${ligneRelecture("date", "Date", `<input type="date" name="date" value="${esc(f.date || "")}">`, !f.date)}
+        ${ligneRelecture("date", "Date", `<input type="date" name="date" value="${esc(f.date || "")}"><span class="note">Facultative</span>`, false)}
         ${ligneRelecture("heureDebut", "Heure", `<input type="time" name="heureDebut" value="${esc(f.heureDebut || "")}">`, false)}
         ${ligneRelecture("statut", "Statut", `<select name="statut">${optStatuts}</select>`, !f.statut)}
         ${ligneRelecture("priorite", "Priorité", `<select name="priorite">${optPrios}</select>`, false)}
@@ -516,6 +521,11 @@ function dessinerVoix() {
         ${ligneRelecture("description", "Description", `<span class="note">${esc(f.description || "—")}</span>`, false)}
       </div>
       ${manque.length ? `<p class="note">Il manque : <b>${esc(manque.join(", "))}</b>. Répondez à la voix ou complétez ci-dessus.</p>` : ""}
+      <div class="photos-voix">${["avant", "apres"].map((m) => `<div><div class="k">Photos ${m === "avant" ? "avant" : "après"}</div><div class="photos">
+        ${Voix.photos[m].map((blob, i) => `<div class="photo"><img src="${apercuPhoto(blob)}" alt="Photo ${i + 1}">
+          <button type="button" data-action="voix-photo-retirer" data-moment="${m}" data-i="${i}" aria-label="Retirer la photo">${icone("fermer", 16)}</button></div>`).join("")}
+        <label class="photo-ajout">${icone("photo", 26)}<span>Ajouter</span><input type="file" accept="image/*" capture="environment" multiple data-voix-photo="${m}"></label>
+      </div></div>`).join("")}</div>
       ${Voix.historique.length
         ? `<details><summary class="note">Ce que vous avez dit (${Voix.historique.length})</summary>
            <ul class="note">${Voix.historique.map((h) => `<li>${esc(h)}</li>`).join("")}</ul></details>`
@@ -524,7 +534,7 @@ function dessinerVoix() {
       <datalist id="listeLieux">${lieuxProposes().map((l) => `<option value="${esc(l)}">`).join("")}</datalist>`;
   }
 
-  const enregistrable = f && f.titre && f.categorieId && f.date && f.statut;
+  const enregistrable = f && f.titre && f.categorieId && f.statut;
   $("#feuilles").innerHTML = `<div class="feuille-fond"><div class="feuille" role="dialog" aria-modal="true" aria-labelledby="titreVoix">
     <div class="feuille-tete">
       <button class="btn-icone" data-action="fermer-voix" aria-label="Fermer">${icone("fermer", 22)}</button>
@@ -551,12 +561,24 @@ function dessinerVoix() {
       Voix.fiche[champ.name] = champ.value || null;
       Voix.deduits = Voix.deduits.filter((x) => x !== champ.name);
       const v = Voix.fiche;
-      const ok = !!(v.titre && v.categorieId && v.date && v.statut);
+      const ok = !!(v.titre && v.categorieId && v.statut);
       $$('[data-action="voix-enregistrer"],[data-action="voix-suivante"]').forEach((b) => (b.disabled = !ok));
     });
   }
   const zone = $("#zoneVoix");
   if (zone) zone.addEventListener("input", () => (Voix.saisie = zone.value));
+  $$("input[data-voix-photo]").forEach((entree) =>
+    entree.addEventListener("change", async () => {
+      for (const fichier of entree.files) {
+        try {
+          Voix.photos[entree.dataset.voixPhoto].push(await compresser(fichier));
+        } catch (e) {
+          message("Photo refusée : " + e.message, 4000);
+        }
+      }
+      dessinerVoix();
+    }),
+  );
 }
 
 function ficheVersIntervention(f) {
@@ -565,7 +587,8 @@ function ficheVersIntervention(f) {
     categorieId: f.categorieId || "div",
     description: f.description || "",
     lieu: f.lieu || "",
-    date: f.date || isoAujourdhui(),
+    // Sans date dite : « sans date », sauf un travail terminé, daté du jour.
+    date: f.date || (f.statut === "termine" ? isoAujourdhui() : ""),
     heureDebut: f.heureDebut || "",
     // L'heure de fin et la duree ne sont plus demandees aux agents.
     heureFin: "",
@@ -629,7 +652,7 @@ function dessinerFormulaire() {
         <input type="text" id="c_evt" name="evenement" list="listeEvenements" value="${esc(iv.evenement || "")}" placeholder="Ex. Travaux du mercredi après-midi">
         <datalist id="listeEvenements">${evenementsProposes().map((e) => `<option value="${esc(e)}">`).join("")}</datalist>
         <span class="aide">Pour regrouper les tâches d’un même chantier ou d’une manifestation.</span></div>
-      <div class="champ"><label for="c_date">Date *</label><input type="date" id="c_date" name="date" value="${esc(iv.date)}"></div>
+      <div class="champ"><label for="c_date">Date <span class="note">(facultative)</span></label><input type="date" id="c_date" name="date" value="${esc(iv.date)}"></div>
       <div class="champ"><label for="c_hd">Heure</label><input type="time" id="c_hd" name="heureDebut" value="${esc(iv.heureDebut)}">
         <span class="aide">L’heure à laquelle l’intervention est prévue. Elle apparaît dans la notification.</span></div>
       <fieldset><legend>Statut</legend><div class="seg">
@@ -704,7 +727,6 @@ async function enregistrerFormulaire() {
   const iv = Formulaire.iv;
   if (!iv.titre) return message("Indiquez un titre.");
   if (!iv.categorieId) return message("Choisissez une catégorie.");
-  if (!iv.date) return message("Indiquez une date.");
   if (!iv.agents.length) iv.agents = [moi().id];
   const champs = {
     titre: iv.titre, categorieId: iv.categorieId, description: iv.description, lieu: iv.lieu, date: iv.date,
@@ -997,7 +1019,7 @@ function premiersPas() {
 function vueAccueil() {
   const liste = vivantes();
   const compte = (s) => liste.filter((i) => i.statut === s).length;
-  const urgentesDabord = (a, b) => (b.priorite === "urgent") - (a.priorite === "urgent") || a.date.localeCompare(b.date);
+  const urgentesDabord = (a, b) => (b.priorite === "urgent") - (a.priorite === "urgent") || !a.date - !b.date || a.date.localeCompare(b.date);
   const mesFiches = liste.filter((i) => i.agents?.includes(moi().id) && i.statut !== "termine").sort(urgentesDabord);
   const ouvertes = liste.filter((i) => i.statut !== "termine").sort(urgentesDabord).slice(0, 6);
   const recentes = liste
@@ -1069,7 +1091,8 @@ function filtrees() {
       }
       return true;
     })
-    .sort((a, b) => b.date.localeCompare(a.date) || (b.heureDebut || "").localeCompare(a.heureDebut || ""));
+    // Les fiches sans date d'abord, puis de la plus récente à la plus ancienne.
+    .sort((a, b) => !b.date - !a.date || b.date.localeCompare(a.date) || (b.heureDebut || "").localeCompare(a.heureDebut || ""));
 }
 
 function jetonsActifs() {
@@ -1334,7 +1357,7 @@ function vueEquipe() {
       const terminees = siennes.filter((i) => i.statut === "termine");
       const urgentes = aFaire.concat(enCours).filter((i) => i.priorite === "urgent").length;
       const nbMois = siennes.filter((i) => i.date.startsWith(mois)).length;
-      const ouvertes = [...enCours, ...aFaire].sort((x, y) => x.date.localeCompare(y.date)).slice(0, 5);
+      const ouvertes = [...enCours, ...aFaire].sort((x, y) => !x.date - !y.date || x.date.localeCompare(y.date)).slice(0, 5);
       return `<section class="carte agent-carte">
         <div class="agent-tete">
           <span class="avatar" aria-hidden="true">${esc(initiales(a.nom))}</span>
@@ -1736,6 +1759,10 @@ document.addEventListener("click", async (e) => {
     case "fermer-voix":
       fermerVoix();
       break;
+    case "voix-photo-retirer":
+      Voix.photos[el.dataset.moment].splice(+el.dataset.i, 1);
+      dessinerVoix();
+      break;
     case "voix-recommencer":
       if (Micro.etat !== "repos") Micro.arreter();
       ouvrirVoix();
@@ -1784,7 +1811,12 @@ document.addEventListener("click", async (e) => {
     case "voix-enregistrer":
     case "voix-suivante": {
       try {
-        await creerIntervention(ficheVersIntervention(Voix.fiche));
+        const creee = await creerIntervention(ficheVersIntervention(Voix.fiche));
+        for (const moment of ["avant", "apres"]) {
+          for (const blob of Voix.photos[moment]) {
+            await envoyerPhoto(creee.id, moment, blob).catch(() => message("Une photo n’a pas pu être envoyée.", 4000));
+          }
+        }
       } catch (err) {
         message(err.message || "Enregistrement impossible.", 4000);
         break;
